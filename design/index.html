@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mode="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pharmacy Manager · Design prototype</title>
+  <meta name="description" content="Interactive UI prototype for Pharmacy Manager, an offline point-of-sale and stock app for pharmacies in Iraq.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    // Apply saved theme before first paint so there is no flash
+    try { const p = JSON.parse(localStorage.getItem('pm-design-prefs-v1')) || {};
+      const r = document.documentElement; if (p.lang) { r.lang = p.lang; r.dir = p.lang === 'ar' ? 'rtl' : 'ltr'; }
+      if (p.mode === 'dark' || (p.mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) r.dataset.mode = 'dark';
+      if (p.accent) r.style.setProperty('--accent', p.accent); } catch (e) {}
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="layer"></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/screens/onboarding.js"></script>
+  <script src="js/screens/sales.js"></script>
+  <script src="js/screens/stock.js"></script>
+  <script src="js/screens/accounts.js"></script>
+  <script src="js/screens/admin.js"></script>
+  <script>PM.render();</script>
+</body>
+</html>
