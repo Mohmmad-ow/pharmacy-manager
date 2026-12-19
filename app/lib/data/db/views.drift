@@ -1,0 +1,24 @@
+-- Balance views. Stock and money are never stored as totals; they are sums
+-- of movements (docs/architecture/data-model.md).
+import 'tables.dart';
+
+-- Quantity on hand per batch, in base units.
+CREATE VIEW batch_stock AS
+  SELECT batch_id, SUM(qty_base) AS qty_base
+  FROM movements
+  WHERE batch_id IS NOT NULL
+  GROUP BY batch_id;
+
+-- Quantity on hand per medicine, across all its batches.
+CREATE VIEW medicine_stock AS
+  SELECT b.medicine_id AS medicine_id, SUM(m.qty_base) AS qty_base
+  FROM movements m
+  INNER JOIN batches b ON b.id = m.batch_id
+  GROUP BY b.medicine_id;
+
+-- What each supplier or customer owes or is owed, in dinars.
+CREATE VIEW party_balances AS
+  SELECT party_type, party_id, SUM(amount_iqd) AS amount_iqd
+  FROM movements
+  WHERE party_id IS NOT NULL
+  GROUP BY party_type, party_id;

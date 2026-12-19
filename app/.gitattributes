@@ -1,0 +1,5 @@
+# Keep LF everywhere so generated code compares cleanly on every OS.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.ico binary

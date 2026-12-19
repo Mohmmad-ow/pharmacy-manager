@@ -1,0 +1,15 @@
+{
+  "@@locale": "ar",
+  "appTitle": "مدير الصيدلية",
+  "navToday": "اليوم",
+  "navSell": "نقطة البيع",
+  "navStock": "الأدوية والمخزون",
+  "navAccounts": "الحسابات",
+  "navSettings": "الإعدادات",
+  "foundationTitle": "الأساس جاهز",
+  "foundationBody": "قاعدة البيانات المشفّرة وسجل الحركات وسجل العمليات جاهزة. الشاشات تأتي في المراحل القادمة.",
+  "databaseEncrypted": "قاعدة البيانات مشفّرة",
+  "language": "اللغة",
+  "darkMode": "الوضع الداكن",
+  "largeText": "خط كبير"
+}
