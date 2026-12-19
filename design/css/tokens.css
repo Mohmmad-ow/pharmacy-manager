@@ -1,0 +1,109 @@
+/* ==========================================================================
+   Pharmacy Manager — design tokens
+   Every colour, size and radius in the prototype comes from these variables.
+   The theme panel changes them at runtime; Flutter's ThemeData mirrors them.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+  /* ---- Customisable (set by the theme panel) ---- */
+  --accent: #0d9488;          /* brand / primary action */
+  --radius: 12px;             /* base corner radius */
+  --density: 1;               /* 0.85 compact · 1 comfortable · 1.15 spacious */
+  --text-scale: 1;            /* 1 normal · 1.2 large-text mode (F19) */
+
+  /* ---- Derived accent shades ---- */
+  --accent-strong: color-mix(in oklab, var(--accent) 82%, black);
+  --accent-soft: color-mix(in oklab, var(--accent) 12%, var(--surface));
+  --accent-softer: color-mix(in oklab, var(--accent) 6%, var(--surface));
+  --accent-border: color-mix(in oklab, var(--accent) 35%, var(--border));
+  --on-accent: #ffffff;
+
+  /* ---- Neutrals: light ---- */
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --surface-2: #f2f4f7;
+  --surface-3: #e9edf2;
+  --border: #e3e7ed;
+  --border-strong: #cdd4de;
+  --text: #0f1728;
+  --text-2: #475467;
+  --text-3: #8a94a6;
+  --overlay: rgba(15, 23, 40, .45);
+  --shadow-1: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
+  --shadow-2: 0 4px 8px -2px rgba(16, 24, 40, .08), 0 2px 4px -2px rgba(16, 24, 40, .05);
+  --shadow-3: 0 20px 40px -12px rgba(16, 24, 40, .25);
+
+  /* ---- Status ---- */
+  --success: #12a150;
+  --warning: #dc7c00;
+  --danger: #e5383b;
+  --info: #2e7cf6;
+  --success-soft: color-mix(in oklab, var(--success) 13%, var(--surface));
+  --warning-soft: color-mix(in oklab, var(--warning) 14%, var(--surface));
+  --danger-soft: color-mix(in oklab, var(--danger) 12%, var(--surface));
+  --info-soft: color-mix(in oklab, var(--info) 12%, var(--surface));
+
+  /* ---- Spacing (scaled by density) ---- */
+  --s1: calc(4px * var(--density));
+  --s2: calc(8px * var(--density));
+  --s3: calc(12px * var(--density));
+  --s4: calc(16px * var(--density));
+  --s5: calc(20px * var(--density));
+  --s6: calc(24px * var(--density));
+  --s8: calc(32px * var(--density));
+  --s10: calc(40px * var(--density));
+
+  /* ---- Radius scale ---- */
+  --r-xs: calc(var(--radius) * .35);
+  --r-sm: calc(var(--radius) * .6);
+  --r-md: var(--radius);
+  --r-lg: calc(var(--radius) * 1.4);
+  --r-full: 999px;
+
+  /* ---- Type ---- */
+  --font-latin: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font: var(--font-latin), var(--font-arabic);
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --fs-xs: .75rem;
+  --fs-sm: .8125rem;
+  --fs-md: .9375rem;
+  --fs-lg: 1.0625rem;
+  --fs-xl: 1.25rem;
+  --fs-2xl: 1.5rem;
+  --fs-3xl: 2rem;
+
+  /* ---- Layout ---- */
+  --sidebar-w: 256px;
+  --topbar-h: calc(64px * var(--density));
+  --control-h: calc(40px * var(--density));
+  --control-h-lg: calc(48px * var(--density));
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+[data-mode="dark"] {
+  color-scheme: dark;
+  --bg: #0a0e13;
+  --surface: #11161d;
+  --surface-2: #171e27;
+  --surface-3: #1e2732;
+  --border: #232d3a;
+  --border-strong: #334051;
+  --text: #e8edf4;
+  --text-2: #a7b1c0;
+  --text-3: #6c7889;
+  --overlay: rgba(0, 0, 0, .6);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-2: 0 4px 12px rgba(0, 0, 0, .35);
+  --shadow-3: 0 24px 48px -12px rgba(0, 0, 0, .7);
+  --accent-strong: color-mix(in oklab, var(--accent) 80%, white);
+  --success: #2fca73;
+  --warning: #f5a524;
+  --danger: #ff5c5f;
+  --info: #5b9bff;
+}
+
+[dir="rtl"] { --font: var(--font-arabic), var(--font-latin); }
+
+html { font-size: calc(15px * var(--text-scale)); }
