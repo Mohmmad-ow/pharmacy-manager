@@ -1,0 +1,14 @@
+# docs
+site/
+.cache/
+# keys: never commit
+*.key
+*.pem
+dev-keys/
+# flutter (later)
+app/.dart_tool/
+app/build/
+app/.flutter-plugins*
+*.iml
+.idea/
+.vscode/
