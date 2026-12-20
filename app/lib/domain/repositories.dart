@@ -7,6 +7,8 @@ import 'audit/audit_entry.dart';
 import 'catalogue/catalogue.dart';
 import 'money/money.dart';
 import 'purchasing/purchase.dart';
+import 'sales/receipt.dart';
+import 'sales/sale.dart';
 import 'stock/movement.dart';
 import 'stock/quantity.dart';
 import 'stock/reports.dart';
@@ -118,4 +120,185 @@ abstract interface class StockReportRepository {
   Future<void> writeOff(String batchId, {required String userId, String? note});
 
   Future<List<ReorderItem>> reorder();
+}
+
+/// A customer as shown in pickers. Full customer screens are M3 (F10).
+class CustomerRef {
+  const CustomerRef({required this.id, required this.name, this.phone});
+  final String id;
+  final String name;
+  final String? phone;
+}
+
+/// A sale in the history list.
+class SaleRecord {
+  const SaleRecord({
+    required this.id,
+    required this.receiptNo,
+    required this.at,
+    required this.total,
+    required this.payment,
+    required this.status,
+    required this.lineCount,
+    this.customerName,
+  });
+
+  final String id;
+  final String receiptNo;
+
+  /// UTC.
+  final DateTime at;
+  final Iqd total;
+  final PaymentMethod payment;
+
+  /// `completed`, `returned` or `voided`.
+  final String status;
+  final int lineCount;
+  final String? customerName;
+}
+
+/// One stored sale line: a sale unit taken from one batch.
+class SaleLineRecord {
+  const SaleLineRecord({
+    required this.id,
+    required this.medicineId,
+    required this.nameAr,
+    required this.nameEn,
+    required this.strength,
+    required this.unit,
+    required this.batchId,
+    required this.batchNo,
+    required this.qty,
+    required this.unitPrice,
+    required this.returnedUnits,
+  });
+
+  final String id;
+  final String medicineId;
+  final String nameAr;
+  final String nameEn;
+  final String strength;
+  final SaleUnit unit;
+  final String batchId;
+  final String batchNo;
+  final int qty;
+  final Iqd unitPrice;
+
+  /// Units of this line already returned.
+  final int returnedUnits;
+
+  int get returnable => qty - returnedUnits;
+}
+
+class SaleDetail {
+  const SaleDetail({
+    required this.record,
+    required this.subtotal,
+    required this.discount,
+    required this.lines,
+    this.customerId,
+  });
+
+  final SaleRecord record;
+  final Iqd subtotal;
+  final Iqd discount;
+  final String? customerId;
+  final List<SaleLineRecord> lines;
+}
+
+/// The sales counter, sale history and returns (F03, F04).
+abstract interface class SalesRepository {
+  /// The medicine with exactly this barcode, for keyboard-wedge scanners.
+  Future<MedicineSummary?> findByBarcode(
+    String barcode, {
+    required DateTime today,
+  });
+
+  /// In-stock medicines with the same scientific name, strength and form.
+  Future<List<MedicineSummary>> alternatives(
+    String medicineId, {
+    required DateTime today,
+  });
+
+  /// Saves the sale in one transaction: the sale, one line per batch
+  /// touched, stock movements and, on account, the customer's balance.
+  /// Throws [InsufficientStock] and saves nothing when stock is short.
+  Future<String> commit(
+    SaleDraft draft, {
+    required String userId,
+    required DateTime today,
+  });
+
+  Future<ReceiptData> receipt(String saleId);
+
+  /// Newest first. [query] matches the receipt number.
+  Stream<List<SaleRecord>> watchSales({String query = '', int limit = 200});
+
+  Future<SaleDetail?> sale(String saleId);
+  Future<SaleDetail?> findByReceipt(String receiptNo);
+
+  /// Returns [units] (sale line ID → units) to the batches they came from
+  /// and refunds in cash or to the customer's account. Returns the refund.
+  Future<Iqd> returnLines(
+    String saleId,
+    Map<String, int> units, {
+    required bool toAccount,
+    required String userId,
+    String? note,
+  });
+
+  Future<List<CustomerRef>> customers();
+  Future<CustomerRef> addCustomer(String name, {String? phone});
+
+  /// What the customer owes, in dinars.
+  Future<Iqd> customerBalance(String customerId);
+}
+
+/// A medicine on the exchange-rate repricing screen (F05).
+class RepriceItem {
+  const RepriceItem({
+    required this.medicineId,
+    required this.nameAr,
+    required this.nameEn,
+    required this.strength,
+    required this.oldPrice,
+    required this.suggested,
+    required this.boughtInUsd,
+  });
+
+  final String medicineId;
+  final String nameAr;
+  final String nameEn;
+  final String strength;
+
+  /// Per base unit.
+  final Iqd oldPrice;
+  final Iqd suggested;
+
+  /// The last purchase of this medicine was a dollar invoice.
+  final bool boughtInUsd;
+}
+
+/// Exchange rate and repricing (F05).
+abstract interface class PricingRepository {
+  /// The rate prices were last set at: the saved rate, else the rate of the
+  /// latest dollar invoice.
+  Future<ExchangeRate?> currentRate();
+
+  /// Every medicine with its price moved from [from] to [to] and rounded
+  /// (to [roundTo] dinars when given).
+  Future<List<RepriceItem>> candidates(
+    ExchangeRate from,
+    ExchangeRate to, {
+    int? roundTo,
+  });
+
+  /// Saves the new rate and the accepted prices (medicine ID → price per
+  /// base unit). Every change is written to the audit log.
+  Future<void> apply(
+    ExchangeRate from,
+    ExchangeRate to,
+    Map<String, Iqd> prices, {
+    required String userId,
+  });
 }

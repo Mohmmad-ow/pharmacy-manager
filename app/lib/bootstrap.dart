@@ -8,10 +8,13 @@ import 'package:path_provider/path_provider.dart';
 
 import 'data/db/app_database.dart';
 import 'data/db/connection.dart';
+import 'data/printing/receipt_printer.dart';
 import 'data/repositories/drift_audit_log_repository.dart';
 import 'data/repositories/drift_catalogue_repository.dart';
 import 'data/repositories/drift_movement_repository.dart';
+import 'data/repositories/drift_pricing_repository.dart';
 import 'data/repositories/drift_purchase_repository.dart';
+import 'data/repositories/drift_sales_repository.dart';
 import 'data/repositories/drift_settings_repository.dart';
 import 'data/repositories/drift_stock_report_repository.dart';
 import 'domain/device_context.dart';
@@ -26,6 +29,9 @@ class AppServices {
     required this.catalogue,
     required this.purchases,
     required this.reports,
+    required this.sales,
+    required this.pricing,
+    required this.printer,
     required this.movements,
     required this.audit,
     required this.settings,
@@ -39,15 +45,20 @@ class AppServices {
   }) {
     final movements = DriftMovementRepository(db, ctx);
     final audit = DriftAuditLogRepository(db, ctx);
+    final settings = DriftSettingsRepository(db, ctx);
+    final catalogue = DriftCatalogueRepository(db, ctx, audit);
     return AppServices(
       database: db,
       context: ctx,
-      catalogue: DriftCatalogueRepository(db, ctx, audit),
+      catalogue: catalogue,
       purchases: DriftPurchaseRepository(db, ctx, movements),
       reports: DriftStockReportRepository(db, movements, audit),
+      sales: DriftSalesRepository(db, ctx, catalogue, movements, audit),
+      pricing: DriftPricingRepository(db, ctx, settings, audit),
+      printer: ReceiptPrinter(settings),
       movements: movements,
       audit: audit,
-      settings: DriftSettingsRepository(db, ctx),
+      settings: settings,
       clock: clock,
     );
   }
@@ -57,6 +68,9 @@ class AppServices {
   final CatalogueRepository catalogue;
   final PurchaseRepository purchases;
   final StockReportRepository reports;
+  final SalesRepository sales;
+  final PricingRepository pricing;
+  final ReceiptPrinter printer;
   final MovementRepository movements;
   final AuditLogRepository audit;
   final SettingsRepository settings;

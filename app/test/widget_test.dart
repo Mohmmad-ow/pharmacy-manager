@@ -5,14 +5,12 @@ import 'package:pharmacy_manager/ui/theme/app_theme.dart';
 import 'support/test_app.dart';
 
 void main() {
-  testWidgets('starts in Arabic, right to left, on the stock screen', (
+  testWidgets('starts in Arabic, right to left, at the sales counter', (
     tester,
   ) async {
     await pumpApp(tester);
-    expect(find.text('لا توجد أدوية بعد'), findsOneWidget);
-    final dir = Directionality.of(
-      tester.element(find.text('لا توجد أدوية بعد')),
-    );
+    expect(find.text('إتمام البيع'), findsOneWidget);
+    final dir = Directionality.of(tester.element(find.text('إتمام البيع')));
     expect(dir, TextDirection.rtl);
   });
 
@@ -38,7 +36,7 @@ void main() {
         textScale: 1.2,
       ),
     );
-    final context = tester.element(find.text('No medicines yet'));
+    final context = tester.element(find.text('Complete sale'));
     expect(Theme.of(context).brightness, Brightness.dark);
     expect(MediaQuery.textScalerOf(context).scale(10), closeTo(12, .001));
   });
