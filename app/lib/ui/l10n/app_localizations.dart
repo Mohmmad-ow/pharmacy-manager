@@ -985,6 +985,486 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Order message'**
   String get orderMessage;
+
+  /// No description provided for @navSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales & returns'**
+  String get navSales;
+
+  /// No description provided for @sellSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search or scan a barcode'**
+  String get sellSearchHint;
+
+  /// No description provided for @cart.
+  ///
+  /// In en, this message translates to:
+  /// **'Cart'**
+  String get cart;
+
+  /// No description provided for @cartEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a medicine or scan its barcode to start a sale'**
+  String get cartEmpty;
+
+  /// No description provided for @barcodeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No medicine has barcode {code}'**
+  String barcodeNotFound(String code);
+
+  /// No description provided for @alternatives.
+  ///
+  /// In en, this message translates to:
+  /// **'Alternatives'**
+  String get alternatives;
+
+  /// No description provided for @noAlternatives.
+  ///
+  /// In en, this message translates to:
+  /// **'No alternative in stock'**
+  String get noAlternatives;
+
+  /// No description provided for @showAlternatives.
+  ///
+  /// In en, this message translates to:
+  /// **'Show alternatives'**
+  String get showAlternatives;
+
+  /// No description provided for @swapLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap for an alternative'**
+  String get swapLine;
+
+  /// No description provided for @batchAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'First to expire'**
+  String get batchAuto;
+
+  /// No description provided for @subtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get subtotal;
+
+  /// No description provided for @discount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get discount;
+
+  /// No description provided for @total.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get total;
+
+  /// No description provided for @payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get payment;
+
+  /// No description provided for @payCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get payCash;
+
+  /// No description provided for @payAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'On account'**
+  String get payAccount;
+
+  /// No description provided for @payCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get payCard;
+
+  /// No description provided for @customer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get customer;
+
+  /// No description provided for @chooseCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a customer'**
+  String get chooseCustomer;
+
+  /// No description provided for @addCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'New customer'**
+  String get addCustomer;
+
+  /// No description provided for @customerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer name'**
+  String get customerName;
+
+  /// No description provided for @completeSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete sale'**
+  String get completeSale;
+
+  /// No description provided for @clearCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearCart;
+
+  /// No description provided for @saleSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale {receipt} saved'**
+  String saleSaved(String receipt);
+
+  /// No description provided for @aboveOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Above the official price ({price})'**
+  String aboveOfficial(String price);
+
+  /// No description provided for @aboveOfficialConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Some items are priced above the official price. Sell anyway?'**
+  String get aboveOfficialConfirm;
+
+  /// No description provided for @sellAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell anyway'**
+  String get sellAnyway;
+
+  /// No description provided for @notEnoughStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough {name}: {available} available'**
+  String notEnoughStock(String name, String available);
+
+  /// No description provided for @availableQty.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} available'**
+  String availableQty(String qty);
+
+  /// No description provided for @problemDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount must be between zero and the subtotal'**
+  String get problemDiscount;
+
+  /// No description provided for @problemCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a customer for a sale on account'**
+  String get problemCustomer;
+
+  /// No description provided for @saleUnitPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit price'**
+  String get saleUnitPrice;
+
+  /// No description provided for @receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get receipt;
+
+  /// No description provided for @receiptNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt no.'**
+  String get receiptNo;
+
+  /// No description provided for @print.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get print;
+
+  /// No description provided for @reprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print again'**
+  String get reprint;
+
+  /// No description provided for @printed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the printer'**
+  String get printed;
+
+  /// No description provided for @printFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not print: {error}'**
+  String printFailed(String error);
+
+  /// No description provided for @printerNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'No printer is set up yet. Add one in Settings.'**
+  String get printerNotSet;
+
+  /// No description provided for @clerk.
+  ///
+  /// In en, this message translates to:
+  /// **'Clerk'**
+  String get clerk;
+
+  /// No description provided for @owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get owner;
+
+  /// No description provided for @balanceOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance owed'**
+  String get balanceOwed;
+
+  /// No description provided for @receiptThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. Get well soon.'**
+  String get receiptThanks;
+
+  /// No description provided for @newSale.
+  ///
+  /// In en, this message translates to:
+  /// **'New sale'**
+  String get newSale;
+
+  /// No description provided for @salesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales yet'**
+  String get salesEmpty;
+
+  /// No description provided for @searchReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by receipt number'**
+  String get searchReceipt;
+
+  /// No description provided for @statusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get statusCompleted;
+
+  /// No description provided for @statusReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get statusReturned;
+
+  /// No description provided for @statusVoided.
+  ///
+  /// In en, this message translates to:
+  /// **'Voided'**
+  String get statusVoided;
+
+  /// No description provided for @returnItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Return items'**
+  String get returnItems;
+
+  /// No description provided for @returnedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{returned} of {qty} returned'**
+  String returnedOf(String returned, String qty);
+
+  /// No description provided for @refundTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund to'**
+  String get refundTo;
+
+  /// No description provided for @refundAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer account'**
+  String get refundAccount;
+
+  /// No description provided for @refundAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get refundAmount;
+
+  /// No description provided for @confirmReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm return'**
+  String get confirmReturn;
+
+  /// No description provided for @returnSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned. Refund {amount}'**
+  String returnSaved(String amount);
+
+  /// No description provided for @nothingToReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to return'**
+  String get nothingToReturn;
+
+  /// No description provided for @returnNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get returnNote;
+
+  /// No description provided for @itemsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String itemsCount(int count);
+
+  /// No description provided for @printerSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt printer'**
+  String get printerSettings;
+
+  /// No description provided for @printerHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Printer IP address'**
+  String get printerHost;
+
+  /// No description provided for @printerPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Port'**
+  String get printerPort;
+
+  /// No description provided for @paperWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper width'**
+  String get paperWidth;
+
+  /// No description provided for @paper58.
+  ///
+  /// In en, this message translates to:
+  /// **'58 mm'**
+  String get paper58;
+
+  /// No description provided for @paper80.
+  ///
+  /// In en, this message translates to:
+  /// **'80 mm'**
+  String get paper80;
+
+  /// No description provided for @testPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print a test page'**
+  String get testPrint;
+
+  /// No description provided for @testPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test page'**
+  String get testPageTitle;
+
+  /// No description provided for @printerHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Network printers (Wi-Fi or cable) work now. Bluetooth and USB printers come next.'**
+  String get printerHelp;
+
+  /// No description provided for @ratesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dollar rate and prices'**
+  String get ratesTitle;
+
+  /// No description provided for @ratesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'When the dollar moves, prices of imported items move with it. Review the suggested prices, untick any you want to keep, then apply.'**
+  String get ratesHelp;
+
+  /// No description provided for @oldRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate prices were set at'**
+  String get oldRate;
+
+  /// No description provided for @newRate.
+  ///
+  /// In en, this message translates to:
+  /// **'New rate'**
+  String get newRate;
+
+  /// No description provided for @suggestPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest prices'**
+  String get suggestPrices;
+
+  /// No description provided for @onlyUsd.
+  ///
+  /// In en, this message translates to:
+  /// **'Only items bought in dollars'**
+  String get onlyUsd;
+
+  /// No description provided for @oldPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Old price'**
+  String get oldPrice;
+
+  /// No description provided for @newPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'New price'**
+  String get newPrice;
+
+  /// No description provided for @applyPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Apply} =1{Apply 1 price} other{Apply {count} prices}}'**
+  String applyPrices(int count);
+
+  /// No description provided for @pricesApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices updated'**
+  String get pricesApplied;
+
+  /// No description provided for @boughtInUsd.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought in dollars'**
+  String get boughtInUsd;
+
+  /// No description provided for @openRates.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the dollar rate'**
+  String get openRates;
 }
 
 class _AppLocalizationsDelegate

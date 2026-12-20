@@ -1,0 +1,177 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../data/printing/receipt_printer.dart';
+import '../../domain/printing/escpos.dart';
+import '../common/common.dart';
+import '../services_scope.dart';
+import '../theme/app_theme.dart';
+import 'print_preview.dart';
+
+/// Receipt printer set-up in Settings: address, paper width and a test page.
+class PrinterSettingsCard extends StatefulWidget {
+  const PrinterSettingsCard({super.key});
+
+  @override
+  State<PrinterSettingsCard> createState() => _PrinterSettingsCardState();
+}
+
+class _PrinterSettingsCardState extends State<PrinterSettingsCard> {
+  final _host = TextEditingController();
+  final _port = TextEditingController(text: '9100');
+  PaperWidth _paper = PaperWidth.mm80;
+  bool _loaded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_loaded) return;
+    _loaded = true;
+    context.services.printer.load().then((s) {
+      if (!mounted) return;
+      setState(() {
+        _host.text = s.host ?? '';
+        _port.text = '${s.port}';
+        _paper = s.paper;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _host.dispose();
+    _port.dispose();
+    super.dispose();
+  }
+
+  PrinterSettings get _settings => PrinterSettings(
+    host: _host.text.trim().isEmpty ? null : _host.text.trim(),
+    port: int.tryParse(_port.text.trim()) ?? 9100,
+    paper: _paper,
+  );
+
+  Future<void> _save() async {
+    await context.services.printer.save(_settings);
+    if (mounted) context.toast(context.l10n.saved);
+  }
+
+  Future<void> _test() async {
+    await _save();
+    if (!mounted) return;
+    final l = context.l10n;
+    final name = await context.services.pharmacyName();
+    if (!mounted) return;
+    await showPrintPreview(
+      context,
+      title: l.testPageTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            name ?? l.pharmacyNameDefault,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 8),
+          Text(l.testPageTitle, textAlign: TextAlign.center),
+          Text(
+            '${_paper == PaperWidth.mm58 ? l.paper58 : l.paper80} · '
+            '${_paper.dots} dots',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'أبجد هوز حطي كلمن — ABC 123 ٠١٢٣',
+            textAlign: TextAlign.center,
+          ),
+          const Divider(color: Colors.black),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final t = PmTheme.of(context).tokens;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l.printerSettings,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(l.printerHelp, style: TextStyle(color: t.text2)),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    key: const Key('printer-host'),
+                    controller: _host,
+                    textDirection: TextDirection.ltr,
+                    keyboardType: TextInputType.url,
+                    decoration: InputDecoration(
+                      labelText: l.printerHost,
+                      hintText: '192.168.1.50',
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                SizedBox(
+                  width: 100,
+                  child: TextField(
+                    controller: _port,
+                    textDirection: TextDirection.ltr,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(labelText: l.printerPort),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Text(l.paperWidth),
+                const SizedBox(width: 12),
+                SegmentedButton<PaperWidth>(
+                  segments: [
+                    ButtonSegment(
+                      value: PaperWidth.mm58,
+                      label: Text(l.paper58),
+                    ),
+                    ButtonSegment(
+                      value: PaperWidth.mm80,
+                      label: Text(l.paper80),
+                    ),
+                  ],
+                  selected: {_paper},
+                  onSelectionChanged: (s) => setState(() => _paper = s.first),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              children: [
+                FilledButton(
+                  key: const Key('printer-save'),
+                  onPressed: _save,
+                  child: Text(l.save),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _test,
+                  icon: const Icon(Icons.print_outlined),
+                  label: Text(l.testPrint),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

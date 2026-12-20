@@ -20,6 +20,8 @@ void main() {
     t,
   ) async {
     final s = await pumpApp(t, prefs: en);
+    await t.tap(find.text('Medicines & stock'));
+    await t.pumpAndSettle();
 
     // Add a medicine through the form.
     await t.tap(find.text('Add medicine'));

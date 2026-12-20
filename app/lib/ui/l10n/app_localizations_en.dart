@@ -493,4 +493,282 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderMessage => 'Order message';
+
+  @override
+  String get navSales => 'Sales & returns';
+
+  @override
+  String get sellSearchHint => 'Search or scan a barcode';
+
+  @override
+  String get cart => 'Cart';
+
+  @override
+  String get cartEmpty =>
+      'Search for a medicine or scan its barcode to start a sale';
+
+  @override
+  String barcodeNotFound(String code) {
+    return 'No medicine has barcode $code';
+  }
+
+  @override
+  String get alternatives => 'Alternatives';
+
+  @override
+  String get noAlternatives => 'No alternative in stock';
+
+  @override
+  String get showAlternatives => 'Show alternatives';
+
+  @override
+  String get swapLine => 'Swap for an alternative';
+
+  @override
+  String get batchAuto => 'First to expire';
+
+  @override
+  String get subtotal => 'Subtotal';
+
+  @override
+  String get discount => 'Discount';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String get payment => 'Payment';
+
+  @override
+  String get payCash => 'Cash';
+
+  @override
+  String get payAccount => 'On account';
+
+  @override
+  String get payCard => 'Card';
+
+  @override
+  String get customer => 'Customer';
+
+  @override
+  String get chooseCustomer => 'Choose a customer';
+
+  @override
+  String get addCustomer => 'New customer';
+
+  @override
+  String get customerName => 'Customer name';
+
+  @override
+  String get completeSale => 'Complete sale';
+
+  @override
+  String get clearCart => 'Clear';
+
+  @override
+  String saleSaved(String receipt) {
+    return 'Sale $receipt saved';
+  }
+
+  @override
+  String aboveOfficial(String price) {
+    return 'Above the official price ($price)';
+  }
+
+  @override
+  String get aboveOfficialConfirm =>
+      'Some items are priced above the official price. Sell anyway?';
+
+  @override
+  String get sellAnyway => 'Sell anyway';
+
+  @override
+  String notEnoughStock(String name, String available) {
+    return 'Not enough $name: $available available';
+  }
+
+  @override
+  String availableQty(String qty) {
+    return '$qty available';
+  }
+
+  @override
+  String get problemDiscount =>
+      'Discount must be between zero and the subtotal';
+
+  @override
+  String get problemCustomer => 'Choose a customer for a sale on account';
+
+  @override
+  String get saleUnitPrice => 'Unit price';
+
+  @override
+  String get receipt => 'Receipt';
+
+  @override
+  String get receiptNo => 'Receipt no.';
+
+  @override
+  String get print => 'Print';
+
+  @override
+  String get reprint => 'Print again';
+
+  @override
+  String get printed => 'Sent to the printer';
+
+  @override
+  String printFailed(String error) {
+    return 'Could not print: $error';
+  }
+
+  @override
+  String get printerNotSet => 'No printer is set up yet. Add one in Settings.';
+
+  @override
+  String get clerk => 'Clerk';
+
+  @override
+  String get owner => 'Owner';
+
+  @override
+  String get balanceOwed => 'Balance owed';
+
+  @override
+  String get receiptThanks => 'Thank you. Get well soon.';
+
+  @override
+  String get newSale => 'New sale';
+
+  @override
+  String get salesEmpty => 'No sales yet';
+
+  @override
+  String get searchReceipt => 'Search by receipt number';
+
+  @override
+  String get statusCompleted => 'Completed';
+
+  @override
+  String get statusReturned => 'Returned';
+
+  @override
+  String get statusVoided => 'Voided';
+
+  @override
+  String get returnItems => 'Return items';
+
+  @override
+  String returnedOf(String returned, String qty) {
+    return '$returned of $qty returned';
+  }
+
+  @override
+  String get refundTo => 'Refund to';
+
+  @override
+  String get refundAccount => 'Customer account';
+
+  @override
+  String get refundAmount => 'Refund';
+
+  @override
+  String get confirmReturn => 'Confirm return';
+
+  @override
+  String returnSaved(String amount) {
+    return 'Returned. Refund $amount';
+  }
+
+  @override
+  String get nothingToReturn => 'Choose what to return';
+
+  @override
+  String get returnNote => 'Note (optional)';
+
+  @override
+  String itemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get printerSettings => 'Receipt printer';
+
+  @override
+  String get printerHost => 'Printer IP address';
+
+  @override
+  String get printerPort => 'Port';
+
+  @override
+  String get paperWidth => 'Paper width';
+
+  @override
+  String get paper58 => '58 mm';
+
+  @override
+  String get paper80 => '80 mm';
+
+  @override
+  String get testPrint => 'Print a test page';
+
+  @override
+  String get testPageTitle => 'Test page';
+
+  @override
+  String get printerHelp =>
+      'Network printers (Wi-Fi or cable) work now. Bluetooth and USB printers come next.';
+
+  @override
+  String get ratesTitle => 'Dollar rate and prices';
+
+  @override
+  String get ratesHelp =>
+      'When the dollar moves, prices of imported items move with it. Review the suggested prices, untick any you want to keep, then apply.';
+
+  @override
+  String get oldRate => 'Rate prices were set at';
+
+  @override
+  String get newRate => 'New rate';
+
+  @override
+  String get suggestPrices => 'Suggest prices';
+
+  @override
+  String get onlyUsd => 'Only items bought in dollars';
+
+  @override
+  String get oldPrice => 'Old price';
+
+  @override
+  String get newPrice => 'New price';
+
+  @override
+  String applyPrices(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Apply $count prices',
+      one: 'Apply 1 price',
+      zero: 'Apply',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pricesApplied => 'Prices updated';
+
+  @override
+  String get boughtInUsd => 'Bought in dollars';
+
+  @override
+  String get openRates => 'Change the dollar rate';
 }

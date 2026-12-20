@@ -500,4 +500,286 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get orderMessage => 'نص الطلبية';
+
+  @override
+  String get navSales => 'المبيعات والمرتجعات';
+
+  @override
+  String get sellSearchHint => 'ابحث أو امسح الباركود';
+
+  @override
+  String get cart => 'السلة';
+
+  @override
+  String get cartEmpty => 'ابحث عن دواء أو امسح الباركود لبدء البيع';
+
+  @override
+  String barcodeNotFound(String code) {
+    return 'لا يوجد دواء بالباركود $code';
+  }
+
+  @override
+  String get alternatives => 'البدائل';
+
+  @override
+  String get noAlternatives => 'لا يوجد بديل متوفر';
+
+  @override
+  String get showAlternatives => 'عرض البدائل';
+
+  @override
+  String get swapLine => 'استبدال ببديل';
+
+  @override
+  String get batchAuto => 'الأقرب انتهاءً';
+
+  @override
+  String get subtotal => 'المجموع';
+
+  @override
+  String get discount => 'الخصم';
+
+  @override
+  String get total => 'الإجمالي';
+
+  @override
+  String get payment => 'الدفع';
+
+  @override
+  String get payCash => 'نقداً';
+
+  @override
+  String get payAccount => 'بالآجل';
+
+  @override
+  String get payCard => 'بطاقة';
+
+  @override
+  String get customer => 'الزبون';
+
+  @override
+  String get chooseCustomer => 'اختر الزبون';
+
+  @override
+  String get addCustomer => 'زبون جديد';
+
+  @override
+  String get customerName => 'اسم الزبون';
+
+  @override
+  String get completeSale => 'إتمام البيع';
+
+  @override
+  String get clearCart => 'تفريغ';
+
+  @override
+  String saleSaved(String receipt) {
+    return 'تم حفظ البيع $receipt';
+  }
+
+  @override
+  String aboveOfficial(String price) {
+    return 'أعلى من السعر الرسمي ($price)';
+  }
+
+  @override
+  String get aboveOfficialConfirm =>
+      'بعض المواد بسعر أعلى من السعر الرسمي. هل تريد البيع على أي حال؟';
+
+  @override
+  String get sellAnyway => 'البيع على أي حال';
+
+  @override
+  String notEnoughStock(String name, String available) {
+    return 'الكمية غير كافية من $name: المتوفر $available';
+  }
+
+  @override
+  String availableQty(String qty) {
+    return 'المتوفر $qty';
+  }
+
+  @override
+  String get problemDiscount => 'يجب أن يكون الخصم بين صفر والمجموع';
+
+  @override
+  String get problemCustomer => 'اختر الزبون للبيع بالآجل';
+
+  @override
+  String get saleUnitPrice => 'سعر الوحدة';
+
+  @override
+  String get receipt => 'الوصل';
+
+  @override
+  String get receiptNo => 'رقم الوصل';
+
+  @override
+  String get print => 'طباعة';
+
+  @override
+  String get reprint => 'إعادة الطباعة';
+
+  @override
+  String get printed => 'أُرسل إلى الطابعة';
+
+  @override
+  String printFailed(String error) {
+    return 'تعذّرت الطباعة: $error';
+  }
+
+  @override
+  String get printerNotSet => 'لم تُضف طابعة بعد. أضفها من الإعدادات.';
+
+  @override
+  String get clerk => 'البائع';
+
+  @override
+  String get owner => 'المالك';
+
+  @override
+  String get balanceOwed => 'الرصيد المستحق';
+
+  @override
+  String get receiptThanks => 'شكراً لكم، مع تمنياتنا بالشفاء العاجل';
+
+  @override
+  String get newSale => 'بيع جديد';
+
+  @override
+  String get salesEmpty => 'لا توجد مبيعات بعد';
+
+  @override
+  String get searchReceipt => 'ابحث برقم الوصل';
+
+  @override
+  String get statusCompleted => 'مكتمل';
+
+  @override
+  String get statusReturned => 'مُرجَع';
+
+  @override
+  String get statusVoided => 'ملغى';
+
+  @override
+  String get returnItems => 'إرجاع مواد';
+
+  @override
+  String returnedOf(String returned, String qty) {
+    return 'أُرجع $returned من $qty';
+  }
+
+  @override
+  String get refundTo => 'الاسترداد إلى';
+
+  @override
+  String get refundAccount => 'حساب الزبون';
+
+  @override
+  String get refundAmount => 'المبلغ المسترد';
+
+  @override
+  String get confirmReturn => 'تأكيد الإرجاع';
+
+  @override
+  String returnSaved(String amount) {
+    return 'تم الإرجاع. المبلغ المسترد $amount';
+  }
+
+  @override
+  String get nothingToReturn => 'اختر ما تريد إرجاعه';
+
+  @override
+  String get returnNote => 'ملاحظة (اختياري)';
+
+  @override
+  String itemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مادة',
+      many: '$count مادة',
+      few: '$count مواد',
+      two: 'مادتان',
+      one: 'مادة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get printerSettings => 'طابعة الوصولات';
+
+  @override
+  String get printerHost => 'عنوان IP للطابعة';
+
+  @override
+  String get printerPort => 'المنفذ';
+
+  @override
+  String get paperWidth => 'عرض الورق';
+
+  @override
+  String get paper58 => '58 ملم';
+
+  @override
+  String get paper80 => '80 ملم';
+
+  @override
+  String get testPrint => 'طباعة صفحة تجريبية';
+
+  @override
+  String get testPageTitle => 'صفحة تجريبية';
+
+  @override
+  String get printerHelp =>
+      'الطابعات الشبكية (واي فاي أو سلك) تعمل الآن. طابعات البلوتوث و USB قريباً.';
+
+  @override
+  String get ratesTitle => 'سعر الدولار والأسعار';
+
+  @override
+  String get ratesHelp =>
+      'عندما يتغير سعر الدولار تتغير أسعار المواد المستوردة. راجع الأسعار المقترحة وألغِ تحديد ما تريد إبقاءه ثم طبّق.';
+
+  @override
+  String get oldRate => 'السعر الذي حُدّدت عليه الأسعار';
+
+  @override
+  String get newRate => 'السعر الجديد';
+
+  @override
+  String get suggestPrices => 'اقتراح الأسعار';
+
+  @override
+  String get onlyUsd => 'فقط المواد المشتراة بالدولار';
+
+  @override
+  String get oldPrice => 'السعر القديم';
+
+  @override
+  String get newPrice => 'السعر الجديد';
+
+  @override
+  String applyPrices(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تطبيق $count سعر',
+      many: 'تطبيق $count سعراً',
+      few: 'تطبيق $count أسعار',
+      two: 'تطبيق سعرين',
+      one: 'تطبيق سعر واحد',
+      zero: 'تطبيق',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pricesApplied => 'تم تحديث الأسعار';
+
+  @override
+  String get boughtInUsd => 'مشترى بالدولار';
+
+  @override
+  String get openRates => 'تغيير سعر الدولار';
 }

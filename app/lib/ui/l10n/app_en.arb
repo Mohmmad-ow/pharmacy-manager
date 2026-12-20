@@ -148,6 +148,86 @@
   "orderQty": "Order",
   "sendOrder": "Send order",
   "orderMessage": "Order message",
+  "navSales": "Sales & returns",
+  "sellSearchHint": "Search or scan a barcode",
+  "cart": "Cart",
+  "cartEmpty": "Search for a medicine or scan its barcode to start a sale",
+  "barcodeNotFound": "No medicine has barcode {code}",
+  "alternatives": "Alternatives",
+  "noAlternatives": "No alternative in stock",
+  "showAlternatives": "Show alternatives",
+  "swapLine": "Swap for an alternative",
+  "batchAuto": "First to expire",
+  "subtotal": "Subtotal",
+  "discount": "Discount",
+  "total": "Total",
+  "payment": "Payment",
+  "payCash": "Cash",
+  "payAccount": "On account",
+  "payCard": "Card",
+  "customer": "Customer",
+  "chooseCustomer": "Choose a customer",
+  "addCustomer": "New customer",
+  "customerName": "Customer name",
+  "completeSale": "Complete sale",
+  "clearCart": "Clear",
+  "saleSaved": "Sale {receipt} saved",
+  "aboveOfficial": "Above the official price ({price})",
+  "aboveOfficialConfirm": "Some items are priced above the official price. Sell anyway?",
+  "sellAnyway": "Sell anyway",
+  "notEnoughStock": "Not enough {name}: {available} available",
+  "availableQty": "{qty} available",
+  "problemDiscount": "Discount must be between zero and the subtotal",
+  "problemCustomer": "Choose a customer for a sale on account",
+  "saleUnitPrice": "Unit price",
+  "receipt": "Receipt",
+  "receiptNo": "Receipt no.",
+  "print": "Print",
+  "reprint": "Print again",
+  "printed": "Sent to the printer",
+  "printFailed": "Could not print: {error}",
+  "printerNotSet": "No printer is set up yet. Add one in Settings.",
+  "clerk": "Clerk",
+  "owner": "Owner",
+  "balanceOwed": "Balance owed",
+  "receiptThanks": "Thank you. Get well soon.",
+  "newSale": "New sale",
+  "salesEmpty": "No sales yet",
+  "searchReceipt": "Search by receipt number",
+  "statusCompleted": "Completed",
+  "statusReturned": "Returned",
+  "statusVoided": "Voided",
+  "returnItems": "Return items",
+  "returnedOf": "{returned} of {qty} returned",
+  "refundTo": "Refund to",
+  "refundAccount": "Customer account",
+  "refundAmount": "Refund",
+  "confirmReturn": "Confirm return",
+  "returnSaved": "Returned. Refund {amount}",
+  "nothingToReturn": "Choose what to return",
+  "returnNote": "Note (optional)",
+  "itemsCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "printerSettings": "Receipt printer",
+  "printerHost": "Printer IP address",
+  "printerPort": "Port",
+  "paperWidth": "Paper width",
+  "paper58": "58 mm",
+  "paper80": "80 mm",
+  "testPrint": "Print a test page",
+  "testPageTitle": "Test page",
+  "printerHelp": "Network printers (Wi-Fi or cable) work now. Bluetooth and USB printers come next.",
+  "ratesTitle": "Dollar rate and prices",
+  "ratesHelp": "When the dollar moves, prices of imported items move with it. Review the suggested prices, untick any you want to keep, then apply.",
+  "oldRate": "Rate prices were set at",
+  "newRate": "New rate",
+  "suggestPrices": "Suggest prices",
+  "onlyUsd": "Only items bought in dollars",
+  "oldPrice": "Old price",
+  "newPrice": "New price",
+  "applyPrices": "{count, plural, =0{Apply} =1{Apply 1 price} other{Apply {count} prices}}",
+  "pricesApplied": "Prices updated",
+  "boughtInUsd": "Bought in dollars",
+  "openRates": "Change the dollar rate",
   "@appTitle": {},
   "@navToday": {},
   "@navSell": {},
@@ -400,5 +480,151 @@
   },
   "@orderQty": {},
   "@sendOrder": {},
-  "@orderMessage": {}
+  "@orderMessage": {},
+  "@navSales": {},
+  "@sellSearchHint": {},
+  "@cart": {},
+  "@cartEmpty": {},
+  "@barcodeNotFound": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "@alternatives": {},
+  "@noAlternatives": {},
+  "@showAlternatives": {},
+  "@swapLine": {},
+  "@batchAuto": {},
+  "@subtotal": {},
+  "@discount": {},
+  "@total": {},
+  "@payment": {},
+  "@payCash": {},
+  "@payAccount": {},
+  "@payCard": {},
+  "@customer": {},
+  "@chooseCustomer": {},
+  "@addCustomer": {},
+  "@customerName": {},
+  "@completeSale": {},
+  "@clearCart": {},
+  "@saleSaved": {
+    "placeholders": {
+      "receipt": {
+        "type": "String"
+      }
+    }
+  },
+  "@aboveOfficial": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "@aboveOfficialConfirm": {},
+  "@sellAnyway": {},
+  "@notEnoughStock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "available": {
+        "type": "String"
+      }
+    }
+  },
+  "@availableQty": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "@problemDiscount": {},
+  "@problemCustomer": {},
+  "@saleUnitPrice": {},
+  "@receipt": {},
+  "@receiptNo": {},
+  "@print": {},
+  "@reprint": {},
+  "@printed": {},
+  "@printFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@printerNotSet": {},
+  "@clerk": {},
+  "@owner": {},
+  "@balanceOwed": {},
+  "@receiptThanks": {},
+  "@newSale": {},
+  "@salesEmpty": {},
+  "@searchReceipt": {},
+  "@statusCompleted": {},
+  "@statusReturned": {},
+  "@statusVoided": {},
+  "@returnItems": {},
+  "@returnedOf": {
+    "placeholders": {
+      "returned": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "@refundTo": {},
+  "@refundAccount": {},
+  "@refundAmount": {},
+  "@confirmReturn": {},
+  "@returnSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@nothingToReturn": {},
+  "@returnNote": {},
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@printerSettings": {},
+  "@printerHost": {},
+  "@printerPort": {},
+  "@paperWidth": {},
+  "@paper58": {},
+  "@paper80": {},
+  "@testPrint": {},
+  "@testPageTitle": {},
+  "@printerHelp": {},
+  "@ratesTitle": {},
+  "@ratesHelp": {},
+  "@oldRate": {},
+  "@newRate": {},
+  "@suggestPrices": {},
+  "@onlyUsd": {},
+  "@oldPrice": {},
+  "@newPrice": {},
+  "@applyPrices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pricesApplied": {},
+  "@boughtInUsd": {},
+  "@openRates": {}
 }

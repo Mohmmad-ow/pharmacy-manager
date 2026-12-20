@@ -2,7 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../common/common.dart';
 import '../l10n/app_localizations.dart';
+import '../pricing/rates_screen.dart';
+import '../printing/printer_settings_card.dart';
 import '../purchasing/receive_screen.dart';
+import '../sales/sales_history_screen.dart';
+import '../sales/sell_screen.dart';
 import '../stock/expiry_screen.dart';
 import '../stock/reorder_screen.dart';
 import '../stock/stock_list_screen.dart';
@@ -31,7 +35,7 @@ class HomeShell extends StatefulWidget {
     super.key,
     required this.prefs,
     required this.onPrefsChanged,
-    this.initialIndex = 2,
+    this.initialIndex = 1,
   });
 
   final ThemePrefs prefs;
@@ -56,7 +60,13 @@ class _HomeShellState extends State<HomeShell> {
       Icons.point_of_sale_outlined,
       Icons.point_of_sale,
       (l) => l.navSell,
-      () => const _LaterPane(),
+      () => const SellScreen(),
+    ),
+    _Destination(
+      Icons.receipt_long_outlined,
+      Icons.receipt_long,
+      (l) => l.navSales,
+      () => const SalesHistoryScreen(),
     ),
     _Destination(
       Icons.medication_outlined,
@@ -259,6 +269,23 @@ class _SettingsPane extends StatelessWidget {
                       onChanged(prefs.copyWith(textScale: v ? 1.2 : 1)),
                 ),
               ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        const ReadableWidth(maxWidth: 640, child: PrinterSettingsCard()),
+        const SizedBox(height: 12),
+        ReadableWidth(
+          maxWidth: 640,
+          child: Card(
+            child: ListTile(
+              key: const Key('open-rates'),
+              leading: const Icon(Icons.currency_exchange),
+              title: Text(l.openRates),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const RatesScreen()),
+              ),
             ),
           ),
         ),
