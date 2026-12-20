@@ -3,8 +3,10 @@
 /// rules (sync-ready rule 7). Implementations live in `lib/data/`.
 library;
 
+import 'accounts/accounts.dart';
 import 'audit/audit_entry.dart';
 import 'catalogue/catalogue.dart';
+import 'close/day_close.dart';
 import 'money/money.dart';
 import 'purchasing/purchase.dart';
 import 'sales/receipt.dart';
@@ -12,6 +14,7 @@ import 'sales/sale.dart';
 import 'stock/movement.dart';
 import 'stock/quantity.dart';
 import 'stock/reports.dart';
+import 'users/users.dart';
 
 /// Appends stock and money movements. There is no update or delete.
 abstract interface class MovementRepository {
@@ -98,8 +101,26 @@ abstract interface class CatalogueRepository {
   Future<List<String>> categories();
   Future<List<SupplierRef>> suppliers();
 
-  /// Adds a supplier from the purchase screen; full supplier screens are M3.
+  /// Adds a supplier from the purchase screen.
   Future<SupplierRef> addSupplier(String name, {String? phone});
+
+  /// Adds a medicine from name, pack price, pack size and barcode, marked
+  /// incomplete (F25). Returns its ID.
+  Future<String> quickAdd(QuickMedicine q, {required String userId});
+
+  /// Remembers [code] as another barcode of the medicine, so it is found
+  /// next time (D19). Does nothing if the medicine already has it.
+  Future<void> linkBarcode(
+    String medicineId,
+    String code, {
+    required String userId,
+  });
+
+  /// The medicine whose main or linked barcode is [code].
+  Future<MedicineSummary?> findByCode(String code, {required DateTime today});
+
+  /// How many medicines still need details, for the Today screen.
+  Stream<int> watchNeedsDetailsCount();
 }
 
 /// Receiving supplier invoices (F06).
@@ -122,12 +143,18 @@ abstract interface class StockReportRepository {
   Future<List<ReorderItem>> reorder();
 }
 
-/// A customer as shown in pickers. Full customer screens are M3 (F10).
+/// A customer as shown in pickers.
 class CustomerRef {
-  const CustomerRef({required this.id, required this.name, this.phone});
+  const CustomerRef({
+    required this.id,
+    required this.name,
+    this.phone,
+    this.creditLimit,
+  });
   final String id;
   final String name;
   final String? phone;
+  final Iqd? creditLimit;
 }
 
 /// A sale in the history list.
@@ -301,4 +328,87 @@ abstract interface class PricingRepository {
     Map<String, Iqd> prices, {
     required String userId,
   });
+}
+
+/// Supplier and customer balances, statements and payments (F09, F10).
+abstract interface class AccountsRepository {
+  /// Everyone of [type], biggest balance first; [query] matches name or phone.
+  Stream<List<PartySummary>> watchParties(PartyType type, {String query = ''});
+
+  Future<PartySummary?> party(PartyType type, String id);
+
+  /// Creates or updates a supplier or customer; returns the ID.
+  Future<String> saveParty(PartyDraft d, {required String userId});
+
+  /// Every balance change, oldest first, with the running balance.
+  Future<List<StatementEntry>> statement(PartyType type, String id);
+
+  /// Records money paid to a supplier or received from a customer. The
+  /// balance goes down by [amount]. Returns the payment ID.
+  Future<String> recordPayment(
+    PartyType type,
+    String partyId,
+    Iqd amount, {
+    PayMethod method = PayMethod.cash,
+    String? note,
+    required String userId,
+  });
+}
+
+/// Expenses and the daily close (F11).
+abstract interface class DayCloseRepository {
+  Future<String> addExpense(ExpenseDraft d, {required String userId});
+  Future<void> deleteExpense(String id, {required String userId});
+  Stream<List<ExpenseRecord>> watchExpenses(DateTime day);
+
+  /// The day's totals, computed now from the stored records.
+  Future<DaySummary> summary(DateTime day);
+
+  /// [summary], recomputed whenever sales, movements, payments or expenses
+  /// change.
+  Stream<DaySummary> watchSummary(DateTime day);
+
+  Future<DayCloseRecord?> closeOf(DateTime day);
+
+  /// Closes [day] on this device with the cash the owner counted. The totals
+  /// are frozen in the record. Throws [StateError] if it is already closed.
+  Future<DayCloseRecord> close(
+    DateTime day,
+    Iqd counted, {
+    String? note,
+    required String userId,
+  });
+
+  /// Newest first.
+  Future<List<DayCloseRecord>> recentCloses({int limit = 30});
+}
+
+/// Users, PINs and the optional roles (F12).
+abstract interface class UserRepository {
+  /// False in single-user mode, the default (D5).
+  Future<bool> rolesEnabled();
+
+  Future<List<AppUser>> users({bool includeInactive = false});
+
+  /// Switches roles on with the owner's name and PIN.
+  Future<AppUser> enableRoles({
+    required String ownerName,
+    required String ownerPin,
+  });
+
+  /// Back to single-user mode. Users are kept for the history.
+  Future<void> disableRoles({required String userId});
+
+  Future<AppUser> addUser(
+    String name,
+    Role role,
+    String pin, {
+    required String userId,
+  });
+
+  Future<void> setPin(String id, String pin, {required String userId});
+  Future<void> setActive(String id, bool active, {required String userId});
+
+  /// The user when [pin] is right, else null.
+  Future<AppUser?> signIn(String id, String pin);
 }

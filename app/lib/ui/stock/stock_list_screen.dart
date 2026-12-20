@@ -6,10 +6,14 @@ import '../services_scope.dart';
 import '../theme/app_theme.dart';
 import 'medicine_detail_screen.dart';
 import 'medicine_form_screen.dart';
+import 'quick_add.dart';
 
 /// Medicines and stock (F06): search, filters, and stock per medicine.
 class StockListScreen extends StatefulWidget {
-  const StockListScreen({super.key});
+  const StockListScreen({super.key, this.initialFilter = StockFilter.all});
+
+  /// The Today screen opens the list on "Needs details".
+  final StockFilter initialFilter;
 
   @override
   State<StockListScreen> createState() => _StockListScreenState();
@@ -17,7 +21,7 @@ class StockListScreen extends StatefulWidget {
 
 class _StockListScreenState extends State<StockListScreen> {
   final _search = TextEditingController();
-  StockFilter _filter = StockFilter.all;
+  late StockFilter _filter = widget.initialFilter;
   String? _category;
   List<String> _categories = const [];
   Stream<List<MedicineSummary>>? _stream;
@@ -62,10 +66,26 @@ class _StockListScreenState extends State<StockListScreen> {
     final l = context.l10n;
     final pm = PmTheme.of(context);
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _add,
-        icon: const Icon(Icons.add),
-        label: Text(l.addMedicine),
+      floatingActionButton: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FloatingActionButton.extended(
+            key: const Key('quick-add'),
+            heroTag: 'quick-add',
+            onPressed: () async {
+              await showQuickAdd(context);
+            },
+            icon: const Icon(Icons.bolt),
+            label: Text(l.quickAdd),
+          ),
+          const SizedBox(width: 12),
+          FloatingActionButton.extended(
+            heroTag: 'add-medicine',
+            onPressed: _add,
+            icon: const Icon(Icons.add),
+            label: Text(l.addMedicine),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -125,6 +145,7 @@ class _StockListScreenState extends State<StockListScreen> {
                   (StockFilter.low, l.filterLow),
                   (StockFilter.out, l.filterOut),
                   (StockFilter.expiring, context.fmt.digits(l.filterExpiring)),
+                  (StockFilter.needsDetails, l.needsDetails),
                 ])
                   Padding(
                     padding: const EdgeInsetsDirectional.only(end: 8),
@@ -246,6 +267,10 @@ class _MedicineTile extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
+                  if (m.incomplete) ...[
+                    StatusBadge(l.needsDetails, color: pm.tokens.info),
+                    const SizedBox(height: 4),
+                  ],
                   if (m.isOut)
                     StatusBadge(l.outOfStock, color: pm.tokens.danger)
                   else ...[

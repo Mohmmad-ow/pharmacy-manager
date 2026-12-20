@@ -198,14 +198,18 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final editing = widget.existing != null;
+    // Clerks cannot change the price of a medicine already in stock (F12).
+    final priceLocked = editing && !context.services.user.canChangePrices;
     Widget field(
       TextEditingController c,
       String label, {
       bool number = false,
       bool required = false,
       TextDirection? dir,
+      bool enabled = true,
     }) => TextFormField(
       controller: c,
+      enabled: enabled,
       textDirection: dir,
       keyboardType: number ? TextInputType.number : null,
       decoration: InputDecoration(labelText: label),
@@ -330,8 +334,14 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
                         l.sellingPrice,
                         number: true,
                         required: true,
+                        enabled: !priceLocked,
                       ),
-                      field(_official, l.officialPrice, number: true),
+                      field(
+                        _official,
+                        l.officialPrice,
+                        number: true,
+                        enabled: !priceLocked,
+                      ),
                     ),
                   ]),
                   const SizedBox(height: 12),
@@ -423,6 +433,9 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
           width: 150,
           child: TextFormField(
             controller: u.price,
+            enabled:
+                widget.existing == null ||
+                context.services.user.canChangePrices,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(labelText: l.unitPrice),
             validator: _number,

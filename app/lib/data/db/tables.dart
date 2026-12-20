@@ -45,6 +45,17 @@ class Medicines extends Table with SyncColumns, EditableColumns {
       boolean().withDefault(const Constant(false))();
   BoolColumn get chronic => boolean().withDefault(const Constant(false))();
   BoolColumn get keepCold => boolean().withDefault(const Constant(false))();
+
+  /// Added by quick add (F25, D19); true until scientific name, strength and
+  /// form are filled. Incomplete medicines are left out of alternatives.
+  BoolColumn get incomplete => boolean().withDefault(const Constant(false))();
+}
+
+/// More barcodes for a medicine, added when a scanned code is linked to it
+/// (F25, D19). The main barcode stays on `medicines.barcode`.
+class MedicineBarcodes extends Table with SyncColumns, EditableColumns {
+  TextColumn get medicineId => text().references(Medicines, #id)();
+  TextColumn get code => text()();
 }
 
 class Units extends Table with SyncColumns, EditableColumns {
@@ -170,6 +181,44 @@ class Movements extends Table with SyncColumns {
   ];
 }
 
+// ---------------------------------------------------------------- payments
+
+/// Money paid to a supplier or received from a customer (F09, F10). Each row
+/// has one money movement (refType `payment`) that changes the balance.
+class Payments extends Table with SyncColumns, EditableColumns {
+  /// `supplier` or `customer`.
+  TextColumn get partyType => text()();
+  TextColumn get partyId => text()();
+
+  /// Always positive; the movement carries the sign.
+  IntColumn get amountIqd => integer()();
+
+  /// `cash` or `transfer`. Only cash changes the drawer at the daily close.
+  TextColumn get method => text().withDefault(const Constant('cash'))();
+  TextColumn get note => text().nullable()();
+  TextColumn get userId => text()();
+}
+
+/// One row per closed day (F11): the computed totals at close time, the cash
+/// the owner counted and the difference.
+class DayCloses extends Table with SyncColumns, EditableColumns {
+  /// Local calendar date `YYYY-MM-DD`; one close per day and device.
+  TextColumn get day => text()();
+  IntColumn get expectedCashIqd => integer()();
+  IntColumn get countedCashIqd => integer()();
+
+  /// The computed totals as JSON, so a later change in the rules never
+  /// changes a closed day.
+  TextColumn get summary => text()();
+  TextColumn get note => text().nullable()();
+  TextColumn get userId => text()();
+
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => [
+    {deviceId, day},
+  ];
+}
+
 // ---------------------------------------------------------------- other
 
 class Users extends Table with SyncColumns, EditableColumns {
@@ -189,6 +238,10 @@ class Expenses extends Table with SyncColumns, EditableColumns {
   IntColumn get amountIqd => integer()();
   TextColumn get spentOn => text()();
   TextColumn get note => text().nullable()();
+
+  /// Paid from the cash drawer, so it lowers the expected cash at close.
+  BoolColumn get fromCash => boolean().withDefault(const Constant(true))();
+  TextColumn get userId => text().withDefault(const Constant('owner'))();
 }
 
 class PriceRules extends Table with SyncColumns, EditableColumns {

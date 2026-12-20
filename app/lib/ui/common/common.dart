@@ -92,6 +92,7 @@ String catalogueProblemText(AppLocalizations l, CatalogueProblem p) =>
       CatalogueProblem.unitSize => l.problemUnitSize,
       CatalogueProblem.unitDuplicate => l.problemUnitDuplicate,
       CatalogueProblem.unitDefault => l.problemUnitDefault,
+      CatalogueProblem.expiryRequired => l.problemExpiryRequired,
     };
 
 String purchaseProblemText(AppLocalizations l, PurchaseProblem p) =>

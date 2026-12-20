@@ -7,6 +7,7 @@ part 'app_database.g.dart';
 @DriftDatabase(
   tables: [
     Medicines,
+    MedicineBarcodes,
     Units,
     Batches,
     Suppliers,
@@ -16,6 +17,8 @@ part 'app_database.g.dart';
     Sales,
     SaleLines,
     Movements,
+    Payments,
+    DayCloses,
     Users,
     Expenses,
     PriceRules,
@@ -34,7 +37,7 @@ class AppDatabase extends _$AppDatabase {
   /// Drift schema version. Migrations are numbered and never edited after
   /// release; each release note lists this number (docs/build/versions.md).
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -42,10 +45,29 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
       await _createIndexes();
     },
+    onUpgrade: (m, from, to) async {
+      // 1 → 2 (M3): quick add, payments, daily close, expense details.
+      if (from < 2) {
+        await m.addColumn(medicines, medicines.incomplete);
+        await m.addColumn(expenses, expenses.fromCash);
+        await m.addColumn(expenses, expenses.userId);
+        await m.createTable(medicineBarcodes);
+        await m.createTable(payments);
+        await m.createTable(dayCloses);
+        await customStatement(_idxMovementsCreated);
+        await customStatement(_idxExtraBarcodes);
+      }
+    },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  static const _idxMovementsCreated =
+      'CREATE INDEX idx_movements_created ON movements (created_at)';
+
+  static const _idxExtraBarcodes =
+      'CREATE INDEX idx_medicine_barcodes_code ON medicine_barcodes (code)';
 
   Future<void> _createIndexes() async {
     for (final sql in const [
@@ -55,6 +77,8 @@ class AppDatabase extends _$AppDatabase {
       'CREATE INDEX idx_medicines_barcode ON medicines (barcode)',
       'CREATE INDEX idx_medicines_scientific ON medicines (scientific_name, strength, form)',
       'CREATE INDEX idx_audit_log_created ON audit_log (created_at)',
+      _idxMovementsCreated,
+      _idxExtraBarcodes,
     ]) {
       await customStatement(sql);
     }

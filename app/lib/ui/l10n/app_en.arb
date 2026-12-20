@@ -626,5 +626,332 @@
   },
   "@pricesApplied": {},
   "@boughtInUsd": {},
-  "@openRates": {}
+  "@openRates": {},
+  "navClose": "Expenses & close",
+  "@navClose": {},
+  "todaySales": "Sales today",
+  "@todaySales": {},
+  "salesCount": "{count, plural, =1{1 sale} other{{count} sales}}",
+  "@salesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "expectedCash": "Expected cash",
+  "@expectedCash": {},
+  "needsDetails": "Needs details",
+  "@needsDetails": {},
+  "needsDetailsCount": "{count, plural, =1{1 medicine needs details} other{{count} medicines need details}}",
+  "@needsDetailsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "needsDetailsHint": "Added quickly. Fill the scientific name, strength and form.",
+  "@needsDetailsHint": {},
+  "noNeedsDetails": "Every medicine has its details",
+  "@noNeedsDetails": {},
+  "dayClosed": "Day closed",
+  "@dayClosed": {},
+  "dayOpen": "Day not closed yet",
+  "@dayOpen": {},
+  "customersOwe": "Customers owe",
+  "@customersOwe": {},
+  "owedToSuppliers": "Owed to suppliers",
+  "@owedToSuppliers": {},
+  "tabSuppliers": "Suppliers",
+  "@tabSuppliers": {},
+  "tabCustomers": "Customers",
+  "@tabCustomers": {},
+  "searchParties": "Search by name or phone",
+  "@searchParties": {},
+  "noSuppliers": "No suppliers yet",
+  "@noSuppliers": {},
+  "noCustomers": "No customers yet",
+  "@noCustomers": {},
+  "balance": "Balance",
+  "@balance": {},
+  "settled": "Settled",
+  "@settled": {},
+  "inCredit": "In credit",
+  "@inCredit": {},
+  "lastPaymentOn": "Last payment {date}",
+  "@lastPaymentOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noPayments": "No payments yet",
+  "@noPayments": {},
+  "editDetails": "Edit details",
+  "@editDetails": {},
+  "supplierKind": "Type",
+  "@supplierKind": {},
+  "kindWholesaler": "Wholesaler",
+  "@kindWholesaler": {},
+  "kindCompany": "Company",
+  "@kindCompany": {},
+  "kindOther": "Other",
+  "@kindOther": {},
+  "creditLimit": "Credit limit",
+  "@creditLimit": {},
+  "creditLimitHint": "Leave empty for no limit",
+  "@creditLimitHint": {},
+  "note": "Note",
+  "@note": {},
+  "name": "Name",
+  "@name": {},
+  "paySupplier": "Pay supplier",
+  "@paySupplier": {},
+  "receivePayment": "Receive payment",
+  "@receivePayment": {},
+  "amount": "Amount",
+  "@amount": {},
+  "methodCash": "Cash",
+  "@methodCash": {},
+  "methodTransfer": "Transfer",
+  "@methodTransfer": {},
+  "paymentSaved": "Payment recorded",
+  "@paymentSaved": {},
+  "statement": "Statement",
+  "@statement": {},
+  "noStatement": "No activity yet",
+  "@noStatement": {},
+  "stPurchase": "Invoice {ref}",
+  "@stPurchase": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "stSaleOnAccount": "Sale {ref} on account",
+  "@stSaleOnAccount": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "stReturned": "Return {ref}",
+  "@stReturned": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "stPayment": "Payment",
+  "@stPayment": {},
+  "stAdjust": "Adjustment",
+  "@stAdjust": {},
+  "sendReminder": "WhatsApp reminder",
+  "@sendReminder": {},
+  "noPhone": "Add a phone number first",
+  "@noPhone": {},
+  "whatsappFailed": "WhatsApp could not be opened",
+  "@whatsappFailed": {},
+  "overLimit": "Over credit limit",
+  "@overLimit": {},
+  "creditLimitConfirm": "{name} will owe {amount}, above the credit limit of {limit}. Sell on account anyway?",
+  "@creditLimitConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "problemAmount": "Enter an amount above zero",
+  "@problemAmount": {},
+  "problemName": "Enter a name",
+  "@problemName": {},
+  "expenses": "Expenses",
+  "@expenses": {},
+  "addExpense": "Add expense",
+  "@addExpense": {},
+  "noExpenses": "No expenses today",
+  "@noExpenses": {},
+  "expRent": "Rent",
+  "@expRent": {},
+  "expSalary": "Salaries",
+  "@expSalary": {},
+  "expGenerator": "Generator",
+  "@expGenerator": {},
+  "expElectricity": "Electricity",
+  "@expElectricity": {},
+  "expOther": "Other",
+  "@expOther": {},
+  "fromCash": "Paid from the drawer",
+  "@fromCash": {},
+  "salesCash": "Cash sales",
+  "@salesCash": {},
+  "salesAccount": "Sales on account",
+  "@salesAccount": {},
+  "salesCard": "Card sales",
+  "@salesCard": {},
+  "refundsLabel": "Refunds",
+  "@refundsLabel": {},
+  "customerPayments": "Received from customers",
+  "@customerPayments": {},
+  "supplierPayments": "Paid to suppliers",
+  "@supplierPayments": {},
+  "netSales": "Net sales",
+  "@netSales": {},
+  "costOfGoods": "Cost of goods",
+  "@costOfGoods": {},
+  "grossProfit": "Gross profit",
+  "@grossProfit": {},
+  "netProfit": "Net profit",
+  "@netProfit": {},
+  "countedCash": "Counted cash",
+  "@countedCash": {},
+  "difference": "Difference",
+  "@difference": {},
+  "closeDay": "Close the day",
+  "@closeDay": {},
+  "closeDayConfirm": "Close {date} with {amount} counted? The totals are kept as they are now.",
+  "@closeDayConfirm": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dayClosedAt": "Closed at {time}",
+  "@dayClosedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "closeSaved": "Day closed",
+  "@closeSaved": {},
+  "recentCloses": "Recent closes",
+  "@recentCloses": {},
+  "cashOver": "Over",
+  "@cashOver": {},
+  "cashShort": "Short",
+  "@cashShort": {},
+  "dayTotals": "Totals",
+  "@dayTotals": {},
+  "cashDrawer": "Cash drawer",
+  "@cashDrawer": {},
+  "usersRoles": "Users and roles",
+  "@usersRoles": {},
+  "rolesOffHint": "One user. Switch on to add clerks with their own PIN.",
+  "@rolesOffHint": {},
+  "enableRoles": "Switch on roles",
+  "@enableRoles": {},
+  "disableRoles": "Switch off roles",
+  "@disableRoles": {},
+  "disableRolesConfirm": "Switch off roles? Everyone will work as the owner without a PIN.",
+  "@disableRolesConfirm": {},
+  "ownerName": "Owner name",
+  "@ownerName": {},
+  "pin": "PIN",
+  "@pin": {},
+  "pinRepeat": "Repeat PIN",
+  "@pinRepeat": {},
+  "pinHint": "4 to 8 digits",
+  "@pinHint": {},
+  "pinMismatch": "The PINs do not match",
+  "@pinMismatch": {},
+  "wrongPin": "Wrong PIN",
+  "@wrongPin": {},
+  "roleOwner": "Owner",
+  "@roleOwner": {},
+  "roleClerk": "Clerk",
+  "@roleClerk": {},
+  "addUser": "Add user",
+  "@addUser": {},
+  "changePin": "Change PIN",
+  "@changePin": {},
+  "deactivate": "Switch off",
+  "@deactivate": {},
+  "activate": "Switch on",
+  "@activate": {},
+  "inactive": "Off",
+  "@inactive": {},
+  "switchUser": "Switch user",
+  "@switchUser": {},
+  "whoIsWorking": "Who is working?",
+  "@whoIsWorking": {},
+  "enterPin": "PIN for {name}",
+  "@enterPin": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signIn": "Sign in",
+  "@signIn": {},
+  "ownerOnly": "Only the owner can do this",
+  "@ownerOnly": {},
+  "quickAdd": "Quick add",
+  "@quickAdd": {},
+  "quickAddHint": "Fill the rest later from the Needs details list.",
+  "@quickAddHint": {},
+  "packPrice": "Pack price",
+  "@packPrice": {},
+  "packSize": "Units in pack",
+  "@packSize": {},
+  "packSizeHint": "1 means sold whole",
+  "@packSizeHint": {},
+  "medicineAdded": "Medicine added",
+  "@medicineAdded": {},
+  "unknownCode": "Barcode {code} is not in the list",
+  "@unknownCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "unknownCodeHint": "Add it as a new medicine or link it to one you have. It will be found next time.",
+  "@unknownCodeHint": {},
+  "addNewMedicine": "Add new medicine",
+  "@addNewMedicine": {},
+  "linkToExisting": "Link to existing",
+  "@linkToExisting": {},
+  "codeLinked": "Barcode linked to {name}",
+  "@codeLinked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "codeInUse": "This barcode belongs to another medicine",
+  "@codeInUse": {},
+  "scanHint": "Scan or type a barcode",
+  "@scanHint": {},
+  "scanFilled": "Filled from the pack code",
+  "@scanFilled": {},
+  "packsOnHand": "Packs on hand",
+  "@packsOnHand": {},
+  "packsOnHandHint": "Optional. Lets you sell it straight away.",
+  "@packsOnHandHint": {},
+  "costPerPack": "Cost per pack",
+  "@costPerPack": {},
+  "costPerPackHint": "Leave empty if unknown; the pack price is used.",
+  "@costPerPackHint": {},
+  "problemExpiryRequired": "Choose the expiry date of the packs on hand",
+  "@problemExpiryRequired": {}
 }

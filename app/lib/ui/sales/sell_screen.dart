@@ -9,6 +9,7 @@ import '../format/format.dart';
 import '../l10n/app_localizations.dart';
 import '../printing/print_preview.dart';
 import '../services_scope.dart';
+import '../stock/quick_add.dart';
 import '../theme/app_theme.dart';
 
 /// A cart line with what the screen needs to change its unit.
@@ -91,7 +92,6 @@ class _SellScreenState extends State<SellScreen> {
   /// the code and press Enter) or the only result is added to the cart.
   Future<void> _onSubmit(String v) async {
     final s = context.services;
-    final l = context.l10n;
     final code = v.trim();
     if (code.isEmpty) return;
     final byCode = await s.sales.findByBarcode(code, today: s.today);
@@ -103,7 +103,12 @@ class _SellScreenState extends State<SellScreen> {
     if (!mounted) return;
     if (results.length == 1) return _add(results.single);
     if (results.isEmpty && RegExp(r'^\d{6,}$').hasMatch(code)) {
-      context.toast(l.barcodeNotFound(code));
+      final m = await resolveUnknownCode(context, code);
+      if (m != null && mounted) {
+        _search.clear();
+        _onQuery('');
+        await _add(m);
+      }
     }
   }
 
@@ -235,6 +240,10 @@ class _SellScreenState extends State<SellScreen> {
 
   Future<void> _editPrice(_Entry e) async {
     final l = context.l10n;
+    if (!context.services.user.canChangePrices) {
+      context.toast(l.ownerOnly);
+      return;
+    }
     final v = await showDialog<int>(
       context: context,
       builder: (c) =>
@@ -275,6 +284,26 @@ class _SellScreenState extends State<SellScreen> {
         confirmLabel: l.sellAnyway,
       );
       if (!ok || !mounted) return;
+    }
+    final c = _customer;
+    if (d.payment == PaymentMethod.account &&
+        c != null &&
+        c.creditLimit != null &&
+        c.creditLimit!.value > 0) {
+      final owes = await s.sales.customerBalance(c.id) + d.total;
+      if (!mounted) return;
+      if (owes > c.creditLimit!) {
+        final ok = await confirm(
+          context,
+          message: l.creditLimitConfirm(
+            c.name,
+            context.fmt.money(owes),
+            context.fmt.money(c.creditLimit!),
+          ),
+          confirmLabel: l.sellAnyway,
+        );
+        if (!ok || !mounted) return;
+      }
     }
     setState(() => _saving = true);
     try {

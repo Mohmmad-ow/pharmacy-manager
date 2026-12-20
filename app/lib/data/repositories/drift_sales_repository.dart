@@ -35,17 +35,7 @@ class DriftSalesRepository implements SalesRepository {
   Future<MedicineSummary?> findByBarcode(
     String barcode, {
     required DateTime today,
-  }) async {
-    final code = barcode.trim();
-    if (code.isEmpty) return null;
-    final rows = await _catalogue
-        .watchMedicines(query: code, today: today)
-        .first;
-    for (final m in rows) {
-      if (m.barcode == code) return m;
-    }
-    return null;
-  }
+  }) => _catalogue.findByCode(barcode, today: today);
 
   @override
   Future<List<MedicineSummary>> alternatives(
@@ -65,6 +55,7 @@ class DriftSalesRepository implements SalesRepository {
       for (final x in all)
         if (x.id != medicineId &&
             !x.isOut &&
+            !x.incomplete &&
             key(x.scientificName) == sci &&
             key(x.strength) == strength &&
             key(x.form) == form)
@@ -471,7 +462,13 @@ ORDER BY l.created_at, l.id
               ..orderBy([(c) => OrderingTerm.asc(c.name)]))
             .get();
     return [
-      for (final c in rows) CustomerRef(id: c.id, name: c.name, phone: c.phone),
+      for (final c in rows)
+        CustomerRef(
+          id: c.id,
+          name: c.name,
+          phone: c.phone,
+          creditLimit: c.creditLimitIqd == null ? null : Iqd(c.creditLimitIqd!),
+        ),
     ];
   }
 

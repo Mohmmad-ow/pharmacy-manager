@@ -771,4 +771,415 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openRates => 'Change the dollar rate';
+
+  @override
+  String get navClose => 'Expenses & close';
+
+  @override
+  String get todaySales => 'Sales today';
+
+  @override
+  String salesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sales',
+      one: '1 sale',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expectedCash => 'Expected cash';
+
+  @override
+  String get needsDetails => 'Needs details';
+
+  @override
+  String needsDetailsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count medicines need details',
+      one: '1 medicine needs details',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get needsDetailsHint =>
+      'Added quickly. Fill the scientific name, strength and form.';
+
+  @override
+  String get noNeedsDetails => 'Every medicine has its details';
+
+  @override
+  String get dayClosed => 'Day closed';
+
+  @override
+  String get dayOpen => 'Day not closed yet';
+
+  @override
+  String get customersOwe => 'Customers owe';
+
+  @override
+  String get owedToSuppliers => 'Owed to suppliers';
+
+  @override
+  String get tabSuppliers => 'Suppliers';
+
+  @override
+  String get tabCustomers => 'Customers';
+
+  @override
+  String get searchParties => 'Search by name or phone';
+
+  @override
+  String get noSuppliers => 'No suppliers yet';
+
+  @override
+  String get noCustomers => 'No customers yet';
+
+  @override
+  String get balance => 'Balance';
+
+  @override
+  String get settled => 'Settled';
+
+  @override
+  String get inCredit => 'In credit';
+
+  @override
+  String lastPaymentOn(String date) {
+    return 'Last payment $date';
+  }
+
+  @override
+  String get noPayments => 'No payments yet';
+
+  @override
+  String get editDetails => 'Edit details';
+
+  @override
+  String get supplierKind => 'Type';
+
+  @override
+  String get kindWholesaler => 'Wholesaler';
+
+  @override
+  String get kindCompany => 'Company';
+
+  @override
+  String get kindOther => 'Other';
+
+  @override
+  String get creditLimit => 'Credit limit';
+
+  @override
+  String get creditLimitHint => 'Leave empty for no limit';
+
+  @override
+  String get note => 'Note';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get paySupplier => 'Pay supplier';
+
+  @override
+  String get receivePayment => 'Receive payment';
+
+  @override
+  String get amount => 'Amount';
+
+  @override
+  String get methodCash => 'Cash';
+
+  @override
+  String get methodTransfer => 'Transfer';
+
+  @override
+  String get paymentSaved => 'Payment recorded';
+
+  @override
+  String get statement => 'Statement';
+
+  @override
+  String get noStatement => 'No activity yet';
+
+  @override
+  String stPurchase(String ref) {
+    return 'Invoice $ref';
+  }
+
+  @override
+  String stSaleOnAccount(String ref) {
+    return 'Sale $ref on account';
+  }
+
+  @override
+  String stReturned(String ref) {
+    return 'Return $ref';
+  }
+
+  @override
+  String get stPayment => 'Payment';
+
+  @override
+  String get stAdjust => 'Adjustment';
+
+  @override
+  String get sendReminder => 'WhatsApp reminder';
+
+  @override
+  String get noPhone => 'Add a phone number first';
+
+  @override
+  String get whatsappFailed => 'WhatsApp could not be opened';
+
+  @override
+  String get overLimit => 'Over credit limit';
+
+  @override
+  String creditLimitConfirm(String name, String amount, String limit) {
+    return '$name will owe $amount, above the credit limit of $limit. Sell on account anyway?';
+  }
+
+  @override
+  String get problemAmount => 'Enter an amount above zero';
+
+  @override
+  String get problemName => 'Enter a name';
+
+  @override
+  String get expenses => 'Expenses';
+
+  @override
+  String get addExpense => 'Add expense';
+
+  @override
+  String get noExpenses => 'No expenses today';
+
+  @override
+  String get expRent => 'Rent';
+
+  @override
+  String get expSalary => 'Salaries';
+
+  @override
+  String get expGenerator => 'Generator';
+
+  @override
+  String get expElectricity => 'Electricity';
+
+  @override
+  String get expOther => 'Other';
+
+  @override
+  String get fromCash => 'Paid from the drawer';
+
+  @override
+  String get salesCash => 'Cash sales';
+
+  @override
+  String get salesAccount => 'Sales on account';
+
+  @override
+  String get salesCard => 'Card sales';
+
+  @override
+  String get refundsLabel => 'Refunds';
+
+  @override
+  String get customerPayments => 'Received from customers';
+
+  @override
+  String get supplierPayments => 'Paid to suppliers';
+
+  @override
+  String get netSales => 'Net sales';
+
+  @override
+  String get costOfGoods => 'Cost of goods';
+
+  @override
+  String get grossProfit => 'Gross profit';
+
+  @override
+  String get netProfit => 'Net profit';
+
+  @override
+  String get countedCash => 'Counted cash';
+
+  @override
+  String get difference => 'Difference';
+
+  @override
+  String get closeDay => 'Close the day';
+
+  @override
+  String closeDayConfirm(String date, String amount) {
+    return 'Close $date with $amount counted? The totals are kept as they are now.';
+  }
+
+  @override
+  String dayClosedAt(String time) {
+    return 'Closed at $time';
+  }
+
+  @override
+  String get closeSaved => 'Day closed';
+
+  @override
+  String get recentCloses => 'Recent closes';
+
+  @override
+  String get cashOver => 'Over';
+
+  @override
+  String get cashShort => 'Short';
+
+  @override
+  String get dayTotals => 'Totals';
+
+  @override
+  String get cashDrawer => 'Cash drawer';
+
+  @override
+  String get usersRoles => 'Users and roles';
+
+  @override
+  String get rolesOffHint =>
+      'One user. Switch on to add clerks with their own PIN.';
+
+  @override
+  String get enableRoles => 'Switch on roles';
+
+  @override
+  String get disableRoles => 'Switch off roles';
+
+  @override
+  String get disableRolesConfirm =>
+      'Switch off roles? Everyone will work as the owner without a PIN.';
+
+  @override
+  String get ownerName => 'Owner name';
+
+  @override
+  String get pin => 'PIN';
+
+  @override
+  String get pinRepeat => 'Repeat PIN';
+
+  @override
+  String get pinHint => '4 to 8 digits';
+
+  @override
+  String get pinMismatch => 'The PINs do not match';
+
+  @override
+  String get wrongPin => 'Wrong PIN';
+
+  @override
+  String get roleOwner => 'Owner';
+
+  @override
+  String get roleClerk => 'Clerk';
+
+  @override
+  String get addUser => 'Add user';
+
+  @override
+  String get changePin => 'Change PIN';
+
+  @override
+  String get deactivate => 'Switch off';
+
+  @override
+  String get activate => 'Switch on';
+
+  @override
+  String get inactive => 'Off';
+
+  @override
+  String get switchUser => 'Switch user';
+
+  @override
+  String get whoIsWorking => 'Who is working?';
+
+  @override
+  String enterPin(String name) {
+    return 'PIN for $name';
+  }
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get ownerOnly => 'Only the owner can do this';
+
+  @override
+  String get quickAdd => 'Quick add';
+
+  @override
+  String get quickAddHint => 'Fill the rest later from the Needs details list.';
+
+  @override
+  String get packPrice => 'Pack price';
+
+  @override
+  String get packSize => 'Units in pack';
+
+  @override
+  String get packSizeHint => '1 means sold whole';
+
+  @override
+  String get medicineAdded => 'Medicine added';
+
+  @override
+  String unknownCode(String code) {
+    return 'Barcode $code is not in the list';
+  }
+
+  @override
+  String get unknownCodeHint =>
+      'Add it as a new medicine or link it to one you have. It will be found next time.';
+
+  @override
+  String get addNewMedicine => 'Add new medicine';
+
+  @override
+  String get linkToExisting => 'Link to existing';
+
+  @override
+  String codeLinked(String name) {
+    return 'Barcode linked to $name';
+  }
+
+  @override
+  String get codeInUse => 'This barcode belongs to another medicine';
+
+  @override
+  String get scanHint => 'Scan or type a barcode';
+
+  @override
+  String get scanFilled => 'Filled from the pack code';
+
+  @override
+  String get packsOnHand => 'Packs on hand';
+
+  @override
+  String get packsOnHandHint => 'Optional. Lets you sell it straight away.';
+
+  @override
+  String get costPerPack => 'Cost per pack';
+
+  @override
+  String get costPerPackHint =>
+      'Leave empty if unknown; the pack price is used.';
+
+  @override
+  String get problemExpiryRequired =>
+      'Choose the expiry date of the packs on hand';
 }
