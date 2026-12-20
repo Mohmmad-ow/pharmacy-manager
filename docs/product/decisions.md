@@ -22,6 +22,10 @@ This page records product decisions and their status. When a decision changes, u
 | D14 | **Power-cut safety.** Every sale is committed the moment it is confirmed; the database is checked on every start. | Decided | 2026-12-19 |
 | D15 | **Large-text mode and a choice of Arabic-Indic or Western digits.** | Decided | 2026-12-19 |
 | D16 | **Plan for a cloud edition** without building it yet; the offline app follows the [sync-ready rules](../architecture/sync-ready.md). | Decided | 2026-12-19 |
+| D17 | **Printers connect every common way: network, USB and Bluetooth.** One receipt image and one ESC/POS byte stream; only the connection differs. On Windows, USB, paired Bluetooth and shared printers all go through the Windows print queue as raw data. On Android, Bluetooth and USB each get their own connection. The system print dialog is the last resort. Which connection is built first follows the printer survey (#52). See [Printing](../operations/printing.md#connections). | Decided | 2026-12-20 |
+| D18 | **The printer choice belongs to the device, not the pharmacy.** It is stored in the device's own settings file, so it is never copied to another device by backup, transfer or sync. | Decided | 2026-12-20 |
+| D19 | **Adding a medicine should take seconds.** In order: pick it from the medicine library (search or barcode), then fill only price and stock rules; if it is not in the library, a quick add asks for name, price, pack size and barcode, and the medicine goes on a "needs details" list until it is complete. A barcode, once linked, is never asked for again. See [Medicine library](../operations/medicine-library.md#adding-medicines). | Decided | 2026-12-20 |
+| D20 | **Read the 2D code (GS1 DataMatrix) on packs when receiving stock** to fill the batch number and expiry. A barcode on its own carries no medicine details; only the library or the pharmacy's own records can turn it into a medicine. | Decided | 2026-12-20 |
 
 ## Open questions
 
@@ -38,3 +42,4 @@ This page records product decisions and their status. When a decision changes, u
 | Date | Change |
 | --- | --- |
 | 2026-12-19 | First set of decisions D1 to D16 recorded from the product workshop. |
+| 2026-12-20 | D17 to D20: printer connections, device-local printer setting, fast medicine entry, 2D codes at receiving. |

@@ -28,6 +28,22 @@ The app only loads a library whose signature matches the built-in public key.
 4. Medicines removed from the library are never deleted from the pharmacy; they are marked "not in library".
 5. Every accepted change is written to the audit log.
 
+## Adding medicines
+
+The library is the main way medicines get into a pharmacy (D19). It should cover most medicines on the shelf, with names, scientific name, strength, form, pack sizes and barcode. It will not cover everything: new imports, local brands, and non-medicine items such as baby milk and cosmetics. Those need a fast manual route too.
+
+| Route | What the user does |
+| --- | --- |
+| From the library | Search or scan, pick the medicine, enter the selling price and minimum stock. Everything else comes from the library. |
+| Unknown barcode | Scanning a barcode the app does not know (at the counter or when receiving) offers "Add new medicine" with the barcode filled in. |
+| Quick add | Name, price, pack size ("box of how many?", default sold whole) and optional barcode. The medicine is marked incomplete. |
+| Needs details list | Lists incomplete medicines, like the expiry list. Incomplete medicines are sold normally but left out of alternatives until their scientific name, strength and form are filled. |
+| Supplier price list | Import a supplier's spreadsheet (F21). |
+
+Pack size is asked even in quick add because stock is counted in base units and movements cannot be edited: changing a medicine from "sold whole" to "box of 20" later would need a conversion of its stock.
+
+A normal barcode (EAN-13 / GTIN) only identifies a product; its first digits name the country that registered it, not the medicine. The 2D code (GS1 DataMatrix) printed on many imported packs also carries the batch number (AI 10) and expiry (AI 17), which fills those fields when receiving stock (D20). Keyboard-wedge scanners may drop the group separator between fields, so the parser relies on the fixed-length fields (01 and 17) and reads the batch last.
+
 ## Where the data comes from (open)
 
 The source of names and prices is still to be decided; see [Decisions](../product/decisions.md#open-questions). Candidates: Ministry of Health published lists, supplier price lists shared with permission, and manual entry. Check usage rights before distributing any list.

@@ -9,7 +9,25 @@ The app prints two things: sale receipts and medicine instruction labels. Both a
 | Thermal receipt printer | 58 mm (384 dots) or 80 mm (576 dots) | Receipts and instruction slips |
 | Sticker label printer (version 1.x) | Common label sizes | Instruction stickers on boxes |
 
-Connection: Bluetooth on Android, USB or network on Windows. Printing always happens **after** a sale is saved, so a jammed printer never loses a sale.
+Printing always happens **after** a sale is saved, so a jammed printer never loses a sale.
+
+## Connections
+
+The receipt is drawn once and turned into one ESC/POS byte stream (`GS v 0` raster). Only the way those bytes reach the printer changes (D17).
+
+| Connection | Windows | Android | Status |
+| --- | --- | --- | --- |
+| Network (Wi-Fi or cable), port 9100 | Raw TCP socket | Raw TCP socket | Done in M2 |
+| USB | Windows print queue, raw data type | USB host; Android asks once per printer | Planned |
+| Bluetooth | Paired printers appear in the Windows print queue, so the same path covers them | Bluetooth Classic (SPP); needs the Bluetooth permission on Android 12+ | Planned |
+| Anything else (A4 printers) | System print dialog, no cut | System print dialog | Last resort |
+
+Notes:
+
+- **Discovery, not typing.** Setup lists installed Windows printers, paired Bluetooth devices and attached USB printers, then offers a test page.
+- **Small buffers.** Cheap 58 mm Bluetooth printers drop data if it arrives too fast; send in small chunks with short pauses, and reconnect if the printer went to sleep.
+- **Per device.** The printer choice lives in the device's own settings file, never in the shared database (D18).
+- **Labels later.** Sticker printers (F23) reuse the same connections with a different command language (TSPL or ZPL).
 
 ## Receipt
 

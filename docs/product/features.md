@@ -26,6 +26,9 @@ Each feature has an ID used in issues, commits and the [build plan](../build/pla
 | F18 | Demo mode | Made-up pharmacy data; no activation needed; cannot be used for real sales |
 | F19 | Accessibility | Large-text mode; Arabic-Indic or Western digits |
 | F20 | Support file | Exports logs and app version, never customer or patient data |
+| F25 | Quick add | Add a medicine with name, price, pack size and barcode; a "needs details" list for the rest; unknown barcodes offer to add |
+| F26 | 2D codes when receiving | Scanning a pack's GS1 DataMatrix fills batch number and expiry on the invoice line |
+| F27 | Printer connections | Network, USB and Bluetooth printers on Windows and Android, found by discovery; printer choice stored per device |
 
 ## Version 1.x (after first pharmacies use it)
 
