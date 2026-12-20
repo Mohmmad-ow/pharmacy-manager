@@ -1,0 +1,40 @@
+name: pharmacy_manager
+description: "Offline-first pharmacy point of sale and stock app"
+publish_to: 'none'
+
+# App version. Schema, backup and library format versions are recorded in
+# lib/data/db/app_database.dart and in the release notes (docs/build/versions.md).
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.1.0
+  drift: ^2.36.0
+  sqlite3: ^3.9.3
+  path_provider: ^2.1.7
+  path: ^1.9.1
+  intl: ^0.20.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.36.0
+  build_runner: ^2.17.2
+
+# package:sqlite3 bundles its own native library through build hooks.
+# "sqlcipher" selects the SQLCipher build so the database is encrypted (D9, issue #3).
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlcipher
+
+flutter:
+  uses-material-design: true
+  generate: true
