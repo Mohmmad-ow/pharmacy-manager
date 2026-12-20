@@ -45,4 +45,459 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get largeText => 'خط كبير';
+
+  @override
+  String get navReceive => 'استلام بضاعة';
+
+  @override
+  String get navExpiry => 'قائمة الانتهاء';
+
+  @override
+  String get navReorder => 'قائمة الطلب';
+
+  @override
+  String get comingLater => 'هذه الشاشة تأتي في مرحلة لاحقة.';
+
+  @override
+  String get pharmacyNameDefault => 'صيدليتي';
+
+  @override
+  String errorGeneric(String error) {
+    return 'حدث خطأ: $error';
+  }
+
+  @override
+  String get startupFailed => 'تعذّر فتح قاعدة البيانات';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get saved => 'تم الحفظ';
+
+  @override
+  String get required => 'مطلوب';
+
+  @override
+  String get invalidNumber => 'أدخل رقماً';
+
+  @override
+  String get share => 'مشاركة';
+
+  @override
+  String get copy => 'نسخ';
+
+  @override
+  String get copied => 'تم النسخ';
+
+  @override
+  String get close => 'إغلاق';
+
+  @override
+  String get searchHint => 'ابحث…';
+
+  @override
+  String get unitBox => 'علبة';
+
+  @override
+  String get unitStrip => 'شريط';
+
+  @override
+  String get unitUnit => 'وحدة';
+
+  @override
+  String stockBoxesPlus(String boxes, String unit, String rest, String base) {
+    return '$boxes $unit و$rest $base';
+  }
+
+  @override
+  String stockPlain(String qty, String base) {
+    return '$qty $base';
+  }
+
+  @override
+  String daysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'باقي $count يوم',
+      many: 'باقي $count يوماً',
+      few: 'باقي $count أيام',
+      two: 'باقي يومان',
+      one: 'باقي يوم',
+      zero: 'اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'انتهى منذ $count يوم',
+      many: 'انتهى منذ $count يوماً',
+      few: 'انتهى منذ $count أيام',
+      two: 'انتهى منذ يومين',
+      one: 'انتهى منذ يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchMedicines => 'ابحث بالاسم أو الاسم العلمي أو الباركود';
+
+  @override
+  String get filterAll => 'الكل';
+
+  @override
+  String get filterLow => 'منخفض';
+
+  @override
+  String get filterOut => 'نفد';
+
+  @override
+  String get filterExpiring => 'ينتهي خلال 90 يوماً';
+
+  @override
+  String get allCategories => 'كل الفئات';
+
+  @override
+  String get addMedicine => 'إضافة دواء';
+
+  @override
+  String get editMedicine => 'تعديل الدواء';
+
+  @override
+  String get noMedicines => 'لا توجد أدوية بعد';
+
+  @override
+  String get noMedicinesHint =>
+      'أضف دواءً ثم استلم فاتورة مذخر لإضافة المخزون.';
+
+  @override
+  String get noResults => 'لا نتائج مطابقة';
+
+  @override
+  String get outOfStock => 'نفد';
+
+  @override
+  String get lowStock => 'منخفض';
+
+  @override
+  String medicinesCount(int count) {
+    return '$count دواء';
+  }
+
+  @override
+  String get sectionNames => 'الأسماء';
+
+  @override
+  String get sectionStockPrice => 'المخزون والسعر';
+
+  @override
+  String get sectionFlags => 'خصائص';
+
+  @override
+  String get tradeNameAr => 'الاسم التجاري (عربي)';
+
+  @override
+  String get tradeNameEn => 'الاسم التجاري (إنجليزي)';
+
+  @override
+  String get scientificName => 'الاسم العلمي';
+
+  @override
+  String get strength => 'التركيز';
+
+  @override
+  String get dosageForm => 'الشكل الصيدلاني';
+
+  @override
+  String get category => 'الفئة';
+
+  @override
+  String get barcode => 'الباركود';
+
+  @override
+  String get baseUnit => 'الوحدة الأساسية (مثلاً قرص، مل)';
+
+  @override
+  String get minStock => 'الحد الأدنى بالوحدة الأساسية';
+
+  @override
+  String get sellingPrice => 'سعر البيع للوحدة الأساسية (د.ع)';
+
+  @override
+  String get officialPrice => 'السعر الرسمي للوحدة الأساسية (اختياري)';
+
+  @override
+  String get prescriptionOnly => 'بوصفة طبية فقط';
+
+  @override
+  String get chronic => 'دواء مزمن';
+
+  @override
+  String get keepCold => 'يحفظ في البراد';
+
+  @override
+  String get saleUnits => 'وحدات البيع';
+
+  @override
+  String get addUnit => 'إضافة وحدة';
+
+  @override
+  String get basePerUnit => 'عدد الوحدات الأساسية فيها';
+
+  @override
+  String get unitPrice => 'السعر (اختياري)';
+
+  @override
+  String get defaultSale => 'الافتراضية عند البيع';
+
+  @override
+  String deleteMedicineConfirm(String name) {
+    return 'حذف $name؟ يبقى سجله محفوظاً.';
+  }
+
+  @override
+  String get problemNameRequired => 'أدخل الاسم التجاري بالعربية أو الإنجليزية';
+
+  @override
+  String get problemScientificRequired => 'أدخل الاسم العلمي';
+
+  @override
+  String get problemBaseUnitRequired => 'أدخل الوحدة الأساسية';
+
+  @override
+  String get problemPriceNegative => 'لا يمكن أن يكون السعر سالباً';
+
+  @override
+  String get problemMinStockNegative => 'لا يمكن أن يكون الحد الأدنى سالباً';
+
+  @override
+  String get problemUnitRequired => 'أضف وحدة بيع واحدة على الأقل';
+
+  @override
+  String get problemUnitSize =>
+      'يجب أن تحتوي كل وحدة على وحدة أساسية واحدة على الأقل';
+
+  @override
+  String get problemUnitDuplicate => 'لا تكرر نوع الوحدة';
+
+  @override
+  String get problemUnitDefault => 'اختر وحدة افتراضية واحدة فقط';
+
+  @override
+  String get tabOverview => 'نظرة عامة';
+
+  @override
+  String get tabBatches => 'الدفعات';
+
+  @override
+  String get tabUnits => 'الوحدات';
+
+  @override
+  String get inStock => 'المتوفر';
+
+  @override
+  String get nearestExpiry => 'أقرب انتهاء';
+
+  @override
+  String get price => 'السعر';
+
+  @override
+  String pricePerBase(String price, String base) {
+    return '$price لكل $base';
+  }
+
+  @override
+  String get batchNo => 'رقم الدفعة';
+
+  @override
+  String get expiry => 'الانتهاء';
+
+  @override
+  String get supplier => 'المذخر';
+
+  @override
+  String get costPerBase => 'الكلفة للوحدة الأساسية';
+
+  @override
+  String get quantity => 'الكمية';
+
+  @override
+  String get noBatches => 'لا توجد دفعات بعد. استلم فاتورة لإضافة مخزون.';
+
+  @override
+  String get showFinished => 'عرض الدفعات المنتهية';
+
+  @override
+  String get addSupplier => 'مذخر جديد';
+
+  @override
+  String get supplierName => 'اسم المذخر';
+
+  @override
+  String get phone => 'الهاتف';
+
+  @override
+  String get invoiceNo => 'رقم الفاتورة';
+
+  @override
+  String get invoiceDate => 'تاريخ الفاتورة';
+
+  @override
+  String get currency => 'العملة';
+
+  @override
+  String get currencyIqd => 'دينار';
+
+  @override
+  String get currencyUsd => 'دولار';
+
+  @override
+  String get exchangeRate => 'سعر الدولار بالدينار';
+
+  @override
+  String get items => 'المواد';
+
+  @override
+  String get addLine => 'إضافة مادة';
+
+  @override
+  String get medicine => 'الدواء';
+
+  @override
+  String get unit => 'الوحدة';
+
+  @override
+  String get qty => 'الكمية';
+
+  @override
+  String get bonus => 'بونص';
+
+  @override
+  String get unitCostIqd => 'كلفة الوحدة (د.ع)';
+
+  @override
+  String get unitCostUsd => 'كلفة الوحدة (\$)';
+
+  @override
+  String realCost(String cost, String base) {
+    return 'الكلفة الفعلية $cost لكل $base';
+  }
+
+  @override
+  String get invoiceTotal => 'مجموع الفاتورة';
+
+  @override
+  String baseReceived(String qty) {
+    return 'المستلم $qty';
+  }
+
+  @override
+  String get saveInvoice => 'حفظ الفاتورة';
+
+  @override
+  String get invoiceSaved => 'تم حفظ الفاتورة وتحديث المخزون.';
+
+  @override
+  String get pickMedicine => 'اختر دواءً';
+
+  @override
+  String get removeLine => 'حذف المادة';
+
+  @override
+  String get problemSupplier => 'اختر المذخر';
+
+  @override
+  String get problemInvoiceNo => 'أدخل رقم الفاتورة';
+
+  @override
+  String get problemRate => 'أدخل سعر الدولار';
+
+  @override
+  String get problemNoLines => 'أضف مادة واحدة على الأقل';
+
+  @override
+  String get problemQty => 'يجب أن تكون الكمية أكبر من صفر';
+
+  @override
+  String get problemBonus => 'لا يمكن أن يكون البونص سالباً';
+
+  @override
+  String get problemCost => 'لا يمكن أن تكون الكلفة سالبة';
+
+  @override
+  String get problemBatch => 'أدخل رقم الدفعة';
+
+  @override
+  String get problemExpired => 'يجب أن يكون الانتهاء بعد اليوم';
+
+  @override
+  String get problemMedicine => 'اختر دواءً لكل مادة';
+
+  @override
+  String get tab30 => '30 يوماً';
+
+  @override
+  String get tab60 => '60 يوماً';
+
+  @override
+  String get tab90 => '90 يوماً';
+
+  @override
+  String get tabExpired => 'منتهي';
+
+  @override
+  String get costAtRisk => 'الكلفة المعرضة للخسارة';
+
+  @override
+  String get batchesCount => 'الدفعات';
+
+  @override
+  String get writeOff => 'إتلاف';
+
+  @override
+  String writeOffConfirm(String qty, String name, String batch) {
+    return 'إتلاف $qty من $name (دفعة $batch)؟ يُسجَّل ذلك في سجل العمليات.';
+  }
+
+  @override
+  String get writtenOff => 'تم الإتلاف';
+
+  @override
+  String get noExpiring => 'لا شيء ينتهي خلال هذه الفترة';
+
+  @override
+  String expiryShareTitle(String period) {
+    return 'قائمة الانتهاء · $period';
+  }
+
+  @override
+  String get noReorder => 'كل المواد فوق الحد الأدنى';
+
+  @override
+  String get noSupplier => 'بدون مذخر';
+
+  @override
+  String stockOfMin(String stock, String min) {
+    return '$stock من الحد الأدنى $min';
+  }
+
+  @override
+  String get orderQty => 'الطلب';
+
+  @override
+  String get sendOrder => 'إرسال الطلبية';
+
+  @override
+  String get orderMessage => 'نص الطلبية';
 }

@@ -1927,7 +1927,7 @@ class SuppliersCompanion extends UpdateCompanion<Supplier> {
   }
 }
 
-class $BatchesTable extends Batches with TableInfo<$BatchesTable, Batche> {
+class $BatchesTable extends Batches with TableInfo<$BatchesTable, Batch> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -2103,7 +2103,7 @@ class $BatchesTable extends Batches with TableInfo<$BatchesTable, Batche> {
   static const String $name = 'batches';
   @override
   VerificationContext validateIntegrity(
-    Insertable<Batche> instance, {
+    Insertable<Batch> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -2213,9 +2213,9 @@ class $BatchesTable extends Batches with TableInfo<$BatchesTable, Batche> {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Batche map(Map<String, dynamic> data, {String? tablePrefix}) {
+  Batch map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return Batche(
+    return Batch(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -2277,7 +2277,7 @@ class $BatchesTable extends Batches with TableInfo<$BatchesTable, Batche> {
   }
 }
 
-class Batche extends DataClass implements Insertable<Batche> {
+class Batch extends DataClass implements Insertable<Batch> {
   final String id;
   final String pharmacyId;
   final String deviceId;
@@ -2295,7 +2295,7 @@ class Batche extends DataClass implements Insertable<Batche> {
   final int costPerBaseIqd;
   final String? supplierId;
   final String? purchaseLineId;
-  const Batche({
+  const Batch({
     required this.id,
     required this.pharmacyId,
     required this.deviceId,
@@ -2359,12 +2359,12 @@ class Batche extends DataClass implements Insertable<Batche> {
     );
   }
 
-  factory Batche.fromJson(
+  factory Batch.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return Batche(
+    return Batch(
       id: serializer.fromJson<String>(json['id']),
       pharmacyId: serializer.fromJson<String>(json['pharmacyId']),
       deviceId: serializer.fromJson<String>(json['deviceId']),
@@ -2400,7 +2400,7 @@ class Batche extends DataClass implements Insertable<Batche> {
     };
   }
 
-  Batche copyWith({
+  Batch copyWith({
     String? id,
     String? pharmacyId,
     String? deviceId,
@@ -2414,7 +2414,7 @@ class Batche extends DataClass implements Insertable<Batche> {
     int? costPerBaseIqd,
     Value<String?> supplierId = const Value.absent(),
     Value<String?> purchaseLineId = const Value.absent(),
-  }) => Batche(
+  }) => Batch(
     id: id ?? this.id,
     pharmacyId: pharmacyId ?? this.pharmacyId,
     deviceId: deviceId ?? this.deviceId,
@@ -2431,8 +2431,8 @@ class Batche extends DataClass implements Insertable<Batche> {
         ? purchaseLineId.value
         : this.purchaseLineId,
   );
-  Batche copyWithCompanion(BatchesCompanion data) {
-    return Batche(
+  Batch copyWithCompanion(BatchesCompanion data) {
+    return Batch(
       id: data.id.present ? data.id.value : this.id,
       pharmacyId: data.pharmacyId.present
           ? data.pharmacyId.value
@@ -2463,7 +2463,7 @@ class Batche extends DataClass implements Insertable<Batche> {
 
   @override
   String toString() {
-    return (StringBuffer('Batche(')
+    return (StringBuffer('Batch(')
           ..write('id: $id, ')
           ..write('pharmacyId: $pharmacyId, ')
           ..write('deviceId: $deviceId, ')
@@ -2500,7 +2500,7 @@ class Batche extends DataClass implements Insertable<Batche> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is Batche &&
+      (other is Batch &&
           other.id == this.id &&
           other.pharmacyId == this.pharmacyId &&
           other.deviceId == this.deviceId &&
@@ -2516,7 +2516,7 @@ class Batche extends DataClass implements Insertable<Batche> {
           other.purchaseLineId == this.purchaseLineId);
 }
 
-class BatchesCompanion extends UpdateCompanion<Batche> {
+class BatchesCompanion extends UpdateCompanion<Batch> {
   final Value<String> id;
   final Value<String> pharmacyId;
   final Value<String> deviceId;
@@ -2571,7 +2571,7 @@ class BatchesCompanion extends UpdateCompanion<Batche> {
        batchNo = Value(batchNo),
        expiryDate = Value(expiryDate),
        costPerBaseIqd = Value(costPerBaseIqd);
-  static Insertable<Batche> custom({
+  static Insertable<Batch> custom({
     Expression<String>? id,
     Expression<String>? pharmacyId,
     Expression<String>? deviceId,
@@ -14510,7 +14510,7 @@ final class $$MedicinesTableReferences
     extends BaseReferences<_$AppDatabase, $MedicinesTable, Medicine> {
   $$MedicinesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static MultiTypedResultKey<$BatchesTable, List<Batche>> _batchesRefsTable(
+  static MultiTypedResultKey<$BatchesTable, List<Batch>> _batchesRefsTable(
     _$AppDatabase db,
   ) => MultiTypedResultKey.fromTable(
     db.batches,
@@ -15305,7 +15305,7 @@ class $$MedicinesTableTableManager
                         await $_getPrefetchedDataByColumns<
                           Medicine,
                           $MedicinesTable,
-                          Batche,
+                          Batch,
                           $BatchesTable
                         >(
                           currentTable: table,
@@ -15441,7 +15441,7 @@ final class $$SuppliersTableReferences
     extends BaseReferences<_$AppDatabase, $SuppliersTable, Supplier> {
   $$SuppliersTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static MultiTypedResultKey<$BatchesTable, List<Batche>> _batchesRefsTable(
+  static MultiTypedResultKey<$BatchesTable, List<Batch>> _batchesRefsTable(
     _$AppDatabase db,
   ) => MultiTypedResultKey.fromTable(
     db.batches,
@@ -15859,7 +15859,7 @@ class $$SuppliersTableTableManager
                         await $_getPrefetchedDataByColumns<
                           Supplier,
                           $SuppliersTable,
-                          Batche,
+                          Batch,
                           $BatchesTable
                         >(
                           currentTable: table,
@@ -15951,7 +15951,7 @@ typedef $$BatchesTableUpdateCompanionBuilder = BatchesCompanion Function({
 });
 
 final class $$BatchesTableReferences
-    extends BaseReferences<_$AppDatabase, $BatchesTable, Batche> {
+    extends BaseReferences<_$AppDatabase, $BatchesTable, Batch> {
   $$BatchesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static $MedicinesTable _medicineIdTable(_$AppDatabase db) =>
@@ -16449,14 +16449,14 @@ class $$BatchesTableTableManager
         RootTableManager<
           _$AppDatabase,
           $BatchesTable,
-          Batche,
+          Batch,
           $$BatchesTableFilterComposer,
           $$BatchesTableOrderingComposer,
           $$BatchesTableAnnotationComposer,
           $$BatchesTableCreateCompanionBuilder,
           $$BatchesTableUpdateCompanionBuilder,
-          (Batche, $$BatchesTableReferences),
-          Batche,
+          (Batch, $$BatchesTableReferences),
+          Batch,
           PrefetchHooks Function({
             bool medicineId,
             bool supplierId,
@@ -16542,7 +16542,7 @@ class $$BatchesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$BatchesTable, Batche>(table),
+                  e.readTable<$BatchesTable, Batch>(table),
                   $$BatchesTableReferences(db, table, e),
                 ),
               )
@@ -16605,7 +16605,7 @@ class $$BatchesTableTableManager
                     return [
                       if (movementsRefs)
                         await $_getPrefetchedDataByColumns<
-                          Batche,
+                          Batch,
                           $BatchesTable,
                           Movement,
                           $MovementsTable
@@ -16625,7 +16625,7 @@ class $$BatchesTableTableManager
                         ),
                       if (saleLinesRefs)
                         await $_getPrefetchedDataByColumns<
-                          Batche,
+                          Batch,
                           $BatchesTable,
                           SaleLine,
                           $SaleLinesTable
@@ -16655,14 +16655,14 @@ typedef $$BatchesTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
       $BatchesTable,
-      Batche,
+      Batch,
       $$BatchesTableFilterComposer,
       $$BatchesTableOrderingComposer,
       $$BatchesTableAnnotationComposer,
       $$BatchesTableCreateCompanionBuilder,
       $$BatchesTableUpdateCompanionBuilder,
-      (Batche, $$BatchesTableReferences),
-      Batche,
+      (Batch, $$BatchesTableReferences),
+      Batch,
       PrefetchHooks Function({
         bool medicineId,
         bool supplierId,

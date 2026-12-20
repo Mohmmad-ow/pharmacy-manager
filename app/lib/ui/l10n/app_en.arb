@@ -12,6 +12,142 @@
   "language": "Language",
   "darkMode": "Dark mode",
   "largeText": "Large text",
+  "navReceive": "Receive stock",
+  "navExpiry": "Expiry list",
+  "navReorder": "Reorder list",
+  "comingLater": "This screen arrives in a later milestone.",
+  "pharmacyNameDefault": "My pharmacy",
+  "errorGeneric": "Something went wrong: {error}",
+  "startupFailed": "The database could not be opened",
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "saved": "Saved",
+  "required": "Required",
+  "invalidNumber": "Enter a number",
+  "share": "Share",
+  "copy": "Copy",
+  "copied": "Copied",
+  "close": "Close",
+  "searchHint": "Search…",
+  "unitBox": "box",
+  "unitStrip": "strip",
+  "unitUnit": "unit",
+  "stockBoxesPlus": "{boxes} {unit} + {rest} {base}",
+  "stockPlain": "{qty} {base}",
+  "daysLeft": "{count, plural, =0{today} =1{1 day left} other{{count} days left}}",
+  "daysAgo": "{count, plural, =1{expired 1 day ago} other{expired {count} days ago}}",
+  "searchMedicines": "Search by name, scientific name or barcode",
+  "filterAll": "All",
+  "filterLow": "Low",
+  "filterOut": "Out of stock",
+  "filterExpiring": "Expiring in 90 days",
+  "allCategories": "All categories",
+  "addMedicine": "Add medicine",
+  "editMedicine": "Edit medicine",
+  "noMedicines": "No medicines yet",
+  "noMedicinesHint": "Add a medicine, then receive a supplier invoice to add stock.",
+  "noResults": "Nothing matches",
+  "outOfStock": "Out of stock",
+  "lowStock": "Low",
+  "medicinesCount": "{count} medicines",
+  "sectionNames": "Names",
+  "sectionStockPrice": "Stock and price",
+  "sectionFlags": "Details",
+  "tradeNameAr": "Trade name (Arabic)",
+  "tradeNameEn": "Trade name (English)",
+  "scientificName": "Scientific name",
+  "strength": "Strength",
+  "dosageForm": "Form",
+  "category": "Category",
+  "barcode": "Barcode",
+  "baseUnit": "Base unit (e.g. tablet, ml)",
+  "minStock": "Minimum stock, in base units",
+  "sellingPrice": "Selling price per base unit (IQD)",
+  "officialPrice": "Official price per base unit (optional)",
+  "prescriptionOnly": "Prescription only",
+  "chronic": "Chronic medicine",
+  "keepCold": "Keep cold",
+  "saleUnits": "Sale units",
+  "addUnit": "Add unit",
+  "basePerUnit": "Base units in one",
+  "unitPrice": "Price (optional)",
+  "defaultSale": "Default at the counter",
+  "deleteMedicineConfirm": "Delete {name}? Its history stays in the records.",
+  "problemNameRequired": "Enter a trade name in Arabic or English",
+  "problemScientificRequired": "Enter the scientific name",
+  "problemBaseUnitRequired": "Enter the base unit",
+  "problemPriceNegative": "Price cannot be negative",
+  "problemMinStockNegative": "Minimum cannot be negative",
+  "problemUnitRequired": "Add at least one sale unit",
+  "problemUnitSize": "Each unit must hold at least one base unit",
+  "problemUnitDuplicate": "Use each unit type once",
+  "problemUnitDefault": "Choose one default unit",
+  "tabOverview": "Overview",
+  "tabBatches": "Batches",
+  "tabUnits": "Units",
+  "inStock": "In stock",
+  "nearestExpiry": "Nearest expiry",
+  "price": "Price",
+  "pricePerBase": "{price} per {base}",
+  "batchNo": "Batch no.",
+  "expiry": "Expiry",
+  "supplier": "Supplier",
+  "costPerBase": "Cost per base unit",
+  "quantity": "Quantity",
+  "noBatches": "No batches yet. Receive an invoice to add stock.",
+  "showFinished": "Show finished batches",
+  "addSupplier": "New supplier",
+  "supplierName": "Supplier name",
+  "phone": "Phone",
+  "invoiceNo": "Invoice no.",
+  "invoiceDate": "Invoice date",
+  "currency": "Currency",
+  "currencyIqd": "Dinar",
+  "currencyUsd": "Dollar",
+  "exchangeRate": "Dinars per dollar",
+  "items": "Items",
+  "addLine": "Add item",
+  "medicine": "Medicine",
+  "unit": "Unit",
+  "qty": "Qty",
+  "bonus": "Bonus",
+  "unitCostIqd": "Unit cost (IQD)",
+  "unitCostUsd": "Unit cost ($)",
+  "realCost": "Real cost {cost} per {base}",
+  "invoiceTotal": "Invoice total",
+  "baseReceived": "Received {qty}",
+  "saveInvoice": "Save invoice",
+  "invoiceSaved": "Invoice saved. Stock updated.",
+  "pickMedicine": "Choose a medicine",
+  "removeLine": "Remove item",
+  "problemSupplier": "Choose a supplier",
+  "problemInvoiceNo": "Enter the invoice number",
+  "problemRate": "Enter the dollar rate",
+  "problemNoLines": "Add at least one item",
+  "problemQty": "Quantity must be more than zero",
+  "problemBonus": "Bonus cannot be negative",
+  "problemCost": "Cost cannot be negative",
+  "problemBatch": "Enter the batch number",
+  "problemExpired": "Expiry must be after today",
+  "problemMedicine": "Choose a medicine for every item",
+  "tab30": "30 days",
+  "tab60": "60 days",
+  "tab90": "90 days",
+  "tabExpired": "Expired",
+  "costAtRisk": "Cost at risk",
+  "batchesCount": "Batches",
+  "writeOff": "Write off",
+  "writeOffConfirm": "Write off {qty} of {name} (batch {batch})? It is recorded in the audit log.",
+  "writtenOff": "Written off",
+  "noExpiring": "Nothing expires in this period",
+  "expiryShareTitle": "Expiry list · {period}",
+  "noReorder": "Everything is above its minimum",
+  "noSupplier": "No supplier yet",
+  "stockOfMin": "{stock} of minimum {min}",
+  "orderQty": "Order",
+  "sendOrder": "Send order",
+  "orderMessage": "Order message",
   "@appTitle": {},
   "@navToday": {},
   "@navSell": {},
@@ -23,5 +159,246 @@
   "@databaseEncrypted": {},
   "@language": {},
   "@darkMode": {},
-  "@largeText": {}
+  "@largeText": {},
+  "@navReceive": {},
+  "@navExpiry": {},
+  "@navReorder": {},
+  "@comingLater": {},
+  "@pharmacyNameDefault": {},
+  "@errorGeneric": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@startupFailed": {},
+  "@save": {},
+  "@cancel": {},
+  "@delete": {},
+  "@saved": {},
+  "@required": {},
+  "@invalidNumber": {},
+  "@share": {},
+  "@copy": {},
+  "@copied": {},
+  "@close": {},
+  "@searchHint": {},
+  "@unitBox": {},
+  "@unitStrip": {},
+  "@unitUnit": {},
+  "@stockBoxesPlus": {
+    "placeholders": {
+      "boxes": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "@stockPlain": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "@daysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@searchMedicines": {},
+  "@filterAll": {},
+  "@filterLow": {},
+  "@filterOut": {},
+  "@filterExpiring": {},
+  "@allCategories": {},
+  "@addMedicine": {},
+  "@editMedicine": {},
+  "@noMedicines": {},
+  "@noMedicinesHint": {},
+  "@noResults": {},
+  "@outOfStock": {},
+  "@lowStock": {},
+  "@medicinesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@sectionNames": {},
+  "@sectionStockPrice": {},
+  "@sectionFlags": {},
+  "@tradeNameAr": {},
+  "@tradeNameEn": {},
+  "@scientificName": {},
+  "@strength": {},
+  "@dosageForm": {},
+  "@category": {},
+  "@barcode": {},
+  "@baseUnit": {},
+  "@minStock": {},
+  "@sellingPrice": {},
+  "@officialPrice": {},
+  "@prescriptionOnly": {},
+  "@chronic": {},
+  "@keepCold": {},
+  "@saleUnits": {},
+  "@addUnit": {},
+  "@basePerUnit": {},
+  "@unitPrice": {},
+  "@defaultSale": {},
+  "@deleteMedicineConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@problemNameRequired": {},
+  "@problemScientificRequired": {},
+  "@problemBaseUnitRequired": {},
+  "@problemPriceNegative": {},
+  "@problemMinStockNegative": {},
+  "@problemUnitRequired": {},
+  "@problemUnitSize": {},
+  "@problemUnitDuplicate": {},
+  "@problemUnitDefault": {},
+  "@tabOverview": {},
+  "@tabBatches": {},
+  "@tabUnits": {},
+  "@inStock": {},
+  "@nearestExpiry": {},
+  "@price": {},
+  "@pricePerBase": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "@batchNo": {},
+  "@expiry": {},
+  "@supplier": {},
+  "@costPerBase": {},
+  "@quantity": {},
+  "@noBatches": {},
+  "@showFinished": {},
+  "@addSupplier": {},
+  "@supplierName": {},
+  "@phone": {},
+  "@invoiceNo": {},
+  "@invoiceDate": {},
+  "@currency": {},
+  "@currencyIqd": {},
+  "@currencyUsd": {},
+  "@exchangeRate": {},
+  "@items": {},
+  "@addLine": {},
+  "@medicine": {},
+  "@unit": {},
+  "@qty": {},
+  "@bonus": {},
+  "@unitCostIqd": {},
+  "@unitCostUsd": {},
+  "@realCost": {
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "@invoiceTotal": {},
+  "@baseReceived": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "@saveInvoice": {},
+  "@invoiceSaved": {},
+  "@pickMedicine": {},
+  "@removeLine": {},
+  "@problemSupplier": {},
+  "@problemInvoiceNo": {},
+  "@problemRate": {},
+  "@problemNoLines": {},
+  "@problemQty": {},
+  "@problemBonus": {},
+  "@problemCost": {},
+  "@problemBatch": {},
+  "@problemExpired": {},
+  "@problemMedicine": {},
+  "@tab30": {},
+  "@tab60": {},
+  "@tab90": {},
+  "@tabExpired": {},
+  "@costAtRisk": {},
+  "@batchesCount": {},
+  "@writeOff": {},
+  "@writeOffConfirm": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "batch": {
+        "type": "String"
+      }
+    }
+  },
+  "@writtenOff": {},
+  "@noExpiring": {},
+  "@expiryShareTitle": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "@noReorder": {},
+  "@noSupplier": {},
+  "@stockOfMin": {
+    "placeholders": {
+      "stock": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "@orderQty": {},
+  "@sendOrder": {},
+  "@orderMessage": {}
 }

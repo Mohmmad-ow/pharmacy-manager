@@ -169,6 +169,822 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Large text'**
   String get largeText;
+
+  /// No description provided for @navReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive stock'**
+  String get navReceive;
+
+  /// No description provided for @navExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry list'**
+  String get navExpiry;
+
+  /// No description provided for @navReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder list'**
+  String get navReorder;
+
+  /// No description provided for @comingLater.
+  ///
+  /// In en, this message translates to:
+  /// **'This screen arrives in a later milestone.'**
+  String get comingLater;
+
+  /// No description provided for @pharmacyNameDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'My pharmacy'**
+  String get pharmacyNameDefault;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong: {error}'**
+  String errorGeneric(String error);
+
+  /// No description provided for @startupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The database could not be opened'**
+  String get startupFailed;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved;
+
+  /// No description provided for @required.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get required;
+
+  /// No description provided for @invalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number'**
+  String get invalidNumber;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search…'**
+  String get searchHint;
+
+  /// No description provided for @unitBox.
+  ///
+  /// In en, this message translates to:
+  /// **'box'**
+  String get unitBox;
+
+  /// No description provided for @unitStrip.
+  ///
+  /// In en, this message translates to:
+  /// **'strip'**
+  String get unitStrip;
+
+  /// No description provided for @unitUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'unit'**
+  String get unitUnit;
+
+  /// No description provided for @stockBoxesPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'{boxes} {unit} + {rest} {base}'**
+  String stockBoxesPlus(String boxes, String unit, String rest, String base);
+
+  /// No description provided for @stockPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} {base}'**
+  String stockPlain(String qty, String base);
+
+  /// No description provided for @daysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{today} =1{1 day left} other{{count} days left}}'**
+  String daysLeft(int count);
+
+  /// No description provided for @daysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{expired 1 day ago} other{expired {count} days ago}}'**
+  String daysAgo(int count);
+
+  /// No description provided for @searchMedicines.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, scientific name or barcode'**
+  String get searchMedicines;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get filterLow;
+
+  /// No description provided for @filterOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get filterOut;
+
+  /// No description provided for @filterExpiring.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring in 90 days'**
+  String get filterExpiring;
+
+  /// No description provided for @allCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get allCategories;
+
+  /// No description provided for @addMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Add medicine'**
+  String get addMedicine;
+
+  /// No description provided for @editMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit medicine'**
+  String get editMedicine;
+
+  /// No description provided for @noMedicines.
+  ///
+  /// In en, this message translates to:
+  /// **'No medicines yet'**
+  String get noMedicines;
+
+  /// No description provided for @noMedicinesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a medicine, then receive a supplier invoice to add stock.'**
+  String get noMedicinesHint;
+
+  /// No description provided for @noResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches'**
+  String get noResults;
+
+  /// No description provided for @outOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get outOfStock;
+
+  /// No description provided for @lowStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get lowStock;
+
+  /// No description provided for @medicinesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} medicines'**
+  String medicinesCount(int count);
+
+  /// No description provided for @sectionNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Names'**
+  String get sectionNames;
+
+  /// No description provided for @sectionStockPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock and price'**
+  String get sectionStockPrice;
+
+  /// No description provided for @sectionFlags.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get sectionFlags;
+
+  /// No description provided for @tradeNameAr.
+  ///
+  /// In en, this message translates to:
+  /// **'Trade name (Arabic)'**
+  String get tradeNameAr;
+
+  /// No description provided for @tradeNameEn.
+  ///
+  /// In en, this message translates to:
+  /// **'Trade name (English)'**
+  String get tradeNameEn;
+
+  /// No description provided for @scientificName.
+  ///
+  /// In en, this message translates to:
+  /// **'Scientific name'**
+  String get scientificName;
+
+  /// No description provided for @strength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get strength;
+
+  /// No description provided for @dosageForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Form'**
+  String get dosageForm;
+
+  /// No description provided for @category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get category;
+
+  /// No description provided for @barcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode'**
+  String get barcode;
+
+  /// No description provided for @baseUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Base unit (e.g. tablet, ml)'**
+  String get baseUnit;
+
+  /// No description provided for @minStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum stock, in base units'**
+  String get minStock;
+
+  /// No description provided for @sellingPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling price per base unit (IQD)'**
+  String get sellingPrice;
+
+  /// No description provided for @officialPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Official price per base unit (optional)'**
+  String get officialPrice;
+
+  /// No description provided for @prescriptionOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Prescription only'**
+  String get prescriptionOnly;
+
+  /// No description provided for @chronic.
+  ///
+  /// In en, this message translates to:
+  /// **'Chronic medicine'**
+  String get chronic;
+
+  /// No description provided for @keepCold.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep cold'**
+  String get keepCold;
+
+  /// No description provided for @saleUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale units'**
+  String get saleUnits;
+
+  /// No description provided for @addUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Add unit'**
+  String get addUnit;
+
+  /// No description provided for @basePerUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Base units in one'**
+  String get basePerUnit;
+
+  /// No description provided for @unitPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (optional)'**
+  String get unitPrice;
+
+  /// No description provided for @defaultSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Default at the counter'**
+  String get defaultSale;
+
+  /// No description provided for @deleteMedicineConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? Its history stays in the records.'**
+  String deleteMedicineConfirm(String name);
+
+  /// No description provided for @problemNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a trade name in Arabic or English'**
+  String get problemNameRequired;
+
+  /// No description provided for @problemScientificRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the scientific name'**
+  String get problemScientificRequired;
+
+  /// No description provided for @problemBaseUnitRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the base unit'**
+  String get problemBaseUnitRequired;
+
+  /// No description provided for @problemPriceNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Price cannot be negative'**
+  String get problemPriceNegative;
+
+  /// No description provided for @problemMinStockNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum cannot be negative'**
+  String get problemMinStockNegative;
+
+  /// No description provided for @problemUnitRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one sale unit'**
+  String get problemUnitRequired;
+
+  /// No description provided for @problemUnitSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Each unit must hold at least one base unit'**
+  String get problemUnitSize;
+
+  /// No description provided for @problemUnitDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Use each unit type once'**
+  String get problemUnitDuplicate;
+
+  /// No description provided for @problemUnitDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one default unit'**
+  String get problemUnitDefault;
+
+  /// No description provided for @tabOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get tabOverview;
+
+  /// No description provided for @tabBatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Batches'**
+  String get tabBatches;
+
+  /// No description provided for @tabUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get tabUnits;
+
+  /// No description provided for @inStock.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock'**
+  String get inStock;
+
+  /// No description provided for @nearestExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest expiry'**
+  String get nearestExpiry;
+
+  /// No description provided for @price.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get price;
+
+  /// No description provided for @pricePerBase.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} per {base}'**
+  String pricePerBase(String price, String base);
+
+  /// No description provided for @batchNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch no.'**
+  String get batchNo;
+
+  /// No description provided for @expiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry'**
+  String get expiry;
+
+  /// No description provided for @supplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get supplier;
+
+  /// No description provided for @costPerBase.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost per base unit'**
+  String get costPerBase;
+
+  /// No description provided for @quantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get quantity;
+
+  /// No description provided for @noBatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No batches yet. Receive an invoice to add stock.'**
+  String get noBatches;
+
+  /// No description provided for @showFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Show finished batches'**
+  String get showFinished;
+
+  /// No description provided for @addSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'New supplier'**
+  String get addSupplier;
+
+  /// No description provided for @supplierName.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier name'**
+  String get supplierName;
+
+  /// No description provided for @phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get phone;
+
+  /// No description provided for @invoiceNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice no.'**
+  String get invoiceNo;
+
+  /// No description provided for @invoiceDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice date'**
+  String get invoiceDate;
+
+  /// No description provided for @currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get currency;
+
+  /// No description provided for @currencyIqd.
+  ///
+  /// In en, this message translates to:
+  /// **'Dinar'**
+  String get currencyIqd;
+
+  /// No description provided for @currencyUsd.
+  ///
+  /// In en, this message translates to:
+  /// **'Dollar'**
+  String get currencyUsd;
+
+  /// No description provided for @exchangeRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Dinars per dollar'**
+  String get exchangeRate;
+
+  /// No description provided for @items.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get items;
+
+  /// No description provided for @addLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get addLine;
+
+  /// No description provided for @medicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine'**
+  String get medicine;
+
+  /// No description provided for @unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get unit;
+
+  /// No description provided for @qty.
+  ///
+  /// In en, this message translates to:
+  /// **'Qty'**
+  String get qty;
+
+  /// No description provided for @bonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus'**
+  String get bonus;
+
+  /// No description provided for @unitCostIqd.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit cost (IQD)'**
+  String get unitCostIqd;
+
+  /// No description provided for @unitCostUsd.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit cost (\$)'**
+  String get unitCostUsd;
+
+  /// No description provided for @realCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Real cost {cost} per {base}'**
+  String realCost(String cost, String base);
+
+  /// No description provided for @invoiceTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice total'**
+  String get invoiceTotal;
+
+  /// No description provided for @baseReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received {qty}'**
+  String baseReceived(String qty);
+
+  /// No description provided for @saveInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Save invoice'**
+  String get saveInvoice;
+
+  /// No description provided for @invoiceSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice saved. Stock updated.'**
+  String get invoiceSaved;
+
+  /// No description provided for @pickMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a medicine'**
+  String get pickMedicine;
+
+  /// No description provided for @removeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove item'**
+  String get removeLine;
+
+  /// No description provided for @problemSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a supplier'**
+  String get problemSupplier;
+
+  /// No description provided for @problemInvoiceNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the invoice number'**
+  String get problemInvoiceNo;
+
+  /// No description provided for @problemRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the dollar rate'**
+  String get problemRate;
+
+  /// No description provided for @problemNoLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one item'**
+  String get problemNoLines;
+
+  /// No description provided for @problemQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity must be more than zero'**
+  String get problemQty;
+
+  /// No description provided for @problemBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus cannot be negative'**
+  String get problemBonus;
+
+  /// No description provided for @problemCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost cannot be negative'**
+  String get problemCost;
+
+  /// No description provided for @problemBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the batch number'**
+  String get problemBatch;
+
+  /// No description provided for @problemExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry must be after today'**
+  String get problemExpired;
+
+  /// No description provided for @problemMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a medicine for every item'**
+  String get problemMedicine;
+
+  /// No description provided for @tab30.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get tab30;
+
+  /// No description provided for @tab60.
+  ///
+  /// In en, this message translates to:
+  /// **'60 days'**
+  String get tab60;
+
+  /// No description provided for @tab90.
+  ///
+  /// In en, this message translates to:
+  /// **'90 days'**
+  String get tab90;
+
+  /// No description provided for @tabExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get tabExpired;
+
+  /// No description provided for @costAtRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost at risk'**
+  String get costAtRisk;
+
+  /// No description provided for @batchesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Batches'**
+  String get batchesCount;
+
+  /// No description provided for @writeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Write off'**
+  String get writeOff;
+
+  /// No description provided for @writeOffConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Write off {qty} of {name} (batch {batch})? It is recorded in the audit log.'**
+  String writeOffConfirm(String qty, String name, String batch);
+
+  /// No description provided for @writtenOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Written off'**
+  String get writtenOff;
+
+  /// No description provided for @noExpiring.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing expires in this period'**
+  String get noExpiring;
+
+  /// No description provided for @expiryShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry list · {period}'**
+  String expiryShareTitle(String period);
+
+  /// No description provided for @noReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is above its minimum'**
+  String get noReorder;
+
+  /// No description provided for @noSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'No supplier yet'**
+  String get noSupplier;
+
+  /// No description provided for @stockOfMin.
+  ///
+  /// In en, this message translates to:
+  /// **'{stock} of minimum {min}'**
+  String stockOfMin(String stock, String min);
+
+  /// No description provided for @orderQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get orderQty;
+
+  /// No description provided for @sendOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Send order'**
+  String get sendOrder;
+
+  /// No description provided for @orderMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Order message'**
+  String get orderMessage;
 }
 
 class _AppLocalizationsDelegate
