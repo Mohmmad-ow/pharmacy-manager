@@ -1,137 +1,219 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../common/common.dart';
 import '../l10n/app_localizations.dart';
+import '../purchasing/receive_screen.dart';
+import '../stock/expiry_screen.dart';
+import '../stock/reorder_screen.dart';
+import '../stock/stock_list_screen.dart';
 import '../theme/app_theme.dart';
 
-/// Navigation frame: a rail on wide screens (Windows), a bottom bar on phones.
-/// Directions follow the locale, so in Arabic the rail sits on the right.
+class _Destination {
+  const _Destination(
+    this.icon,
+    this.selectedIcon,
+    this.label,
+    this.build, {
+    this.group,
+  });
+
+  final IconData icon;
+  final IconData selectedIcon;
+  final String Function(AppLocalizations) label;
+  final Widget Function() build;
+  final String Function(AppLocalizations)? group;
+}
+
+/// Navigation frame: a permanent sidebar on wide screens (Windows, tablets in
+/// landscape) and a drawer on phones. In Arabic the sidebar sits on the right.
 class HomeShell extends StatefulWidget {
   const HomeShell({
     super.key,
     required this.prefs,
     required this.onPrefsChanged,
+    this.initialIndex = 2,
   });
 
   final ThemePrefs prefs;
   final ValueChanged<ThemePrefs> onPrefsChanged;
+  final int initialIndex;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
 }
 
 class _HomeShellState extends State<HomeShell> {
-  int _index = 0;
+  late int _index = widget.initialIndex;
+
+  List<_Destination> get _destinations => [
+    _Destination(
+      Icons.today_outlined,
+      Icons.today,
+      (l) => l.navToday,
+      () => const _LaterPane(),
+    ),
+    _Destination(
+      Icons.point_of_sale_outlined,
+      Icons.point_of_sale,
+      (l) => l.navSell,
+      () => const _LaterPane(),
+    ),
+    _Destination(
+      Icons.medication_outlined,
+      Icons.medication,
+      (l) => l.navStock,
+      () => const StockListScreen(),
+      group: (l) => l.navStock,
+    ),
+    _Destination(
+      Icons.local_shipping_outlined,
+      Icons.local_shipping,
+      (l) => l.navReceive,
+      () => const ReceiveScreen(embedded: true),
+    ),
+    _Destination(
+      Icons.event_busy_outlined,
+      Icons.event_busy,
+      (l) => l.navExpiry,
+      () => const ExpiryScreen(),
+    ),
+    _Destination(
+      Icons.playlist_add_check_outlined,
+      Icons.playlist_add_check,
+      (l) => l.navReorder,
+      () => const ReorderScreen(),
+    ),
+    _Destination(
+      Icons.account_balance_wallet_outlined,
+      Icons.account_balance_wallet,
+      (l) => l.navAccounts,
+      () => const _LaterPane(),
+      group: (l) => l.navAccounts,
+    ),
+    _Destination(
+      Icons.settings_outlined,
+      Icons.settings,
+      (l) => l.navSettings,
+      () =>
+          _SettingsPane(prefs: widget.prefs, onChanged: widget.onPrefsChanged),
+    ),
+  ];
+
+  Widget _drawer(BuildContext context, {required bool closeOnTap}) {
+    final l = context.l10n;
+    final d = _destinations;
+    final pm = PmTheme.of(context);
+    final primary = Theme.of(context).colorScheme.primary;
+    return Material(
+      color: pm.tokens.surface,
+      child: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.local_pharmacy,
+                    color: Theme.of(context).colorScheme.primary,
+                    size: 28,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      l.appTitle,
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            for (final (i, x) in d.indexed) ...[
+              if (x.group != null && i > 0)
+                const Divider(indent: 12, endIndent: 12),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: ListTile(
+                  selected: i == _index,
+                  selectedColor: primary,
+                  selectedTileColor: primary.withValues(alpha: .10),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(pm.rMd),
+                  ),
+                  leading: Icon(i == _index ? x.selectedIcon : x.icon),
+                  title: Text(
+                    x.label(l),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  onTap: () {
+                    setState(() => _index = i);
+                    if (closeOnTap) Navigator.of(context).pop();
+                  },
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final destinations = [
-      (Icons.today_outlined, Icons.today, l.navToday),
-      (Icons.point_of_sale_outlined, Icons.point_of_sale, l.navSell),
-      (Icons.medication_outlined, Icons.medication, l.navStock),
-      (
-        Icons.account_balance_wallet_outlined,
-        Icons.account_balance_wallet,
-        l.navAccounts,
-      ),
-      (Icons.settings_outlined, Icons.settings, l.navSettings),
-    ];
-    final wide = MediaQuery.sizeOf(context).width >= 720;
-    final body = _index == destinations.length - 1
-        ? _SettingsPane(prefs: widget.prefs, onChanged: widget.onPrefsChanged)
-        : const _FoundationPane();
-
+    final l = context.l10n;
+    final d = _destinations[_index];
+    final wide = MediaQuery.sizeOf(context).width >= 900;
     if (!wide) {
       return Scaffold(
-        appBar: AppBar(title: Text(destinations[_index].$3)),
-        body: body,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
-          destinations: [
-            for (final d in destinations)
-              NavigationDestination(
-                icon: Icon(d.$1),
-                selectedIcon: Icon(d.$2),
-                label: d.$3,
-              ),
-          ],
+        appBar: AppBar(title: Text(d.label(l))),
+        drawer: Drawer(
+          child: Builder(builder: (c) => _drawer(c, closeOnTap: true)),
         ),
+        body: KeyedSubtree(key: ValueKey(_index), child: d.build()),
       );
     }
     return Scaffold(
       body: Row(
         children: [
-          NavigationRail(
-            selectedIndex: _index,
-            onDestinationSelected: (i) => setState(() => _index = i),
-            labelType: NavigationRailLabelType.all,
-            leading: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Icon(
-                Icons.local_pharmacy,
-                color: Theme.of(context).colorScheme.primary,
-                size: 32,
-              ),
-            ),
-            destinations: [
-              for (final d in destinations)
-                NavigationRailDestination(
-                  icon: Icon(d.$1),
-                  selectedIcon: Icon(d.$2),
-                  label: Text(d.$3),
-                ),
-            ],
-          ),
+          SizedBox(width: 260, child: _drawer(context, closeOnTap: false)),
           const VerticalDivider(width: 1),
-          Expanded(child: body),
+          Expanded(
+            child: Column(
+              children: [
+                Container(
+                  height: 64,
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    d.label(l),
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                const Divider(height: 1),
+                Expanded(
+                  child: KeyedSubtree(key: ValueKey(_index), child: d.build()),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-class _FoundationPane extends StatelessWidget {
-  const _FoundationPane();
+class _LaterPane extends StatelessWidget {
+  const _LaterPane();
 
   @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final pm = PmTheme.of(context);
-    final text = Theme.of(context).textTheme;
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
-        child: Card(
-          child: Padding(
-            padding: EdgeInsets.all(pm.space(24)),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l.foundationTitle,
-                  style: text.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                SizedBox(height: pm.space(8)),
-                Text(
-                  l.foundationBody,
-                  style: text.bodyLarge?.copyWith(color: pm.tokens.text2),
-                ),
-                SizedBox(height: pm.space(16)),
-                Chip(
-                  avatar: Icon(Icons.lock, size: 18, color: pm.tokens.success),
-                  label: Text(l.databaseEncrypted),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => EmptyState(
+    icon: Icons.construction_outlined,
+    title: context.l10n.comingLater,
+  );
 }
 
 class _SettingsPane extends StatelessWidget {
@@ -142,33 +224,43 @@ class _SettingsPane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
+    final l = context.l10n;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        ListTile(
-          title: Text(l.language),
-          trailing: SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'ar', label: Text('العربية')),
-              ButtonSegment(value: 'en', label: Text('English')),
-            ],
-            selected: {prefs.locale.languageCode},
-            onSelectionChanged: (s) =>
-                onChanged(prefs.copyWith(locale: Locale(s.first))),
+        ReadableWidth(
+          maxWidth: 640,
+          child: Card(
+            child: Column(
+              children: [
+                ListTile(
+                  title: Text(l.language),
+                  trailing: SegmentedButton<String>(
+                    segments: const [
+                      ButtonSegment(value: 'ar', label: Text('العربية')),
+                      ButtonSegment(value: 'en', label: Text('English')),
+                    ],
+                    selected: {prefs.locale.languageCode},
+                    onSelectionChanged: (s) =>
+                        onChanged(prefs.copyWith(locale: Locale(s.first))),
+                  ),
+                ),
+                SwitchListTile(
+                  title: Text(l.darkMode),
+                  value: prefs.mode == ThemeMode.dark,
+                  onChanged: (v) => onChanged(
+                    prefs.copyWith(mode: v ? ThemeMode.dark : ThemeMode.light),
+                  ),
+                ),
+                SwitchListTile(
+                  title: Text(l.largeText),
+                  value: prefs.textScale > 1,
+                  onChanged: (v) =>
+                      onChanged(prefs.copyWith(textScale: v ? 1.2 : 1)),
+                ),
+              ],
+            ),
           ),
-        ),
-        SwitchListTile(
-          title: Text(l.darkMode),
-          value: prefs.mode == ThemeMode.dark,
-          onChanged: (v) => onChanged(
-            prefs.copyWith(mode: v ? ThemeMode.dark : ThemeMode.light),
-          ),
-        ),
-        SwitchListTile(
-          title: Text(l.largeText),
-          value: prefs.textScale > 1,
-          onChanged: (v) => onChanged(prefs.copyWith(textScale: v ? 1.2 : 1)),
         ),
       ],
     );

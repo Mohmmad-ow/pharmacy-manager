@@ -34,6 +34,7 @@ nav = [
     { "Development setup" = "build/setup.md" },
     { "Build plan" = "build/plan.md" },
     { "Versions and releases" = "build/versions.md" },
+    { "Journal" = "build/journal.md" },
   ] },
   { "Cloud edition plan" = "cloud/plan.md" },
 ]

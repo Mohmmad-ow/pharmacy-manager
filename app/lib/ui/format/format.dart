@@ -71,3 +71,33 @@ class Formats {
     (m) => String.fromCharCode(m[0]!.codeUnitAt(0) - 0x0660 + 0x30),
   );
 }
+
+/// Reads a whole number typed with Western or Arabic-Indic digits, ignoring
+/// thousands separators. Returns null if the text is not a number.
+int? parseWhole(String text) {
+  final t = _westernDigits(text).replaceAll(RegExp(r'[,\s٬]'), '');
+  if (t.isEmpty) return null;
+  return int.tryParse(t);
+}
+
+/// Reads an amount with up to two decimals and returns it ×100
+/// (dollars to cents, or a rate to its stored form).
+int? parseHundredths(String text) {
+  final t = _westernDigits(text)
+      .replaceAll(RegExp(r'[,\s٬]'), '')
+      .replaceAll('٫', '.');
+  final m = RegExp(r'^(\d+)(?:\.(\d{1,2}))?$').firstMatch(t);
+  if (m == null) return null;
+  final frac = (m[2] ?? '').padRight(2, '0');
+  return int.parse(m[1]!) * 100 + int.parse(frac);
+}
+
+/// Formats a value stored ×100 with two decimals (cents, rates).
+String formatHundredths(int v) =>
+    '${v ~/ 100}.${(v.abs() % 100).toString().padLeft(2, '0')}';
+
+String _westernDigits(String s) => s.replaceAllMapped(RegExp('[٠-٩۰-۹]'), (m) {
+  final c = m[0]!.codeUnitAt(0);
+  final base = c >= 0x06F0 ? 0x06F0 : 0x0660;
+  return String.fromCharCode(c - base + 0x30);
+});

@@ -45,4 +45,452 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get largeText => 'Large text';
+
+  @override
+  String get navReceive => 'Receive stock';
+
+  @override
+  String get navExpiry => 'Expiry list';
+
+  @override
+  String get navReorder => 'Reorder list';
+
+  @override
+  String get comingLater => 'This screen arrives in a later milestone.';
+
+  @override
+  String get pharmacyNameDefault => 'My pharmacy';
+
+  @override
+  String errorGeneric(String error) {
+    return 'Something went wrong: $error';
+  }
+
+  @override
+  String get startupFailed => 'The database could not be opened';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get required => 'Required';
+
+  @override
+  String get invalidNumber => 'Enter a number';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get searchHint => 'Search…';
+
+  @override
+  String get unitBox => 'box';
+
+  @override
+  String get unitStrip => 'strip';
+
+  @override
+  String get unitUnit => 'unit';
+
+  @override
+  String stockBoxesPlus(String boxes, String unit, String rest, String base) {
+    return '$boxes $unit + $rest $base';
+  }
+
+  @override
+  String stockPlain(String qty, String base) {
+    return '$qty $base';
+  }
+
+  @override
+  String daysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+      zero: 'today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'expired $count days ago',
+      one: 'expired 1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchMedicines => 'Search by name, scientific name or barcode';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterLow => 'Low';
+
+  @override
+  String get filterOut => 'Out of stock';
+
+  @override
+  String get filterExpiring => 'Expiring in 90 days';
+
+  @override
+  String get allCategories => 'All categories';
+
+  @override
+  String get addMedicine => 'Add medicine';
+
+  @override
+  String get editMedicine => 'Edit medicine';
+
+  @override
+  String get noMedicines => 'No medicines yet';
+
+  @override
+  String get noMedicinesHint =>
+      'Add a medicine, then receive a supplier invoice to add stock.';
+
+  @override
+  String get noResults => 'Nothing matches';
+
+  @override
+  String get outOfStock => 'Out of stock';
+
+  @override
+  String get lowStock => 'Low';
+
+  @override
+  String medicinesCount(int count) {
+    return '$count medicines';
+  }
+
+  @override
+  String get sectionNames => 'Names';
+
+  @override
+  String get sectionStockPrice => 'Stock and price';
+
+  @override
+  String get sectionFlags => 'Details';
+
+  @override
+  String get tradeNameAr => 'Trade name (Arabic)';
+
+  @override
+  String get tradeNameEn => 'Trade name (English)';
+
+  @override
+  String get scientificName => 'Scientific name';
+
+  @override
+  String get strength => 'Strength';
+
+  @override
+  String get dosageForm => 'Form';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get barcode => 'Barcode';
+
+  @override
+  String get baseUnit => 'Base unit (e.g. tablet, ml)';
+
+  @override
+  String get minStock => 'Minimum stock, in base units';
+
+  @override
+  String get sellingPrice => 'Selling price per base unit (IQD)';
+
+  @override
+  String get officialPrice => 'Official price per base unit (optional)';
+
+  @override
+  String get prescriptionOnly => 'Prescription only';
+
+  @override
+  String get chronic => 'Chronic medicine';
+
+  @override
+  String get keepCold => 'Keep cold';
+
+  @override
+  String get saleUnits => 'Sale units';
+
+  @override
+  String get addUnit => 'Add unit';
+
+  @override
+  String get basePerUnit => 'Base units in one';
+
+  @override
+  String get unitPrice => 'Price (optional)';
+
+  @override
+  String get defaultSale => 'Default at the counter';
+
+  @override
+  String deleteMedicineConfirm(String name) {
+    return 'Delete $name? Its history stays in the records.';
+  }
+
+  @override
+  String get problemNameRequired => 'Enter a trade name in Arabic or English';
+
+  @override
+  String get problemScientificRequired => 'Enter the scientific name';
+
+  @override
+  String get problemBaseUnitRequired => 'Enter the base unit';
+
+  @override
+  String get problemPriceNegative => 'Price cannot be negative';
+
+  @override
+  String get problemMinStockNegative => 'Minimum cannot be negative';
+
+  @override
+  String get problemUnitRequired => 'Add at least one sale unit';
+
+  @override
+  String get problemUnitSize => 'Each unit must hold at least one base unit';
+
+  @override
+  String get problemUnitDuplicate => 'Use each unit type once';
+
+  @override
+  String get problemUnitDefault => 'Choose one default unit';
+
+  @override
+  String get tabOverview => 'Overview';
+
+  @override
+  String get tabBatches => 'Batches';
+
+  @override
+  String get tabUnits => 'Units';
+
+  @override
+  String get inStock => 'In stock';
+
+  @override
+  String get nearestExpiry => 'Nearest expiry';
+
+  @override
+  String get price => 'Price';
+
+  @override
+  String pricePerBase(String price, String base) {
+    return '$price per $base';
+  }
+
+  @override
+  String get batchNo => 'Batch no.';
+
+  @override
+  String get expiry => 'Expiry';
+
+  @override
+  String get supplier => 'Supplier';
+
+  @override
+  String get costPerBase => 'Cost per base unit';
+
+  @override
+  String get quantity => 'Quantity';
+
+  @override
+  String get noBatches => 'No batches yet. Receive an invoice to add stock.';
+
+  @override
+  String get showFinished => 'Show finished batches';
+
+  @override
+  String get addSupplier => 'New supplier';
+
+  @override
+  String get supplierName => 'Supplier name';
+
+  @override
+  String get phone => 'Phone';
+
+  @override
+  String get invoiceNo => 'Invoice no.';
+
+  @override
+  String get invoiceDate => 'Invoice date';
+
+  @override
+  String get currency => 'Currency';
+
+  @override
+  String get currencyIqd => 'Dinar';
+
+  @override
+  String get currencyUsd => 'Dollar';
+
+  @override
+  String get exchangeRate => 'Dinars per dollar';
+
+  @override
+  String get items => 'Items';
+
+  @override
+  String get addLine => 'Add item';
+
+  @override
+  String get medicine => 'Medicine';
+
+  @override
+  String get unit => 'Unit';
+
+  @override
+  String get qty => 'Qty';
+
+  @override
+  String get bonus => 'Bonus';
+
+  @override
+  String get unitCostIqd => 'Unit cost (IQD)';
+
+  @override
+  String get unitCostUsd => 'Unit cost (\$)';
+
+  @override
+  String realCost(String cost, String base) {
+    return 'Real cost $cost per $base';
+  }
+
+  @override
+  String get invoiceTotal => 'Invoice total';
+
+  @override
+  String baseReceived(String qty) {
+    return 'Received $qty';
+  }
+
+  @override
+  String get saveInvoice => 'Save invoice';
+
+  @override
+  String get invoiceSaved => 'Invoice saved. Stock updated.';
+
+  @override
+  String get pickMedicine => 'Choose a medicine';
+
+  @override
+  String get removeLine => 'Remove item';
+
+  @override
+  String get problemSupplier => 'Choose a supplier';
+
+  @override
+  String get problemInvoiceNo => 'Enter the invoice number';
+
+  @override
+  String get problemRate => 'Enter the dollar rate';
+
+  @override
+  String get problemNoLines => 'Add at least one item';
+
+  @override
+  String get problemQty => 'Quantity must be more than zero';
+
+  @override
+  String get problemBonus => 'Bonus cannot be negative';
+
+  @override
+  String get problemCost => 'Cost cannot be negative';
+
+  @override
+  String get problemBatch => 'Enter the batch number';
+
+  @override
+  String get problemExpired => 'Expiry must be after today';
+
+  @override
+  String get problemMedicine => 'Choose a medicine for every item';
+
+  @override
+  String get tab30 => '30 days';
+
+  @override
+  String get tab60 => '60 days';
+
+  @override
+  String get tab90 => '90 days';
+
+  @override
+  String get tabExpired => 'Expired';
+
+  @override
+  String get costAtRisk => 'Cost at risk';
+
+  @override
+  String get batchesCount => 'Batches';
+
+  @override
+  String get writeOff => 'Write off';
+
+  @override
+  String writeOffConfirm(String qty, String name, String batch) {
+    return 'Write off $qty of $name (batch $batch)? It is recorded in the audit log.';
+  }
+
+  @override
+  String get writtenOff => 'Written off';
+
+  @override
+  String get noExpiring => 'Nothing expires in this period';
+
+  @override
+  String expiryShareTitle(String period) {
+    return 'Expiry list · $period';
+  }
+
+  @override
+  String get noReorder => 'Everything is above its minimum';
+
+  @override
+  String get noSupplier => 'No supplier yet';
+
+  @override
+  String stockOfMin(String stock, String min) {
+    return '$stock of minimum $min';
+  }
+
+  @override
+  String get orderQty => 'Order';
+
+  @override
+  String get sendOrder => 'Send order';
+
+  @override
+  String get orderMessage => 'Order message';
 }

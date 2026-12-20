@@ -60,6 +60,7 @@ class Units extends Table with SyncColumns, EditableColumns {
       boolean().withDefault(const Constant(false))();
 }
 
+@DataClassName('Batch')
 class Batches extends Table with SyncColumns, EditableColumns {
   TextColumn get medicineId => text().references(Medicines, #id)();
   TextColumn get batchNo => text()();
