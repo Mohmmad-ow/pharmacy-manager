@@ -40,7 +40,9 @@ class _MedicineDetailScreenState extends State<MedicineDetailScreen> {
     );
   }
 
-  void _reload() => setState(() => _future = _load());
+  void _reload() => setState(() {
+    _future = _load();
+  });
 
   Future<void> _edit(MedicineDraft m) async {
     await Navigator.of(context).push(

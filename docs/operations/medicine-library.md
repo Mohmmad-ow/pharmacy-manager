@@ -36,13 +36,13 @@ The library is the main way medicines get into a pharmacy (D19). It should cover
 | --- | --- |
 | From the library | Search or scan, pick the medicine, enter the selling price and minimum stock. Everything else comes from the library. |
 | Unknown barcode | Scanning a barcode the app does not know (at the counter or when receiving) offers "Add new medicine" with the barcode filled in. |
-| Quick add | Name, price, pack size ("box of how many?", default sold whole) and optional barcode. The medicine is marked incomplete. |
+| Quick add | Name, price, pack size ("box of how many?", default sold whole) and optional barcode. The medicine is marked incomplete. Optionally, the packs already on the shelf with their expiry (and batch number and cost if known), so it can be sold straight away. Without a cost the pack price is used, so profit is never overstated. |
 | Needs details list | Lists incomplete medicines, like the expiry list. Incomplete medicines are sold normally but left out of alternatives until their scientific name, strength and form are filled. |
 | Supplier price list | Import a supplier's spreadsheet (F21). |
 
 Pack size is asked even in quick add because stock is counted in base units and movements cannot be edited: changing a medicine from "sold whole" to "box of 20" later would need a conversion of its stock.
 
-A normal barcode (EAN-13 / GTIN) only identifies a product; its first digits name the country that registered it, not the medicine. The 2D code (GS1 DataMatrix) printed on many imported packs also carries the batch number (AI 10) and expiry (AI 17), which fills those fields when receiving stock (D20). Keyboard-wedge scanners may drop the group separator between fields, so the parser relies on the fixed-length fields (01 and 17) and reads the batch last.
+A normal barcode (EAN-13 / GTIN) only identifies a product; its first digits name the country that registered it, not the medicine. The 2D code (GS1 DataMatrix) printed on many imported packs also carries the batch number (AI 10) and expiry (AI 17), which fills those fields when receiving stock (D20). Keyboard-wedge scanners may drop the group separator between fields, so the parser relies on the fixed-length fields (01 and 17) and reads the batch last. It also splits a serial or batch from a following expiry (the EU and SFDA order is serial, expiry, batch), and undoes a scanner typing with the Arabic keyboard layout on. Still to check with real packs and a real scanner (#64).
 
 ## Where the data comes from (open)
 

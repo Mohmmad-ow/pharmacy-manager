@@ -96,6 +96,14 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('B-77'), findsOneWidget);
     expect(find.text('Dec 19, 2027'), findsOneWidget);
+
+    // Coming back from editing reloads the details without an error.
+    await t.tap(find.byIcon(Icons.edit_outlined));
+    await t.pumpAndSettle();
+    await t.pageBack();
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
   });
 
   testWidgets('reorder groups by supplier and builds the message', (t) async {

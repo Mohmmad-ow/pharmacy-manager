@@ -2,10 +2,12 @@ import 'package:drift/drift.dart';
 
 import '../../domain/audit/audit_entry.dart';
 import '../../domain/catalogue/catalogue.dart';
+import '../../domain/catalogue/gs1.dart';
 import '../../domain/device_context.dart';
 import '../../domain/ids/ulid.dart';
 import '../../domain/money/money.dart';
 import '../../domain/repositories.dart';
+import '../../domain/stock/movement.dart';
 import '../../domain/stock/quantity.dart';
 import '../../domain/stock/reports.dart';
 import '../db/app_database.dart';
@@ -15,12 +17,16 @@ class DriftCatalogueRepository implements CatalogueRepository {
     this._db,
     this._ctx,
     this._audit, {
+    this._movements,
     UlidGenerator? ids,
   }) : _ids = ids ?? ulids;
 
   final AppDatabase _db;
   final DeviceContext _ctx;
   final AuditLogRepository _audit;
+
+  /// Needed only for quick add with packs on hand.
+  final MovementRepository? _movements;
   final UlidGenerator _ids;
 
   @override
@@ -85,6 +91,14 @@ class DriftCatalogueRepository implements CatalogueRepository {
             priceSource: old.priceIqd == d.priceIqd.value
                 ? const Value.absent()
                 : const Value('manual'),
+            incomplete: Value(
+              old.incomplete &&
+                  [
+                    d.scientificName,
+                    d.strength,
+                    d.form,
+                  ].any((x) => x.trim().isEmpty),
+            ),
           ),
         );
         if (old.priceIqd != d.priceIqd.value) {
@@ -229,7 +243,7 @@ class DriftCatalogueRepository implements CatalogueRepository {
     ];
   }
 
-  static const _summarySql = '''
+  static const _summarySelect = '''
 SELECT m.*,
   COALESCE(s.qty_base, 0) AS stock_base,
   (SELECT MIN(b.expiry_date) FROM batches b
@@ -238,12 +252,24 @@ SELECT m.*,
   (SELECT u.name FROM units u WHERE u.medicine_id = m.id AND u.deleted_at IS NULL
      ORDER BY u.base_per_unit DESC LIMIT 1) AS big_unit,
   (SELECT u.base_per_unit FROM units u WHERE u.medicine_id = m.id AND u.deleted_at IS NULL
-     ORDER BY u.base_per_unit DESC LIMIT 1) AS big_unit_base
+     ORDER BY u.base_per_unit DESC LIMIT 1) AS big_unit_base,
+  (SELECT group_concat(x.code, char(31)) FROM medicine_barcodes x
+     WHERE x.medicine_id = m.id AND x.deleted_at IS NULL) AS extra_codes
 FROM medicines m
 LEFT JOIN medicine_stock s ON s.medicine_id = m.id
 WHERE m.deleted_at IS NULL
-ORDER BY m.trade_name_en COLLATE NOCASE, m.trade_name_ar
 ''';
+
+  static const _summarySql =
+      '$_summarySelect ORDER BY m.trade_name_en COLLATE NOCASE, m.trade_name_ar';
+
+  Set<ResultSetImplementation<dynamic, dynamic>> get _summaryReads => {
+    _db.medicines,
+    _db.units,
+    _db.batches,
+    _db.movements,
+    _db.medicineBarcodes,
+  };
 
   @override
   Stream<List<MedicineSummary>> watchMedicines({
@@ -253,37 +279,35 @@ ORDER BY m.trade_name_en COLLATE NOCASE, m.trade_name_ar
     required DateTime today,
   }) {
     final q = normalizeSearch(query);
-    return _db
-        .customSelect(
-          _summarySql,
-          readsFrom: {_db.medicines, _db.units, _db.batches, _db.movements},
-        )
-        .watch()
-        .map((rows) {
-          final out = <MedicineSummary>[];
-          for (final r in rows) {
-            final m = _db.medicines.map(r.data);
-            final summary = _summary(m, r);
-            if (category != null && summary.category != category) continue;
-            if (q.isNotEmpty && !_matches(m, q)) continue;
-            final keep = switch (filter) {
-              StockFilter.all => true,
-              StockFilter.low => summary.isLow,
-              StockFilter.out => summary.isOut,
-              StockFilter.expiring =>
-                summary.nearestExpiry != null &&
-                    daysUntil(summary.nearestExpiry!, today) <= 90,
-            };
-            if (keep) out.add(summary);
-          }
-          return out;
-        });
+    return _db.customSelect(_summarySql, readsFrom: _summaryReads).watch().map((
+      rows,
+    ) {
+      final out = <MedicineSummary>[];
+      for (final r in rows) {
+        final m = _db.medicines.map(r.data);
+        final summary = _summary(m, r);
+        if (category != null && summary.category != category) continue;
+        if (q.isNotEmpty && !_matches(summary, q)) continue;
+        final keep = switch (filter) {
+          StockFilter.all => true,
+          StockFilter.low => summary.isLow,
+          StockFilter.out => summary.isOut,
+          StockFilter.expiring =>
+            summary.nearestExpiry != null &&
+                daysUntil(summary.nearestExpiry!, today) <= 90,
+          StockFilter.needsDetails => summary.incomplete,
+        };
+        if (keep) out.add(summary);
+      }
+      return out;
+    });
   }
 
   static MedicineSummary _summary(Medicine m, QueryRow r) {
     final nearest = r.read<String?>('nearest_expiry');
     final bigName = r.read<String?>('big_unit');
     final bigBase = r.read<int?>('big_unit_base');
+    final extra = r.read<String?>('extra_codes');
     return MedicineSummary(
       id: m.id,
       tradeNameAr: m.tradeNameAr,
@@ -301,11 +325,15 @@ ORDER BY m.trade_name_en COLLATE NOCASE, m.trade_name_ar
       largestUnit: bigName == null || bigBase == null || bigBase <= 1
           ? null
           : SaleUnit(name: bigName, basePerUnit: bigBase),
+      incomplete: m.incomplete,
+      extraCodes: extra == null || extra.isEmpty
+          ? const []
+          : extra.split('\u001f'),
     );
   }
 
-  static bool _matches(Medicine m, String q) {
-    if (m.barcode != null && m.barcode == q) return true;
+  static bool _matches(MedicineSummary m, String q) {
+    if (m.hasCode(q)) return true;
     for (final field in [m.tradeNameAr, m.tradeNameEn, m.scientificName]) {
       if (normalizeSearch(field).contains(q)) return true;
     }
@@ -396,6 +424,215 @@ ORDER BY b.expiry_date, b.created_at
         );
     return SupplierRef(id: id, name: trimmed, phone: _blankToNull(phone));
   }
+
+  @override
+  Future<String> quickAdd(QuickMedicine q, {required String userId}) async {
+    final problems = q.validate();
+    if (problems.isNotEmpty) {
+      throw ArgumentError('Invalid medicine: ${problems.join(', ')}');
+    }
+    final code = _blankToNull(q.barcode);
+    if (code != null && await _codeOwner(code) != null) {
+      throw StateError('Barcode $code belongs to another medicine');
+    }
+    final name = q.name.trim();
+    final n = q.packSize;
+    final basePrice = Iqd((q.packPrice.value + n ~/ 2) ~/ n);
+    return _db.transaction(() async {
+      final now = _ctx.nowMillis();
+      final id = _ids.next();
+      await _db
+          .into(_db.medicines)
+          .insert(
+            MedicinesCompanion.insert(
+              id: id,
+              pharmacyId: _ctx.pharmacyId,
+              deviceId: _ctx.deviceId,
+              createdAt: now,
+              updatedAt: now,
+              tradeNameAr: q.isArabic ? name : '',
+              tradeNameEn: q.isArabic ? '' : name,
+              scientificName: '',
+              strength: '',
+              form: '',
+              baseUnit: q.baseUnit,
+              priceIqd: basePrice.value,
+              barcode: Value(code),
+              incomplete: const Value(true),
+            ),
+          );
+      await _saveUnits(id, [
+        UnitDraft(
+          kind: UnitKind.box,
+          basePerUnit: n,
+          priceIqd: n == 1 ? null : q.packPrice,
+          isDefaultSale: true,
+        ),
+        if (n > 1) const UnitDraft(kind: UnitKind.unit, basePerUnit: 1),
+      ], now);
+      if (q.packsOnHand > 0) await _openingStock(id, q, userId, now);
+      return id;
+    });
+  }
+
+  /// Packs already on the shelf: one batch and an `adjust` movement.
+  Future<void> _openingStock(
+    String medicineId,
+    QuickMedicine q,
+    String userId,
+    int now,
+  ) async {
+    final movements = _movements;
+    if (movements == null) {
+      throw StateError('Quick add with stock needs the movement repository');
+    }
+    final n = q.packSize;
+    final cost = q.costPerPack ?? q.packPrice;
+    final batchId = _ids.next();
+    final batchNo = q.batchNo?.trim() ?? '';
+    await _db
+        .into(_db.batches)
+        .insert(
+          BatchesCompanion.insert(
+            id: batchId,
+            pharmacyId: _ctx.pharmacyId,
+            deviceId: _ctx.deviceId,
+            createdAt: now,
+            updatedAt: now,
+            medicineId: medicineId,
+            batchNo: batchNo.isEmpty ? '—' : batchNo,
+            expiryDate: isoDate(q.expiry!),
+            costPerBaseIqd: (cost.value + n ~/ 2) ~/ n,
+          ),
+        );
+    final qty = q.packsOnHand * n;
+    await movements.append([
+      NewMovement(
+        kind: MovementKind.adjust,
+        batchId: batchId,
+        qtyBase: qty,
+        refType: 'quick_add',
+        refId: medicineId,
+        userId: userId,
+      ),
+    ]);
+    await _audit.record(
+      action: AuditAction.stockAdjusted,
+      userId: userId,
+      entityType: 'batches',
+      entityId: batchId,
+      after: '{"qty_base":$qty,"cost_per_pack":${cost.value}}',
+      note: 'quick add',
+    );
+  }
+
+  /// The medicine that already has [code], if any.
+  Future<String?> _codeOwner(String code) async {
+    final variants = _codeVariants(code);
+    final marks = List.filled(variants.length, '?').join(',');
+    final rows = await _db
+        .customSelect(
+          'SELECT id FROM medicines WHERE deleted_at IS NULL '
+          'AND barcode IN ($marks) '
+          'UNION SELECT x.medicine_id FROM medicine_barcodes x '
+          'INNER JOIN medicines m ON m.id = x.medicine_id '
+          'WHERE x.deleted_at IS NULL AND m.deleted_at IS NULL '
+          'AND x.code IN ($marks)',
+          variables: [
+            for (final _ in [0, 1])
+              for (final v in variants) Variable.withString(v),
+          ],
+          readsFrom: {_db.medicines, _db.medicineBarcodes},
+        )
+        .get();
+    return rows.isEmpty ? null : rows.first.read<String>('id');
+  }
+
+  /// [code] as written and, for numeric codes, with the leading zeros a
+  /// GTIN-14 adds to an EAN-13 or UPC-A (see [sameCode]).
+  static List<String> _codeVariants(String code) {
+    final c = code.trim();
+    if (!RegExp(r'^\d{1,14}$').hasMatch(c)) return [c];
+    final bare = c.replaceFirst(RegExp(r'^0+'), '');
+    return {
+      c,
+      for (var len = bare.length; len <= 14; len++) bare.padLeft(len, '0'),
+    }.toList();
+  }
+
+  @override
+  Future<void> linkBarcode(
+    String medicineId,
+    String code, {
+    required String userId,
+  }) async {
+    final c = code.trim();
+    if (c.isEmpty) throw ArgumentError('Barcode is required');
+    final owner = await _codeOwner(c);
+    if (owner == medicineId) return;
+    if (owner != null) {
+      throw StateError('Barcode $c belongs to another medicine');
+    }
+    final m = await (_db.select(
+      _db.medicines,
+    )..where((t) => t.id.equals(medicineId))).getSingle();
+    final now = _ctx.nowMillis();
+    if (m.barcode == null || m.barcode!.trim().isEmpty) {
+      await (_db.update(
+        _db.medicines,
+      )..where((t) => t.id.equals(medicineId))).write(
+        MedicinesCompanion(
+          barcode: Value(c),
+          updatedAt: Value(now),
+          version: Value(m.version + 1),
+        ),
+      );
+      return;
+    }
+    await _db
+        .into(_db.medicineBarcodes)
+        .insert(
+          MedicineBarcodesCompanion.insert(
+            id: _ids.next(),
+            pharmacyId: _ctx.pharmacyId,
+            deviceId: _ctx.deviceId,
+            createdAt: now,
+            updatedAt: now,
+            medicineId: medicineId,
+            code: c,
+          ),
+        );
+  }
+
+  @override
+  Future<MedicineSummary?> findByCode(
+    String code, {
+    required DateTime today,
+  }) async {
+    final c = code.trim();
+    if (c.isEmpty) return null;
+    final id = await _codeOwner(c);
+    if (id == null) return null;
+    final rows = await _db
+        .customSelect(
+          '$_summarySelect AND m.id = ?',
+          variables: [Variable.withString(id)],
+          readsFrom: _summaryReads,
+        )
+        .get();
+    if (rows.isEmpty) return null;
+    return _summary(_db.medicines.map(rows.first.data), rows.first);
+  }
+
+  @override
+  Stream<int> watchNeedsDetailsCount() => _db
+      .customSelect(
+        'SELECT COUNT(*) AS n FROM medicines '
+        'WHERE incomplete = 1 AND deleted_at IS NULL',
+        readsFrom: {_db.medicines},
+      )
+      .watchSingle()
+      .map((r) => r.read<int>('n'));
 
   static String? _blankToNull(String? s) =>
       s == null || s.trim().isEmpty ? null : s.trim();

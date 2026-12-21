@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../accounts/accounts_screen.dart';
+import '../close/backup_card.dart';
+import '../close/close_screen.dart';
 import '../common/common.dart';
 import '../l10n/app_localizations.dart';
 import '../pricing/rates_screen.dart';
@@ -10,7 +13,10 @@ import '../sales/sell_screen.dart';
 import '../stock/expiry_screen.dart';
 import '../stock/reorder_screen.dart';
 import '../stock/stock_list_screen.dart';
+import '../services_scope.dart';
 import '../theme/app_theme.dart';
+import '../today/today_screen.dart';
+import '../users/users_ui.dart';
 
 class _Destination {
   const _Destination(
@@ -49,12 +55,37 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   late int _index = widget.initialIndex;
 
+  /// Null until read; single-user mode never locks.
+  bool? _rolesOn;
+  bool _locked = false;
+  static const _closeIndex = 8;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkRoles());
+  }
+
+  /// At start-up roles mean the lock screen; when the owner switches them
+  /// on in settings they are already signed in.
+  Future<void> _checkRoles({bool lock = true}) async {
+    final on = await context.services.users.rolesEnabled();
+    if (!mounted) return;
+    setState(() {
+      _rolesOn = on;
+      _locked = on && lock;
+    });
+  }
+
+  void _switchUser() => setState(() => _locked = true);
+
   List<_Destination> get _destinations => [
     _Destination(
       Icons.today_outlined,
       Icons.today,
       (l) => l.navToday,
-      () => const _LaterPane(),
+      () =>
+          TodayScreen(onOpenClose: () => setState(() => _index = _closeIndex)),
     ),
     _Destination(
       Icons.point_of_sale_outlined,
@@ -97,15 +128,24 @@ class _HomeShellState extends State<HomeShell> {
       Icons.account_balance_wallet_outlined,
       Icons.account_balance_wallet,
       (l) => l.navAccounts,
-      () => const _LaterPane(),
+      () => const AccountsScreen(),
       group: (l) => l.navAccounts,
+    ),
+    _Destination(
+      Icons.lock_clock_outlined,
+      Icons.lock_clock,
+      (l) => l.navClose,
+      () => const CloseScreen(),
     ),
     _Destination(
       Icons.settings_outlined,
       Icons.settings,
       (l) => l.navSettings,
-      () =>
-          _SettingsPane(prefs: widget.prefs, onChanged: widget.onPrefsChanged),
+      () => _SettingsPane(
+        prefs: widget.prefs,
+        onChanged: widget.onPrefsChanged,
+        onRolesChanged: () => _checkRoles(lock: false),
+      ),
     ),
   ];
 
@@ -171,14 +211,38 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
+  Widget? _userChip(BuildContext context) {
+    if (_rolesOn != true) return null;
+    final u = context.services.user;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: ActionChip(
+        key: const Key('switch-user'),
+        avatar: Icon(u.isOwner ? Icons.verified_user : Icons.person, size: 18),
+        label: Text(u.name),
+        tooltip: context.l10n.switchUser,
+        onPressed: _switchUser,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_locked) {
+      return LockScreen(
+        onSignedIn: (u) {
+          context.services.currentUser.value = u;
+          setState(() => _locked = false);
+        },
+      );
+    }
     final l = context.l10n;
     final d = _destinations[_index];
+    final chip = _userChip(context);
     final wide = MediaQuery.sizeOf(context).width >= 900;
     if (!wide) {
       return Scaffold(
-        appBar: AppBar(title: Text(d.label(l))),
+        appBar: AppBar(title: Text(d.label(l)), actions: [?chip]),
         drawer: Drawer(
           child: Builder(builder: (c) => _drawer(c, closeOnTap: true)),
         ),
@@ -197,10 +261,17 @@ class _HomeShellState extends State<HomeShell> {
                   height: 64,
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    d.label(l),
-                    style: Theme.of(context).textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          d.label(l),
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      ?chip,
+                    ],
                   ),
                 ),
                 const Divider(height: 1),
@@ -216,25 +287,21 @@ class _HomeShellState extends State<HomeShell> {
   }
 }
 
-class _LaterPane extends StatelessWidget {
-  const _LaterPane();
-
-  @override
-  Widget build(BuildContext context) => EmptyState(
-    icon: Icons.construction_outlined,
-    title: context.l10n.comingLater,
-  );
-}
-
 class _SettingsPane extends StatelessWidget {
-  const _SettingsPane({required this.prefs, required this.onChanged});
+  const _SettingsPane({
+    required this.prefs,
+    required this.onChanged,
+    required this.onRolesChanged,
+  });
 
   final ThemePrefs prefs;
   final ValueChanged<ThemePrefs> onChanged;
+  final VoidCallback onRolesChanged;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final owner = context.services.user.isOwner;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -274,21 +341,33 @@ class _SettingsPane extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         const ReadableWidth(maxWidth: 640, child: PrinterSettingsCard()),
-        const SizedBox(height: 12),
-        ReadableWidth(
-          maxWidth: 640,
-          child: Card(
-            child: ListTile(
-              key: const Key('open-rates'),
-              leading: const Icon(Icons.currency_exchange),
-              title: Text(l.openRates),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const RatesScreen()),
+        if (owner) ...[
+          const SizedBox(height: 12),
+          ReadableWidth(
+            maxWidth: 640,
+            child: UsersCard(onRolesChanged: onRolesChanged),
+          ),
+        ],
+        if (owner && context.services.backups != null) ...[
+          const SizedBox(height: 12),
+          const ReadableWidth(maxWidth: 640, child: BackupCard()),
+        ],
+        if (owner) const SizedBox(height: 12),
+        if (owner)
+          ReadableWidth(
+            maxWidth: 640,
+            child: Card(
+              child: ListTile(
+                key: const Key('open-rates'),
+                leading: const Icon(Icons.currency_exchange),
+                title: Text(l.openRates),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const RatesScreen()),
+                ),
               ),
             ),
           ),
-        ),
       ],
     );
   }

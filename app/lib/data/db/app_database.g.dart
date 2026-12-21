@@ -273,6 +273,21 @@ class $MedicinesTable extends Medicines
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _incompleteMeta = const VerificationMeta(
+    'incomplete',
+  );
+  @override
+  late final GeneratedColumn<bool> incomplete = GeneratedColumn<bool>(
+    'incomplete',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("incomplete" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -298,6 +313,7 @@ class $MedicinesTable extends Medicines
     prescriptionOnly,
     chronic,
     keepCold,
+    incomplete,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -491,6 +507,12 @@ class $MedicinesTable extends Medicines
         keepCold.isAcceptableOrUnknown(data['keep_cold']!, _keepColdMeta),
       );
     }
+    if (data.containsKey('incomplete')) {
+      context.handle(
+        _incompleteMeta,
+        incomplete.isAcceptableOrUnknown(data['incomplete']!, _incompleteMeta),
+      );
+    }
     return context;
   }
 
@@ -592,6 +614,10 @@ class $MedicinesTable extends Medicines
         DriftSqlType.bool,
         data['${effectivePrefix}keep_cold'],
       )!,
+      incomplete: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}incomplete'],
+      )!,
     );
   }
 
@@ -627,6 +653,10 @@ class Medicine extends DataClass implements Insertable<Medicine> {
   final bool prescriptionOnly;
   final bool chronic;
   final bool keepCold;
+
+  /// Added by quick add (F25, D19); true until scientific name, strength and
+  /// form are filled. Incomplete medicines are left out of alternatives.
+  final bool incomplete;
   const Medicine({
     required this.id,
     required this.pharmacyId,
@@ -651,6 +681,7 @@ class Medicine extends DataClass implements Insertable<Medicine> {
     required this.prescriptionOnly,
     required this.chronic,
     required this.keepCold,
+    required this.incomplete,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -688,6 +719,7 @@ class Medicine extends DataClass implements Insertable<Medicine> {
     map['prescription_only'] = Variable<bool>(prescriptionOnly);
     map['chronic'] = Variable<bool>(chronic);
     map['keep_cold'] = Variable<bool>(keepCold);
+    map['incomplete'] = Variable<bool>(incomplete);
     return map;
   }
 
@@ -726,6 +758,7 @@ class Medicine extends DataClass implements Insertable<Medicine> {
       prescriptionOnly: Value(prescriptionOnly),
       chronic: Value(chronic),
       keepCold: Value(keepCold),
+      incomplete: Value(incomplete),
     );
   }
 
@@ -758,6 +791,7 @@ class Medicine extends DataClass implements Insertable<Medicine> {
       prescriptionOnly: serializer.fromJson<bool>(json['prescriptionOnly']),
       chronic: serializer.fromJson<bool>(json['chronic']),
       keepCold: serializer.fromJson<bool>(json['keepCold']),
+      incomplete: serializer.fromJson<bool>(json['incomplete']),
     );
   }
   @override
@@ -787,6 +821,7 @@ class Medicine extends DataClass implements Insertable<Medicine> {
       'prescriptionOnly': serializer.toJson<bool>(prescriptionOnly),
       'chronic': serializer.toJson<bool>(chronic),
       'keepCold': serializer.toJson<bool>(keepCold),
+      'incomplete': serializer.toJson<bool>(incomplete),
     };
   }
 
@@ -814,6 +849,7 @@ class Medicine extends DataClass implements Insertable<Medicine> {
     bool? prescriptionOnly,
     bool? chronic,
     bool? keepCold,
+    bool? incomplete,
   }) => Medicine(
     id: id ?? this.id,
     pharmacyId: pharmacyId ?? this.pharmacyId,
@@ -840,6 +876,7 @@ class Medicine extends DataClass implements Insertable<Medicine> {
     prescriptionOnly: prescriptionOnly ?? this.prescriptionOnly,
     chronic: chronic ?? this.chronic,
     keepCold: keepCold ?? this.keepCold,
+    incomplete: incomplete ?? this.incomplete,
   );
   Medicine copyWithCompanion(MedicinesCompanion data) {
     return Medicine(
@@ -884,6 +921,9 @@ class Medicine extends DataClass implements Insertable<Medicine> {
           : this.prescriptionOnly,
       chronic: data.chronic.present ? data.chronic.value : this.chronic,
       keepCold: data.keepCold.present ? data.keepCold.value : this.keepCold,
+      incomplete: data.incomplete.present
+          ? data.incomplete.value
+          : this.incomplete,
     );
   }
 
@@ -912,7 +952,8 @@ class Medicine extends DataClass implements Insertable<Medicine> {
           ..write('priceSource: $priceSource, ')
           ..write('prescriptionOnly: $prescriptionOnly, ')
           ..write('chronic: $chronic, ')
-          ..write('keepCold: $keepCold')
+          ..write('keepCold: $keepCold, ')
+          ..write('incomplete: $incomplete')
           ..write(')'))
         .toString();
   }
@@ -942,6 +983,7 @@ class Medicine extends DataClass implements Insertable<Medicine> {
     prescriptionOnly,
     chronic,
     keepCold,
+    incomplete,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -969,7 +1011,8 @@ class Medicine extends DataClass implements Insertable<Medicine> {
           other.priceSource == this.priceSource &&
           other.prescriptionOnly == this.prescriptionOnly &&
           other.chronic == this.chronic &&
-          other.keepCold == this.keepCold);
+          other.keepCold == this.keepCold &&
+          other.incomplete == this.incomplete);
 }
 
 class MedicinesCompanion extends UpdateCompanion<Medicine> {
@@ -996,6 +1039,7 @@ class MedicinesCompanion extends UpdateCompanion<Medicine> {
   final Value<bool> prescriptionOnly;
   final Value<bool> chronic;
   final Value<bool> keepCold;
+  final Value<bool> incomplete;
   final Value<int> rowid;
   const MedicinesCompanion({
     this.id = const Value.absent(),
@@ -1021,6 +1065,7 @@ class MedicinesCompanion extends UpdateCompanion<Medicine> {
     this.prescriptionOnly = const Value.absent(),
     this.chronic = const Value.absent(),
     this.keepCold = const Value.absent(),
+    this.incomplete = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MedicinesCompanion.insert({
@@ -1047,6 +1092,7 @@ class MedicinesCompanion extends UpdateCompanion<Medicine> {
     this.prescriptionOnly = const Value.absent(),
     this.chronic = const Value.absent(),
     this.keepCold = const Value.absent(),
+    this.incomplete = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        pharmacyId = Value(pharmacyId),
@@ -1084,6 +1130,7 @@ class MedicinesCompanion extends UpdateCompanion<Medicine> {
     Expression<bool>? prescriptionOnly,
     Expression<bool>? chronic,
     Expression<bool>? keepCold,
+    Expression<bool>? incomplete,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1110,6 +1157,7 @@ class MedicinesCompanion extends UpdateCompanion<Medicine> {
       if (prescriptionOnly != null) 'prescription_only': prescriptionOnly,
       if (chronic != null) 'chronic': chronic,
       if (keepCold != null) 'keep_cold': keepCold,
+      if (incomplete != null) 'incomplete': incomplete,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1138,6 +1186,7 @@ class MedicinesCompanion extends UpdateCompanion<Medicine> {
     Value<bool>? prescriptionOnly,
     Value<bool>? chronic,
     Value<bool>? keepCold,
+    Value<bool>? incomplete,
     Value<int>? rowid,
   }) {
     return MedicinesCompanion(
@@ -1164,6 +1213,7 @@ class MedicinesCompanion extends UpdateCompanion<Medicine> {
       prescriptionOnly: prescriptionOnly ?? this.prescriptionOnly,
       chronic: chronic ?? this.chronic,
       keepCold: keepCold ?? this.keepCold,
+      incomplete: incomplete ?? this.incomplete,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1240,6 +1290,9 @@ class MedicinesCompanion extends UpdateCompanion<Medicine> {
     if (keepCold.present) {
       map['keep_cold'] = Variable<bool>(keepCold.value);
     }
+    if (incomplete.present) {
+      map['incomplete'] = Variable<bool>(incomplete.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1272,6 +1325,7 @@ class MedicinesCompanion extends UpdateCompanion<Medicine> {
           ..write('prescriptionOnly: $prescriptionOnly, ')
           ..write('chronic: $chronic, ')
           ..write('keepCold: $keepCold, ')
+          ..write('incomplete: $incomplete, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3910,6 +3964,570 @@ class PartyBalances extends ViewInfo<PartyBalances, PartyBalance>
     'medicines',
     'suppliers',
   };
+}
+
+class $MedicineBarcodesTable extends MedicineBarcodes
+    with TableInfo<$MedicineBarcodesTable, MedicineBarcode> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MedicineBarcodesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pharmacyIdMeta = const VerificationMeta(
+    'pharmacyId',
+  );
+  @override
+  late final GeneratedColumn<String> pharmacyId = GeneratedColumn<String>(
+    'pharmacy_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _medicineIdMeta = const VerificationMeta(
+    'medicineId',
+  );
+  @override
+  late final GeneratedColumn<String> medicineId = GeneratedColumn<String>(
+    'medicine_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES medicines (id)',
+    ),
+  );
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  @override
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+    'code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    pharmacyId,
+    deviceId,
+    createdAt,
+    updatedAt,
+    version,
+    deletedAt,
+    medicineId,
+    code,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'medicine_barcodes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MedicineBarcode> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('pharmacy_id')) {
+      context.handle(
+        _pharmacyIdMeta,
+        pharmacyId.isAcceptableOrUnknown(data['pharmacy_id']!, _pharmacyIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pharmacyIdMeta);
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('medicine_id')) {
+      context.handle(
+        _medicineIdMeta,
+        medicineId.isAcceptableOrUnknown(data['medicine_id']!, _medicineIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_medicineIdMeta);
+    }
+    if (data.containsKey('code')) {
+      context.handle(
+        _codeMeta,
+        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_codeMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MedicineBarcode map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MedicineBarcode(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      pharmacyId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pharmacy_id'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      medicineId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}medicine_id'],
+      )!,
+      code: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code'],
+      )!,
+    );
+  }
+
+  @override
+  $MedicineBarcodesTable createAlias(String alias) {
+    return $MedicineBarcodesTable(attachedDatabase, alias);
+  }
+}
+
+class MedicineBarcode extends DataClass implements Insertable<MedicineBarcode> {
+  final String id;
+  final String pharmacyId;
+  final String deviceId;
+  final int createdAt;
+  final int updatedAt;
+  final int version;
+  final int? deletedAt;
+  final String medicineId;
+  final String code;
+  const MedicineBarcode({
+    required this.id,
+    required this.pharmacyId,
+    required this.deviceId,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.version,
+    this.deletedAt,
+    required this.medicineId,
+    required this.code,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['pharmacy_id'] = Variable<String>(pharmacyId);
+    map['device_id'] = Variable<String>(deviceId);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['medicine_id'] = Variable<String>(medicineId);
+    map['code'] = Variable<String>(code);
+    return map;
+  }
+
+  MedicineBarcodesCompanion toCompanion(bool nullToAbsent) {
+    return MedicineBarcodesCompanion(
+      id: Value(id),
+      pharmacyId: Value(pharmacyId),
+      deviceId: Value(deviceId),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      version: Value(version),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      medicineId: Value(medicineId),
+      code: Value(code),
+    );
+  }
+
+  factory MedicineBarcode.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MedicineBarcode(
+      id: serializer.fromJson<String>(json['id']),
+      pharmacyId: serializer.fromJson<String>(json['pharmacyId']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      medicineId: serializer.fromJson<String>(json['medicineId']),
+      code: serializer.fromJson<String>(json['code']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'pharmacyId': serializer.toJson<String>(pharmacyId),
+      'deviceId': serializer.toJson<String>(deviceId),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'version': serializer.toJson<int>(version),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'medicineId': serializer.toJson<String>(medicineId),
+      'code': serializer.toJson<String>(code),
+    };
+  }
+
+  MedicineBarcode copyWith({
+    String? id,
+    String? pharmacyId,
+    String? deviceId,
+    int? createdAt,
+    int? updatedAt,
+    int? version,
+    Value<int?> deletedAt = const Value.absent(),
+    String? medicineId,
+    String? code,
+  }) => MedicineBarcode(
+    id: id ?? this.id,
+    pharmacyId: pharmacyId ?? this.pharmacyId,
+    deviceId: deviceId ?? this.deviceId,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    version: version ?? this.version,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    medicineId: medicineId ?? this.medicineId,
+    code: code ?? this.code,
+  );
+  MedicineBarcode copyWithCompanion(MedicineBarcodesCompanion data) {
+    return MedicineBarcode(
+      id: data.id.present ? data.id.value : this.id,
+      pharmacyId: data.pharmacyId.present
+          ? data.pharmacyId.value
+          : this.pharmacyId,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      version: data.version.present ? data.version.value : this.version,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      medicineId: data.medicineId.present
+          ? data.medicineId.value
+          : this.medicineId,
+      code: data.code.present ? data.code.value : this.code,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MedicineBarcode(')
+          ..write('id: $id, ')
+          ..write('pharmacyId: $pharmacyId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('version: $version, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('medicineId: $medicineId, ')
+          ..write('code: $code')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    pharmacyId,
+    deviceId,
+    createdAt,
+    updatedAt,
+    version,
+    deletedAt,
+    medicineId,
+    code,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MedicineBarcode &&
+          other.id == this.id &&
+          other.pharmacyId == this.pharmacyId &&
+          other.deviceId == this.deviceId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.version == this.version &&
+          other.deletedAt == this.deletedAt &&
+          other.medicineId == this.medicineId &&
+          other.code == this.code);
+}
+
+class MedicineBarcodesCompanion extends UpdateCompanion<MedicineBarcode> {
+  final Value<String> id;
+  final Value<String> pharmacyId;
+  final Value<String> deviceId;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> version;
+  final Value<int?> deletedAt;
+  final Value<String> medicineId;
+  final Value<String> code;
+  final Value<int> rowid;
+  const MedicineBarcodesCompanion({
+    this.id = const Value.absent(),
+    this.pharmacyId = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.medicineId = const Value.absent(),
+    this.code = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MedicineBarcodesCompanion.insert({
+    required String id,
+    required String pharmacyId,
+    required String deviceId,
+    required int createdAt,
+    required int updatedAt,
+    this.version = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String medicineId,
+    required String code,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       pharmacyId = Value(pharmacyId),
+       deviceId = Value(deviceId),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       medicineId = Value(medicineId),
+       code = Value(code);
+  static Insertable<MedicineBarcode> custom({
+    Expression<String>? id,
+    Expression<String>? pharmacyId,
+    Expression<String>? deviceId,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? version,
+    Expression<int>? deletedAt,
+    Expression<String>? medicineId,
+    Expression<String>? code,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (pharmacyId != null) 'pharmacy_id': pharmacyId,
+      if (deviceId != null) 'device_id': deviceId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (version != null) 'version': version,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (medicineId != null) 'medicine_id': medicineId,
+      if (code != null) 'code': code,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MedicineBarcodesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? pharmacyId,
+    Value<String>? deviceId,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? version,
+    Value<int?>? deletedAt,
+    Value<String>? medicineId,
+    Value<String>? code,
+    Value<int>? rowid,
+  }) {
+    return MedicineBarcodesCompanion(
+      id: id ?? this.id,
+      pharmacyId: pharmacyId ?? this.pharmacyId,
+      deviceId: deviceId ?? this.deviceId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      version: version ?? this.version,
+      deletedAt: deletedAt ?? this.deletedAt,
+      medicineId: medicineId ?? this.medicineId,
+      code: code ?? this.code,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (pharmacyId.present) {
+      map['pharmacy_id'] = Variable<String>(pharmacyId.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (medicineId.present) {
+      map['medicine_id'] = Variable<String>(medicineId.value);
+    }
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MedicineBarcodesCompanion(')
+          ..write('id: $id, ')
+          ..write('pharmacyId: $pharmacyId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('version: $version, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('medicineId: $medicineId, ')
+          ..write('code: $code, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
 }
 
 class $UnitsTable extends Units with TableInfo<$UnitsTable, Unit> {
@@ -8400,6 +9018,1520 @@ class SaleLinesCompanion extends UpdateCompanion<SaleLine> {
   }
 }
 
+class $PaymentsTable extends Payments with TableInfo<$PaymentsTable, Payment> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PaymentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pharmacyIdMeta = const VerificationMeta(
+    'pharmacyId',
+  );
+  @override
+  late final GeneratedColumn<String> pharmacyId = GeneratedColumn<String>(
+    'pharmacy_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _partyTypeMeta = const VerificationMeta(
+    'partyType',
+  );
+  @override
+  late final GeneratedColumn<String> partyType = GeneratedColumn<String>(
+    'party_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _partyIdMeta = const VerificationMeta(
+    'partyId',
+  );
+  @override
+  late final GeneratedColumn<String> partyId = GeneratedColumn<String>(
+    'party_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountIqdMeta = const VerificationMeta(
+    'amountIqd',
+  );
+  @override
+  late final GeneratedColumn<int> amountIqd = GeneratedColumn<int>(
+    'amount_iqd',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _methodMeta = const VerificationMeta('method');
+  @override
+  late final GeneratedColumn<String> method = GeneratedColumn<String>(
+    'method',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('cash'),
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    pharmacyId,
+    deviceId,
+    createdAt,
+    updatedAt,
+    version,
+    deletedAt,
+    partyType,
+    partyId,
+    amountIqd,
+    method,
+    note,
+    userId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'payments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Payment> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('pharmacy_id')) {
+      context.handle(
+        _pharmacyIdMeta,
+        pharmacyId.isAcceptableOrUnknown(data['pharmacy_id']!, _pharmacyIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pharmacyIdMeta);
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('party_type')) {
+      context.handle(
+        _partyTypeMeta,
+        partyType.isAcceptableOrUnknown(data['party_type']!, _partyTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_partyTypeMeta);
+    }
+    if (data.containsKey('party_id')) {
+      context.handle(
+        _partyIdMeta,
+        partyId.isAcceptableOrUnknown(data['party_id']!, _partyIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_partyIdMeta);
+    }
+    if (data.containsKey('amount_iqd')) {
+      context.handle(
+        _amountIqdMeta,
+        amountIqd.isAcceptableOrUnknown(data['amount_iqd']!, _amountIqdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountIqdMeta);
+    }
+    if (data.containsKey('method')) {
+      context.handle(
+        _methodMeta,
+        method.isAcceptableOrUnknown(data['method']!, _methodMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Payment map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Payment(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      pharmacyId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pharmacy_id'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      partyType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}party_type'],
+      )!,
+      partyId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}party_id'],
+      )!,
+      amountIqd: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_iqd'],
+      )!,
+      method: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}method'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+    );
+  }
+
+  @override
+  $PaymentsTable createAlias(String alias) {
+    return $PaymentsTable(attachedDatabase, alias);
+  }
+}
+
+class Payment extends DataClass implements Insertable<Payment> {
+  final String id;
+  final String pharmacyId;
+  final String deviceId;
+  final int createdAt;
+  final int updatedAt;
+  final int version;
+  final int? deletedAt;
+
+  /// `supplier` or `customer`.
+  final String partyType;
+  final String partyId;
+
+  /// Always positive; the movement carries the sign.
+  final int amountIqd;
+
+  /// `cash` or `transfer`. Only cash changes the drawer at the daily close.
+  final String method;
+  final String? note;
+  final String userId;
+  const Payment({
+    required this.id,
+    required this.pharmacyId,
+    required this.deviceId,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.version,
+    this.deletedAt,
+    required this.partyType,
+    required this.partyId,
+    required this.amountIqd,
+    required this.method,
+    this.note,
+    required this.userId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['pharmacy_id'] = Variable<String>(pharmacyId);
+    map['device_id'] = Variable<String>(deviceId);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['party_type'] = Variable<String>(partyType);
+    map['party_id'] = Variable<String>(partyId);
+    map['amount_iqd'] = Variable<int>(amountIqd);
+    map['method'] = Variable<String>(method);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['user_id'] = Variable<String>(userId);
+    return map;
+  }
+
+  PaymentsCompanion toCompanion(bool nullToAbsent) {
+    return PaymentsCompanion(
+      id: Value(id),
+      pharmacyId: Value(pharmacyId),
+      deviceId: Value(deviceId),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      version: Value(version),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      partyType: Value(partyType),
+      partyId: Value(partyId),
+      amountIqd: Value(amountIqd),
+      method: Value(method),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      userId: Value(userId),
+    );
+  }
+
+  factory Payment.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Payment(
+      id: serializer.fromJson<String>(json['id']),
+      pharmacyId: serializer.fromJson<String>(json['pharmacyId']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      partyType: serializer.fromJson<String>(json['partyType']),
+      partyId: serializer.fromJson<String>(json['partyId']),
+      amountIqd: serializer.fromJson<int>(json['amountIqd']),
+      method: serializer.fromJson<String>(json['method']),
+      note: serializer.fromJson<String?>(json['note']),
+      userId: serializer.fromJson<String>(json['userId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'pharmacyId': serializer.toJson<String>(pharmacyId),
+      'deviceId': serializer.toJson<String>(deviceId),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'version': serializer.toJson<int>(version),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'partyType': serializer.toJson<String>(partyType),
+      'partyId': serializer.toJson<String>(partyId),
+      'amountIqd': serializer.toJson<int>(amountIqd),
+      'method': serializer.toJson<String>(method),
+      'note': serializer.toJson<String?>(note),
+      'userId': serializer.toJson<String>(userId),
+    };
+  }
+
+  Payment copyWith({
+    String? id,
+    String? pharmacyId,
+    String? deviceId,
+    int? createdAt,
+    int? updatedAt,
+    int? version,
+    Value<int?> deletedAt = const Value.absent(),
+    String? partyType,
+    String? partyId,
+    int? amountIqd,
+    String? method,
+    Value<String?> note = const Value.absent(),
+    String? userId,
+  }) => Payment(
+    id: id ?? this.id,
+    pharmacyId: pharmacyId ?? this.pharmacyId,
+    deviceId: deviceId ?? this.deviceId,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    version: version ?? this.version,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    partyType: partyType ?? this.partyType,
+    partyId: partyId ?? this.partyId,
+    amountIqd: amountIqd ?? this.amountIqd,
+    method: method ?? this.method,
+    note: note.present ? note.value : this.note,
+    userId: userId ?? this.userId,
+  );
+  Payment copyWithCompanion(PaymentsCompanion data) {
+    return Payment(
+      id: data.id.present ? data.id.value : this.id,
+      pharmacyId: data.pharmacyId.present
+          ? data.pharmacyId.value
+          : this.pharmacyId,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      version: data.version.present ? data.version.value : this.version,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      partyType: data.partyType.present ? data.partyType.value : this.partyType,
+      partyId: data.partyId.present ? data.partyId.value : this.partyId,
+      amountIqd: data.amountIqd.present ? data.amountIqd.value : this.amountIqd,
+      method: data.method.present ? data.method.value : this.method,
+      note: data.note.present ? data.note.value : this.note,
+      userId: data.userId.present ? data.userId.value : this.userId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Payment(')
+          ..write('id: $id, ')
+          ..write('pharmacyId: $pharmacyId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('version: $version, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('partyType: $partyType, ')
+          ..write('partyId: $partyId, ')
+          ..write('amountIqd: $amountIqd, ')
+          ..write('method: $method, ')
+          ..write('note: $note, ')
+          ..write('userId: $userId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    pharmacyId,
+    deviceId,
+    createdAt,
+    updatedAt,
+    version,
+    deletedAt,
+    partyType,
+    partyId,
+    amountIqd,
+    method,
+    note,
+    userId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Payment &&
+          other.id == this.id &&
+          other.pharmacyId == this.pharmacyId &&
+          other.deviceId == this.deviceId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.version == this.version &&
+          other.deletedAt == this.deletedAt &&
+          other.partyType == this.partyType &&
+          other.partyId == this.partyId &&
+          other.amountIqd == this.amountIqd &&
+          other.method == this.method &&
+          other.note == this.note &&
+          other.userId == this.userId);
+}
+
+class PaymentsCompanion extends UpdateCompanion<Payment> {
+  final Value<String> id;
+  final Value<String> pharmacyId;
+  final Value<String> deviceId;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> version;
+  final Value<int?> deletedAt;
+  final Value<String> partyType;
+  final Value<String> partyId;
+  final Value<int> amountIqd;
+  final Value<String> method;
+  final Value<String?> note;
+  final Value<String> userId;
+  final Value<int> rowid;
+  const PaymentsCompanion({
+    this.id = const Value.absent(),
+    this.pharmacyId = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.partyType = const Value.absent(),
+    this.partyId = const Value.absent(),
+    this.amountIqd = const Value.absent(),
+    this.method = const Value.absent(),
+    this.note = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PaymentsCompanion.insert({
+    required String id,
+    required String pharmacyId,
+    required String deviceId,
+    required int createdAt,
+    required int updatedAt,
+    this.version = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String partyType,
+    required String partyId,
+    required int amountIqd,
+    this.method = const Value.absent(),
+    this.note = const Value.absent(),
+    required String userId,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       pharmacyId = Value(pharmacyId),
+       deviceId = Value(deviceId),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       partyType = Value(partyType),
+       partyId = Value(partyId),
+       amountIqd = Value(amountIqd),
+       userId = Value(userId);
+  static Insertable<Payment> custom({
+    Expression<String>? id,
+    Expression<String>? pharmacyId,
+    Expression<String>? deviceId,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? version,
+    Expression<int>? deletedAt,
+    Expression<String>? partyType,
+    Expression<String>? partyId,
+    Expression<int>? amountIqd,
+    Expression<String>? method,
+    Expression<String>? note,
+    Expression<String>? userId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (pharmacyId != null) 'pharmacy_id': pharmacyId,
+      if (deviceId != null) 'device_id': deviceId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (version != null) 'version': version,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (partyType != null) 'party_type': partyType,
+      if (partyId != null) 'party_id': partyId,
+      if (amountIqd != null) 'amount_iqd': amountIqd,
+      if (method != null) 'method': method,
+      if (note != null) 'note': note,
+      if (userId != null) 'user_id': userId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PaymentsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? pharmacyId,
+    Value<String>? deviceId,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? version,
+    Value<int?>? deletedAt,
+    Value<String>? partyType,
+    Value<String>? partyId,
+    Value<int>? amountIqd,
+    Value<String>? method,
+    Value<String?>? note,
+    Value<String>? userId,
+    Value<int>? rowid,
+  }) {
+    return PaymentsCompanion(
+      id: id ?? this.id,
+      pharmacyId: pharmacyId ?? this.pharmacyId,
+      deviceId: deviceId ?? this.deviceId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      version: version ?? this.version,
+      deletedAt: deletedAt ?? this.deletedAt,
+      partyType: partyType ?? this.partyType,
+      partyId: partyId ?? this.partyId,
+      amountIqd: amountIqd ?? this.amountIqd,
+      method: method ?? this.method,
+      note: note ?? this.note,
+      userId: userId ?? this.userId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (pharmacyId.present) {
+      map['pharmacy_id'] = Variable<String>(pharmacyId.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (partyType.present) {
+      map['party_type'] = Variable<String>(partyType.value);
+    }
+    if (partyId.present) {
+      map['party_id'] = Variable<String>(partyId.value);
+    }
+    if (amountIqd.present) {
+      map['amount_iqd'] = Variable<int>(amountIqd.value);
+    }
+    if (method.present) {
+      map['method'] = Variable<String>(method.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PaymentsCompanion(')
+          ..write('id: $id, ')
+          ..write('pharmacyId: $pharmacyId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('version: $version, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('partyType: $partyType, ')
+          ..write('partyId: $partyId, ')
+          ..write('amountIqd: $amountIqd, ')
+          ..write('method: $method, ')
+          ..write('note: $note, ')
+          ..write('userId: $userId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DayClosesTable extends DayCloses
+    with TableInfo<$DayClosesTable, DayClose> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DayClosesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pharmacyIdMeta = const VerificationMeta(
+    'pharmacyId',
+  );
+  @override
+  late final GeneratedColumn<String> pharmacyId = GeneratedColumn<String>(
+    'pharmacy_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _expectedCashIqdMeta = const VerificationMeta(
+    'expectedCashIqd',
+  );
+  @override
+  late final GeneratedColumn<int> expectedCashIqd = GeneratedColumn<int>(
+    'expected_cash_iqd',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countedCashIqdMeta = const VerificationMeta(
+    'countedCashIqd',
+  );
+  @override
+  late final GeneratedColumn<int> countedCashIqd = GeneratedColumn<int>(
+    'counted_cash_iqd',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _summaryMeta = const VerificationMeta(
+    'summary',
+  );
+  @override
+  late final GeneratedColumn<String> summary = GeneratedColumn<String>(
+    'summary',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    pharmacyId,
+    deviceId,
+    createdAt,
+    updatedAt,
+    version,
+    deletedAt,
+    day,
+    expectedCashIqd,
+    countedCashIqd,
+    summary,
+    note,
+    userId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'day_closes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DayClose> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('pharmacy_id')) {
+      context.handle(
+        _pharmacyIdMeta,
+        pharmacyId.isAcceptableOrUnknown(data['pharmacy_id']!, _pharmacyIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pharmacyIdMeta);
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('expected_cash_iqd')) {
+      context.handle(
+        _expectedCashIqdMeta,
+        expectedCashIqd.isAcceptableOrUnknown(
+          data['expected_cash_iqd']!,
+          _expectedCashIqdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_expectedCashIqdMeta);
+    }
+    if (data.containsKey('counted_cash_iqd')) {
+      context.handle(
+        _countedCashIqdMeta,
+        countedCashIqd.isAcceptableOrUnknown(
+          data['counted_cash_iqd']!,
+          _countedCashIqdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_countedCashIqdMeta);
+    }
+    if (data.containsKey('summary')) {
+      context.handle(
+        _summaryMeta,
+        summary.isAcceptableOrUnknown(data['summary']!, _summaryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_summaryMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {deviceId, day},
+  ];
+  @override
+  DayClose map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DayClose(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      pharmacyId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pharmacy_id'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}day'],
+      )!,
+      expectedCashIqd: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}expected_cash_iqd'],
+      )!,
+      countedCashIqd: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}counted_cash_iqd'],
+      )!,
+      summary: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}summary'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+    );
+  }
+
+  @override
+  $DayClosesTable createAlias(String alias) {
+    return $DayClosesTable(attachedDatabase, alias);
+  }
+}
+
+class DayClose extends DataClass implements Insertable<DayClose> {
+  final String id;
+  final String pharmacyId;
+  final String deviceId;
+  final int createdAt;
+  final int updatedAt;
+  final int version;
+  final int? deletedAt;
+
+  /// Local calendar date `YYYY-MM-DD`; one close per day and device.
+  final String day;
+  final int expectedCashIqd;
+  final int countedCashIqd;
+
+  /// The computed totals as JSON, so a later change in the rules never
+  /// changes a closed day.
+  final String summary;
+  final String? note;
+  final String userId;
+  const DayClose({
+    required this.id,
+    required this.pharmacyId,
+    required this.deviceId,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.version,
+    this.deletedAt,
+    required this.day,
+    required this.expectedCashIqd,
+    required this.countedCashIqd,
+    required this.summary,
+    this.note,
+    required this.userId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['pharmacy_id'] = Variable<String>(pharmacyId);
+    map['device_id'] = Variable<String>(deviceId);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['day'] = Variable<String>(day);
+    map['expected_cash_iqd'] = Variable<int>(expectedCashIqd);
+    map['counted_cash_iqd'] = Variable<int>(countedCashIqd);
+    map['summary'] = Variable<String>(summary);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['user_id'] = Variable<String>(userId);
+    return map;
+  }
+
+  DayClosesCompanion toCompanion(bool nullToAbsent) {
+    return DayClosesCompanion(
+      id: Value(id),
+      pharmacyId: Value(pharmacyId),
+      deviceId: Value(deviceId),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      version: Value(version),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      day: Value(day),
+      expectedCashIqd: Value(expectedCashIqd),
+      countedCashIqd: Value(countedCashIqd),
+      summary: Value(summary),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      userId: Value(userId),
+    );
+  }
+
+  factory DayClose.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DayClose(
+      id: serializer.fromJson<String>(json['id']),
+      pharmacyId: serializer.fromJson<String>(json['pharmacyId']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      day: serializer.fromJson<String>(json['day']),
+      expectedCashIqd: serializer.fromJson<int>(json['expectedCashIqd']),
+      countedCashIqd: serializer.fromJson<int>(json['countedCashIqd']),
+      summary: serializer.fromJson<String>(json['summary']),
+      note: serializer.fromJson<String?>(json['note']),
+      userId: serializer.fromJson<String>(json['userId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'pharmacyId': serializer.toJson<String>(pharmacyId),
+      'deviceId': serializer.toJson<String>(deviceId),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'version': serializer.toJson<int>(version),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'day': serializer.toJson<String>(day),
+      'expectedCashIqd': serializer.toJson<int>(expectedCashIqd),
+      'countedCashIqd': serializer.toJson<int>(countedCashIqd),
+      'summary': serializer.toJson<String>(summary),
+      'note': serializer.toJson<String?>(note),
+      'userId': serializer.toJson<String>(userId),
+    };
+  }
+
+  DayClose copyWith({
+    String? id,
+    String? pharmacyId,
+    String? deviceId,
+    int? createdAt,
+    int? updatedAt,
+    int? version,
+    Value<int?> deletedAt = const Value.absent(),
+    String? day,
+    int? expectedCashIqd,
+    int? countedCashIqd,
+    String? summary,
+    Value<String?> note = const Value.absent(),
+    String? userId,
+  }) => DayClose(
+    id: id ?? this.id,
+    pharmacyId: pharmacyId ?? this.pharmacyId,
+    deviceId: deviceId ?? this.deviceId,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    version: version ?? this.version,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    day: day ?? this.day,
+    expectedCashIqd: expectedCashIqd ?? this.expectedCashIqd,
+    countedCashIqd: countedCashIqd ?? this.countedCashIqd,
+    summary: summary ?? this.summary,
+    note: note.present ? note.value : this.note,
+    userId: userId ?? this.userId,
+  );
+  DayClose copyWithCompanion(DayClosesCompanion data) {
+    return DayClose(
+      id: data.id.present ? data.id.value : this.id,
+      pharmacyId: data.pharmacyId.present
+          ? data.pharmacyId.value
+          : this.pharmacyId,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      version: data.version.present ? data.version.value : this.version,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      day: data.day.present ? data.day.value : this.day,
+      expectedCashIqd: data.expectedCashIqd.present
+          ? data.expectedCashIqd.value
+          : this.expectedCashIqd,
+      countedCashIqd: data.countedCashIqd.present
+          ? data.countedCashIqd.value
+          : this.countedCashIqd,
+      summary: data.summary.present ? data.summary.value : this.summary,
+      note: data.note.present ? data.note.value : this.note,
+      userId: data.userId.present ? data.userId.value : this.userId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DayClose(')
+          ..write('id: $id, ')
+          ..write('pharmacyId: $pharmacyId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('version: $version, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('day: $day, ')
+          ..write('expectedCashIqd: $expectedCashIqd, ')
+          ..write('countedCashIqd: $countedCashIqd, ')
+          ..write('summary: $summary, ')
+          ..write('note: $note, ')
+          ..write('userId: $userId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    pharmacyId,
+    deviceId,
+    createdAt,
+    updatedAt,
+    version,
+    deletedAt,
+    day,
+    expectedCashIqd,
+    countedCashIqd,
+    summary,
+    note,
+    userId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DayClose &&
+          other.id == this.id &&
+          other.pharmacyId == this.pharmacyId &&
+          other.deviceId == this.deviceId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.version == this.version &&
+          other.deletedAt == this.deletedAt &&
+          other.day == this.day &&
+          other.expectedCashIqd == this.expectedCashIqd &&
+          other.countedCashIqd == this.countedCashIqd &&
+          other.summary == this.summary &&
+          other.note == this.note &&
+          other.userId == this.userId);
+}
+
+class DayClosesCompanion extends UpdateCompanion<DayClose> {
+  final Value<String> id;
+  final Value<String> pharmacyId;
+  final Value<String> deviceId;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> version;
+  final Value<int?> deletedAt;
+  final Value<String> day;
+  final Value<int> expectedCashIqd;
+  final Value<int> countedCashIqd;
+  final Value<String> summary;
+  final Value<String?> note;
+  final Value<String> userId;
+  final Value<int> rowid;
+  const DayClosesCompanion({
+    this.id = const Value.absent(),
+    this.pharmacyId = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.day = const Value.absent(),
+    this.expectedCashIqd = const Value.absent(),
+    this.countedCashIqd = const Value.absent(),
+    this.summary = const Value.absent(),
+    this.note = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DayClosesCompanion.insert({
+    required String id,
+    required String pharmacyId,
+    required String deviceId,
+    required int createdAt,
+    required int updatedAt,
+    this.version = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String day,
+    required int expectedCashIqd,
+    required int countedCashIqd,
+    required String summary,
+    this.note = const Value.absent(),
+    required String userId,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       pharmacyId = Value(pharmacyId),
+       deviceId = Value(deviceId),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       day = Value(day),
+       expectedCashIqd = Value(expectedCashIqd),
+       countedCashIqd = Value(countedCashIqd),
+       summary = Value(summary),
+       userId = Value(userId);
+  static Insertable<DayClose> custom({
+    Expression<String>? id,
+    Expression<String>? pharmacyId,
+    Expression<String>? deviceId,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? version,
+    Expression<int>? deletedAt,
+    Expression<String>? day,
+    Expression<int>? expectedCashIqd,
+    Expression<int>? countedCashIqd,
+    Expression<String>? summary,
+    Expression<String>? note,
+    Expression<String>? userId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (pharmacyId != null) 'pharmacy_id': pharmacyId,
+      if (deviceId != null) 'device_id': deviceId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (version != null) 'version': version,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (day != null) 'day': day,
+      if (expectedCashIqd != null) 'expected_cash_iqd': expectedCashIqd,
+      if (countedCashIqd != null) 'counted_cash_iqd': countedCashIqd,
+      if (summary != null) 'summary': summary,
+      if (note != null) 'note': note,
+      if (userId != null) 'user_id': userId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DayClosesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? pharmacyId,
+    Value<String>? deviceId,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? version,
+    Value<int?>? deletedAt,
+    Value<String>? day,
+    Value<int>? expectedCashIqd,
+    Value<int>? countedCashIqd,
+    Value<String>? summary,
+    Value<String?>? note,
+    Value<String>? userId,
+    Value<int>? rowid,
+  }) {
+    return DayClosesCompanion(
+      id: id ?? this.id,
+      pharmacyId: pharmacyId ?? this.pharmacyId,
+      deviceId: deviceId ?? this.deviceId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      version: version ?? this.version,
+      deletedAt: deletedAt ?? this.deletedAt,
+      day: day ?? this.day,
+      expectedCashIqd: expectedCashIqd ?? this.expectedCashIqd,
+      countedCashIqd: countedCashIqd ?? this.countedCashIqd,
+      summary: summary ?? this.summary,
+      note: note ?? this.note,
+      userId: userId ?? this.userId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (pharmacyId.present) {
+      map['pharmacy_id'] = Variable<String>(pharmacyId.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (expectedCashIqd.present) {
+      map['expected_cash_iqd'] = Variable<int>(expectedCashIqd.value);
+    }
+    if (countedCashIqd.present) {
+      map['counted_cash_iqd'] = Variable<int>(countedCashIqd.value);
+    }
+    if (summary.present) {
+      map['summary'] = Variable<String>(summary.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DayClosesCompanion(')
+          ..write('id: $id, ')
+          ..write('pharmacyId: $pharmacyId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('version: $version, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('day: $day, ')
+          ..write('expectedCashIqd: $expectedCashIqd, ')
+          ..write('countedCashIqd: $countedCashIqd, ')
+          ..write('summary: $summary, ')
+          ..write('note: $note, ')
+          ..write('userId: $userId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $UsersTable extends Users with TableInfo<$UsersTable, User> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -9175,6 +11307,31 @@ class $ExpensesTable extends Expenses with TableInfo<$ExpensesTable, Expense> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _fromCashMeta = const VerificationMeta(
+    'fromCash',
+  );
+  @override
+  late final GeneratedColumn<bool> fromCash = GeneratedColumn<bool>(
+    'from_cash',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("from_cash" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('owner'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -9188,6 +11345,8 @@ class $ExpensesTable extends Expenses with TableInfo<$ExpensesTable, Expense> {
     amountIqd,
     spentOn,
     note,
+    fromCash,
+    userId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -9280,6 +11439,18 @@ class $ExpensesTable extends Expenses with TableInfo<$ExpensesTable, Expense> {
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('from_cash')) {
+      context.handle(
+        _fromCashMeta,
+        fromCash.isAcceptableOrUnknown(data['from_cash']!, _fromCashMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
     return context;
   }
 
@@ -9333,6 +11504,14 @@ class $ExpensesTable extends Expenses with TableInfo<$ExpensesTable, Expense> {
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      fromCash: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}from_cash'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
     );
   }
 
@@ -9356,6 +11535,10 @@ class Expense extends DataClass implements Insertable<Expense> {
   final int amountIqd;
   final String spentOn;
   final String? note;
+
+  /// Paid from the cash drawer, so it lowers the expected cash at close.
+  final bool fromCash;
+  final String userId;
   const Expense({
     required this.id,
     required this.pharmacyId,
@@ -9368,6 +11551,8 @@ class Expense extends DataClass implements Insertable<Expense> {
     required this.amountIqd,
     required this.spentOn,
     this.note,
+    required this.fromCash,
+    required this.userId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -9387,6 +11572,8 @@ class Expense extends DataClass implements Insertable<Expense> {
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    map['from_cash'] = Variable<bool>(fromCash);
+    map['user_id'] = Variable<String>(userId);
     return map;
   }
 
@@ -9405,6 +11592,8 @@ class Expense extends DataClass implements Insertable<Expense> {
       amountIqd: Value(amountIqd),
       spentOn: Value(spentOn),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      fromCash: Value(fromCash),
+      userId: Value(userId),
     );
   }
 
@@ -9425,6 +11614,8 @@ class Expense extends DataClass implements Insertable<Expense> {
       amountIqd: serializer.fromJson<int>(json['amountIqd']),
       spentOn: serializer.fromJson<String>(json['spentOn']),
       note: serializer.fromJson<String?>(json['note']),
+      fromCash: serializer.fromJson<bool>(json['fromCash']),
+      userId: serializer.fromJson<String>(json['userId']),
     );
   }
   @override
@@ -9442,6 +11633,8 @@ class Expense extends DataClass implements Insertable<Expense> {
       'amountIqd': serializer.toJson<int>(amountIqd),
       'spentOn': serializer.toJson<String>(spentOn),
       'note': serializer.toJson<String?>(note),
+      'fromCash': serializer.toJson<bool>(fromCash),
+      'userId': serializer.toJson<String>(userId),
     };
   }
 
@@ -9457,6 +11650,8 @@ class Expense extends DataClass implements Insertable<Expense> {
     int? amountIqd,
     String? spentOn,
     Value<String?> note = const Value.absent(),
+    bool? fromCash,
+    String? userId,
   }) => Expense(
     id: id ?? this.id,
     pharmacyId: pharmacyId ?? this.pharmacyId,
@@ -9469,6 +11664,8 @@ class Expense extends DataClass implements Insertable<Expense> {
     amountIqd: amountIqd ?? this.amountIqd,
     spentOn: spentOn ?? this.spentOn,
     note: note.present ? note.value : this.note,
+    fromCash: fromCash ?? this.fromCash,
+    userId: userId ?? this.userId,
   );
   Expense copyWithCompanion(ExpensesCompanion data) {
     return Expense(
@@ -9485,6 +11682,8 @@ class Expense extends DataClass implements Insertable<Expense> {
       amountIqd: data.amountIqd.present ? data.amountIqd.value : this.amountIqd,
       spentOn: data.spentOn.present ? data.spentOn.value : this.spentOn,
       note: data.note.present ? data.note.value : this.note,
+      fromCash: data.fromCash.present ? data.fromCash.value : this.fromCash,
+      userId: data.userId.present ? data.userId.value : this.userId,
     );
   }
 
@@ -9501,7 +11700,9 @@ class Expense extends DataClass implements Insertable<Expense> {
           ..write('kind: $kind, ')
           ..write('amountIqd: $amountIqd, ')
           ..write('spentOn: $spentOn, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('fromCash: $fromCash, ')
+          ..write('userId: $userId')
           ..write(')'))
         .toString();
   }
@@ -9519,6 +11720,8 @@ class Expense extends DataClass implements Insertable<Expense> {
     amountIqd,
     spentOn,
     note,
+    fromCash,
+    userId,
   );
   @override
   bool operator ==(Object other) =>
@@ -9534,7 +11737,9 @@ class Expense extends DataClass implements Insertable<Expense> {
           other.kind == this.kind &&
           other.amountIqd == this.amountIqd &&
           other.spentOn == this.spentOn &&
-          other.note == this.note);
+          other.note == this.note &&
+          other.fromCash == this.fromCash &&
+          other.userId == this.userId);
 }
 
 class ExpensesCompanion extends UpdateCompanion<Expense> {
@@ -9549,6 +11754,8 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
   final Value<int> amountIqd;
   final Value<String> spentOn;
   final Value<String?> note;
+  final Value<bool> fromCash;
+  final Value<String> userId;
   final Value<int> rowid;
   const ExpensesCompanion({
     this.id = const Value.absent(),
@@ -9562,6 +11769,8 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
     this.amountIqd = const Value.absent(),
     this.spentOn = const Value.absent(),
     this.note = const Value.absent(),
+    this.fromCash = const Value.absent(),
+    this.userId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ExpensesCompanion.insert({
@@ -9576,6 +11785,8 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
     required int amountIqd,
     required String spentOn,
     this.note = const Value.absent(),
+    this.fromCash = const Value.absent(),
+    this.userId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        pharmacyId = Value(pharmacyId),
@@ -9597,6 +11808,8 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
     Expression<int>? amountIqd,
     Expression<String>? spentOn,
     Expression<String>? note,
+    Expression<bool>? fromCash,
+    Expression<String>? userId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -9611,6 +11824,8 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
       if (amountIqd != null) 'amount_iqd': amountIqd,
       if (spentOn != null) 'spent_on': spentOn,
       if (note != null) 'note': note,
+      if (fromCash != null) 'from_cash': fromCash,
+      if (userId != null) 'user_id': userId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -9627,6 +11842,8 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
     Value<int>? amountIqd,
     Value<String>? spentOn,
     Value<String?>? note,
+    Value<bool>? fromCash,
+    Value<String>? userId,
     Value<int>? rowid,
   }) {
     return ExpensesCompanion(
@@ -9641,6 +11858,8 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
       amountIqd: amountIqd ?? this.amountIqd,
       spentOn: spentOn ?? this.spentOn,
       note: note ?? this.note,
+      fromCash: fromCash ?? this.fromCash,
+      userId: userId ?? this.userId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -9681,6 +11900,12 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (fromCash.present) {
+      map['from_cash'] = Variable<bool>(fromCash.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -9701,6 +11926,8 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
           ..write('amountIqd: $amountIqd, ')
           ..write('spentOn: $spentOn, ')
           ..write('note: $note, ')
+          ..write('fromCash: $fromCash, ')
+          ..write('userId: $userId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -14407,12 +16634,17 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final BatchStock batchStock = BatchStock(this);
   late final MedicineStock medicineStock = MedicineStock(this);
   late final PartyBalances partyBalances = PartyBalances(this);
+  late final $MedicineBarcodesTable medicineBarcodes = $MedicineBarcodesTable(
+    this,
+  );
   late final $UnitsTable units = $UnitsTable(this);
   late final $CustomersTable customers = $CustomersTable(this);
   late final $PurchasesTable purchases = $PurchasesTable(this);
   late final $PurchaseLinesTable purchaseLines = $PurchaseLinesTable(this);
   late final $SalesTable sales = $SalesTable(this);
   late final $SaleLinesTable saleLines = $SaleLinesTable(this);
+  late final $PaymentsTable payments = $PaymentsTable(this);
+  late final $DayClosesTable dayCloses = $DayClosesTable(this);
   late final $UsersTable users = $UsersTable(this);
   late final $ExpensesTable expenses = $ExpensesTable(this);
   late final $PriceRulesTable priceRules = $PriceRulesTable(this);
@@ -14435,12 +16667,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     batchStock,
     medicineStock,
     partyBalances,
+    medicineBarcodes,
     units,
     customers,
     purchases,
     purchaseLines,
     sales,
     saleLines,
+    payments,
+    dayCloses,
     users,
     expenses,
     priceRules,
@@ -14477,6 +16712,7 @@ typedef $$MedicinesTableCreateCompanionBuilder = MedicinesCompanion Function({
   Value<bool> prescriptionOnly,
   Value<bool> chronic,
   Value<bool> keepCold,
+  Value<bool> incomplete,
   Value<int> rowid,
 });
 typedef $$MedicinesTableUpdateCompanionBuilder = MedicinesCompanion Function({
@@ -14503,6 +16739,7 @@ typedef $$MedicinesTableUpdateCompanionBuilder = MedicinesCompanion Function({
   Value<bool> prescriptionOnly,
   Value<bool> chronic,
   Value<bool> keepCold,
+  Value<bool> incomplete,
   Value<int> rowid,
 });
 
@@ -14524,6 +16761,26 @@ final class $$MedicinesTableReferences
     ).filter((f) => f.medicineId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_batchesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$MedicineBarcodesTable, List<MedicineBarcode>>
+  _medicineBarcodesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.medicineBarcodes,
+    aliasName: 'medicines__id__medicine_barcodes__medicine_id',
+  );
+
+  $$MedicineBarcodesTableProcessedTableManager get medicineBarcodesRefs {
+    final manager = $$MedicineBarcodesTableTableManager(
+      $_db,
+      $_db.medicineBarcodes,
+    ).filter((f) => f.medicineId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _medicineBarcodesRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -14716,6 +16973,11 @@ class $$MedicinesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<bool> get incomplete => $composableBuilder(
+    column: $table.incomplete,
+    builder: (column) => ColumnFilters(column),
+  );
+
   Expression<bool> batchesRefs(
     Expression<bool> Function($$BatchesTableFilterComposer f) f,
   ) {
@@ -14732,6 +16994,31 @@ class $$MedicinesTableFilterComposer
           }) => $$BatchesTableFilterComposer(
             $db: $db,
             $table: $db.batches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> medicineBarcodesRefs(
+    Expression<bool> Function($$MedicineBarcodesTableFilterComposer f) f,
+  ) {
+    final $$MedicineBarcodesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.medicineBarcodes,
+      getReferencedColumn: (t) => t.medicineId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MedicineBarcodesTableFilterComposer(
+            $db: $db,
+            $table: $db.medicineBarcodes,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -14940,6 +17227,11 @@ class $$MedicinesTableOrderingComposer
     column: $table.keepCold,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get incomplete => $composableBuilder(
+    column: $table.incomplete,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MedicinesTableAnnotationComposer
@@ -15038,6 +17330,11 @@ class $$MedicinesTableAnnotationComposer
   GeneratedColumn<bool> get keepCold =>
       $composableBuilder(column: $table.keepCold, builder: (column) => column);
 
+  GeneratedColumn<bool> get incomplete => $composableBuilder(
+    column: $table.incomplete,
+    builder: (column) => column,
+  );
+
   Expression<T> batchesRefs<T extends Object>(
     Expression<T> Function($$BatchesTableAnnotationComposer a) f,
   ) {
@@ -15054,6 +17351,31 @@ class $$MedicinesTableAnnotationComposer
           }) => $$BatchesTableAnnotationComposer(
             $db: $db,
             $table: $db.batches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> medicineBarcodesRefs<T extends Object>(
+    Expression<T> Function($$MedicineBarcodesTableAnnotationComposer a) f,
+  ) {
+    final $$MedicineBarcodesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.medicineBarcodes,
+      getReferencedColumn: (t) => t.medicineId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MedicineBarcodesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.medicineBarcodes,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -15155,6 +17477,7 @@ class $$MedicinesTableTableManager
           Medicine,
           PrefetchHooks Function({
             bool batchesRefs,
+            bool medicineBarcodesRefs,
             bool unitsRefs,
             bool purchaseLinesRefs,
             bool instructionTemplatesRefs,
@@ -15196,6 +17519,7 @@ class $$MedicinesTableTableManager
                 Value<bool> prescriptionOnly = const Value.absent(),
                 Value<bool> chronic = const Value.absent(),
                 Value<bool> keepCold = const Value.absent(),
+                Value<bool> incomplete = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MedicinesCompanion(
                 id: id,
@@ -15221,6 +17545,7 @@ class $$MedicinesTableTableManager
                 prescriptionOnly: prescriptionOnly,
                 chronic: chronic,
                 keepCold: keepCold,
+                incomplete: incomplete,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -15248,6 +17573,7 @@ class $$MedicinesTableTableManager
                 Value<bool> prescriptionOnly = const Value.absent(),
                 Value<bool> chronic = const Value.absent(),
                 Value<bool> keepCold = const Value.absent(),
+                Value<bool> incomplete = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MedicinesCompanion.insert(
                 id: id,
@@ -15273,6 +17599,7 @@ class $$MedicinesTableTableManager
                 prescriptionOnly: prescriptionOnly,
                 chronic: chronic,
                 keepCold: keepCold,
+                incomplete: incomplete,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -15286,6 +17613,7 @@ class $$MedicinesTableTableManager
           prefetchHooksCallback:
               ({
                 batchesRefs = false,
+                medicineBarcodesRefs = false,
                 unitsRefs = false,
                 purchaseLinesRefs = false,
                 instructionTemplatesRefs = false,
@@ -15294,6 +17622,7 @@ class $$MedicinesTableTableManager
                   db: db,
                   explicitlyWatchedTables: [
                     if (batchesRefs) db.batches,
+                    if (medicineBarcodesRefs) db.medicineBarcodes,
                     if (unitsRefs) db.units,
                     if (purchaseLinesRefs) db.purchaseLines,
                     if (instructionTemplatesRefs) db.instructionTemplates,
@@ -15317,6 +17646,26 @@ class $$MedicinesTableTableManager
                                 table,
                                 p0,
                               ).batchesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'medicine_id',
+                          typedResults: items,
+                        ),
+                      if (medicineBarcodesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Medicine,
+                          $MedicinesTable,
+                          MedicineBarcode,
+                          $MedicineBarcodesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MedicinesTableReferences
+                              ._medicineBarcodesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MedicinesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).medicineBarcodesRefs,
                           currentColumn: 'id',
                           referencedColumn: 'medicine_id',
                           typedResults: items,
@@ -15403,6 +17752,7 @@ typedef $$MedicinesTableProcessedTableManager =
       Medicine,
       PrefetchHooks Function({
         bool batchesRefs,
+        bool medicineBarcodesRefs,
         bool unitsRefs,
         bool purchaseLinesRefs,
         bool instructionTemplatesRefs,
@@ -17174,6 +19524,406 @@ typedef $$MovementsTableProcessedTableManager =
       (Movement, $$MovementsTableReferences),
       Movement,
       PrefetchHooks Function({bool batchId})
+    >;
+typedef $$MedicineBarcodesTableCreateCompanionBuilder =
+    MedicineBarcodesCompanion Function({
+      required String id,
+      required String pharmacyId,
+      required String deviceId,
+      required int createdAt,
+      required int updatedAt,
+      Value<int> version,
+      Value<int?> deletedAt,
+      required String medicineId,
+      required String code,
+      Value<int> rowid,
+    });
+typedef $$MedicineBarcodesTableUpdateCompanionBuilder =
+    MedicineBarcodesCompanion Function({
+      Value<String> id,
+      Value<String> pharmacyId,
+      Value<String> deviceId,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int> version,
+      Value<int?> deletedAt,
+      Value<String> medicineId,
+      Value<String> code,
+      Value<int> rowid,
+    });
+
+final class $$MedicineBarcodesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $MedicineBarcodesTable, MedicineBarcode> {
+  $$MedicineBarcodesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $MedicinesTable _medicineIdTable(_$AppDatabase db) =>
+      db.medicines.createAlias('medicine_barcodes__medicine_id__medicines__id');
+
+  $$MedicinesTableProcessedTableManager get medicineId {
+    final $_column = $_itemColumn<String>('medicine_id')!;
+
+    final manager = $$MedicinesTableTableManager(
+      $_db,
+      $_db.medicines,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_medicineIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$MedicineBarcodesTableFilterComposer
+    extends Composer<_$AppDatabase, $MedicineBarcodesTable> {
+  $$MedicineBarcodesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pharmacyId => $composableBuilder(
+    column: $table.pharmacyId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$MedicinesTableFilterComposer get medicineId {
+    final $$MedicinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.medicineId,
+      referencedTable: $db.medicines,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MedicinesTableFilterComposer(
+            $db: $db,
+            $table: $db.medicines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MedicineBarcodesTableOrderingComposer
+    extends Composer<_$AppDatabase, $MedicineBarcodesTable> {
+  $$MedicineBarcodesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pharmacyId => $composableBuilder(
+    column: $table.pharmacyId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$MedicinesTableOrderingComposer get medicineId {
+    final $$MedicinesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.medicineId,
+      referencedTable: $db.medicines,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MedicinesTableOrderingComposer(
+            $db: $db,
+            $table: $db.medicines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MedicineBarcodesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MedicineBarcodesTable> {
+  $$MedicineBarcodesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get pharmacyId => $composableBuilder(
+    column: $table.pharmacyId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  $$MedicinesTableAnnotationComposer get medicineId {
+    final $$MedicinesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.medicineId,
+      referencedTable: $db.medicines,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MedicinesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.medicines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MedicineBarcodesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MedicineBarcodesTable,
+          MedicineBarcode,
+          $$MedicineBarcodesTableFilterComposer,
+          $$MedicineBarcodesTableOrderingComposer,
+          $$MedicineBarcodesTableAnnotationComposer,
+          $$MedicineBarcodesTableCreateCompanionBuilder,
+          $$MedicineBarcodesTableUpdateCompanionBuilder,
+          (MedicineBarcode, $$MedicineBarcodesTableReferences),
+          MedicineBarcode,
+          PrefetchHooks Function({bool medicineId})
+        > {
+  $$MedicineBarcodesTableTableManager(
+    _$AppDatabase db,
+    $MedicineBarcodesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MedicineBarcodesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MedicineBarcodesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MedicineBarcodesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> pharmacyId = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> medicineId = const Value.absent(),
+                Value<String> code = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MedicineBarcodesCompanion(
+                id: id,
+                pharmacyId: pharmacyId,
+                deviceId: deviceId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                version: version,
+                deletedAt: deletedAt,
+                medicineId: medicineId,
+                code: code,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String pharmacyId,
+                required String deviceId,
+                required int createdAt,
+                required int updatedAt,
+                Value<int> version = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                required String medicineId,
+                required String code,
+                Value<int> rowid = const Value.absent(),
+              }) => MedicineBarcodesCompanion.insert(
+                id: id,
+                pharmacyId: pharmacyId,
+                deviceId: deviceId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                version: version,
+                deletedAt: deletedAt,
+                medicineId: medicineId,
+                code: code,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MedicineBarcodesTable, MedicineBarcode>(table),
+                  $$MedicineBarcodesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({medicineId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (medicineId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.medicineId,
+                        referencedTable: $$MedicineBarcodesTableReferences
+                            ._medicineIdTable(db),
+                        referencedColumn: $$MedicineBarcodesTableReferences
+                            ._medicineIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$MedicineBarcodesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MedicineBarcodesTable,
+      MedicineBarcode,
+      $$MedicineBarcodesTableFilterComposer,
+      $$MedicineBarcodesTableOrderingComposer,
+      $$MedicineBarcodesTableAnnotationComposer,
+      $$MedicineBarcodesTableCreateCompanionBuilder,
+      $$MedicineBarcodesTableUpdateCompanionBuilder,
+      (MedicineBarcode, $$MedicineBarcodesTableReferences),
+      MedicineBarcode,
+      PrefetchHooks Function({bool medicineId})
     >;
 typedef $$UnitsTableCreateCompanionBuilder = UnitsCompanion Function({
   required String id,
@@ -20653,6 +23403,720 @@ typedef $$SaleLinesTableProcessedTableManager =
       SaleLine,
       PrefetchHooks Function({bool saleId, bool batchId, bool unitId})
     >;
+typedef $$PaymentsTableCreateCompanionBuilder = PaymentsCompanion Function({
+  required String id,
+  required String pharmacyId,
+  required String deviceId,
+  required int createdAt,
+  required int updatedAt,
+  Value<int> version,
+  Value<int?> deletedAt,
+  required String partyType,
+  required String partyId,
+  required int amountIqd,
+  Value<String> method,
+  Value<String?> note,
+  required String userId,
+  Value<int> rowid,
+});
+typedef $$PaymentsTableUpdateCompanionBuilder = PaymentsCompanion Function({
+  Value<String> id,
+  Value<String> pharmacyId,
+  Value<String> deviceId,
+  Value<int> createdAt,
+  Value<int> updatedAt,
+  Value<int> version,
+  Value<int?> deletedAt,
+  Value<String> partyType,
+  Value<String> partyId,
+  Value<int> amountIqd,
+  Value<String> method,
+  Value<String?> note,
+  Value<String> userId,
+  Value<int> rowid,
+});
+
+class $$PaymentsTableFilterComposer
+    extends Composer<_$AppDatabase, $PaymentsTable> {
+  $$PaymentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pharmacyId => $composableBuilder(
+    column: $table.pharmacyId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get partyType => $composableBuilder(
+    column: $table.partyType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get partyId => $composableBuilder(
+    column: $table.partyId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountIqd => $composableBuilder(
+    column: $table.amountIqd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get method => $composableBuilder(
+    column: $table.method,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PaymentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PaymentsTable> {
+  $$PaymentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pharmacyId => $composableBuilder(
+    column: $table.pharmacyId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get partyType => $composableBuilder(
+    column: $table.partyType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get partyId => $composableBuilder(
+    column: $table.partyId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountIqd => $composableBuilder(
+    column: $table.amountIqd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get method => $composableBuilder(
+    column: $table.method,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PaymentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PaymentsTable> {
+  $$PaymentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get pharmacyId => $composableBuilder(
+    column: $table.pharmacyId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get partyType =>
+      $composableBuilder(column: $table.partyType, builder: (column) => column);
+
+  GeneratedColumn<String> get partyId =>
+      $composableBuilder(column: $table.partyId, builder: (column) => column);
+
+  GeneratedColumn<int> get amountIqd =>
+      $composableBuilder(column: $table.amountIqd, builder: (column) => column);
+
+  GeneratedColumn<String> get method =>
+      $composableBuilder(column: $table.method, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+}
+
+class $$PaymentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PaymentsTable,
+          Payment,
+          $$PaymentsTableFilterComposer,
+          $$PaymentsTableOrderingComposer,
+          $$PaymentsTableAnnotationComposer,
+          $$PaymentsTableCreateCompanionBuilder,
+          $$PaymentsTableUpdateCompanionBuilder,
+          (Payment, BaseReferences<_$AppDatabase, $PaymentsTable, Payment>),
+          Payment,
+          PrefetchHooks Function()
+        > {
+  $$PaymentsTableTableManager(_$AppDatabase db, $PaymentsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PaymentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PaymentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PaymentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> pharmacyId = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> partyType = const Value.absent(),
+                Value<String> partyId = const Value.absent(),
+                Value<int> amountIqd = const Value.absent(),
+                Value<String> method = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PaymentsCompanion(
+                id: id,
+                pharmacyId: pharmacyId,
+                deviceId: deviceId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                version: version,
+                deletedAt: deletedAt,
+                partyType: partyType,
+                partyId: partyId,
+                amountIqd: amountIqd,
+                method: method,
+                note: note,
+                userId: userId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String pharmacyId,
+                required String deviceId,
+                required int createdAt,
+                required int updatedAt,
+                Value<int> version = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                required String partyType,
+                required String partyId,
+                required int amountIqd,
+                Value<String> method = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                required String userId,
+                Value<int> rowid = const Value.absent(),
+              }) => PaymentsCompanion.insert(
+                id: id,
+                pharmacyId: pharmacyId,
+                deviceId: deviceId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                version: version,
+                deletedAt: deletedAt,
+                partyType: partyType,
+                partyId: partyId,
+                amountIqd: amountIqd,
+                method: method,
+                note: note,
+                userId: userId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PaymentsTable, Payment>(table),
+                  BaseReferences<_$AppDatabase, $PaymentsTable, Payment>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PaymentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PaymentsTable,
+      Payment,
+      $$PaymentsTableFilterComposer,
+      $$PaymentsTableOrderingComposer,
+      $$PaymentsTableAnnotationComposer,
+      $$PaymentsTableCreateCompanionBuilder,
+      $$PaymentsTableUpdateCompanionBuilder,
+      (Payment, BaseReferences<_$AppDatabase, $PaymentsTable, Payment>),
+      Payment,
+      PrefetchHooks Function()
+    >;
+typedef $$DayClosesTableCreateCompanionBuilder = DayClosesCompanion Function({
+  required String id,
+  required String pharmacyId,
+  required String deviceId,
+  required int createdAt,
+  required int updatedAt,
+  Value<int> version,
+  Value<int?> deletedAt,
+  required String day,
+  required int expectedCashIqd,
+  required int countedCashIqd,
+  required String summary,
+  Value<String?> note,
+  required String userId,
+  Value<int> rowid,
+});
+typedef $$DayClosesTableUpdateCompanionBuilder = DayClosesCompanion Function({
+  Value<String> id,
+  Value<String> pharmacyId,
+  Value<String> deviceId,
+  Value<int> createdAt,
+  Value<int> updatedAt,
+  Value<int> version,
+  Value<int?> deletedAt,
+  Value<String> day,
+  Value<int> expectedCashIqd,
+  Value<int> countedCashIqd,
+  Value<String> summary,
+  Value<String?> note,
+  Value<String> userId,
+  Value<int> rowid,
+});
+
+class $$DayClosesTableFilterComposer
+    extends Composer<_$AppDatabase, $DayClosesTable> {
+  $$DayClosesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pharmacyId => $composableBuilder(
+    column: $table.pharmacyId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get expectedCashIqd => $composableBuilder(
+    column: $table.expectedCashIqd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get countedCashIqd => $composableBuilder(
+    column: $table.countedCashIqd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get summary => $composableBuilder(
+    column: $table.summary,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DayClosesTableOrderingComposer
+    extends Composer<_$AppDatabase, $DayClosesTable> {
+  $$DayClosesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pharmacyId => $composableBuilder(
+    column: $table.pharmacyId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get expectedCashIqd => $composableBuilder(
+    column: $table.expectedCashIqd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get countedCashIqd => $composableBuilder(
+    column: $table.countedCashIqd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get summary => $composableBuilder(
+    column: $table.summary,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DayClosesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DayClosesTable> {
+  $$DayClosesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get pharmacyId => $composableBuilder(
+    column: $table.pharmacyId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<int> get expectedCashIqd => $composableBuilder(
+    column: $table.expectedCashIqd,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get countedCashIqd => $composableBuilder(
+    column: $table.countedCashIqd,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get summary =>
+      $composableBuilder(column: $table.summary, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+}
+
+class $$DayClosesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DayClosesTable,
+          DayClose,
+          $$DayClosesTableFilterComposer,
+          $$DayClosesTableOrderingComposer,
+          $$DayClosesTableAnnotationComposer,
+          $$DayClosesTableCreateCompanionBuilder,
+          $$DayClosesTableUpdateCompanionBuilder,
+          (DayClose, BaseReferences<_$AppDatabase, $DayClosesTable, DayClose>),
+          DayClose,
+          PrefetchHooks Function()
+        > {
+  $$DayClosesTableTableManager(_$AppDatabase db, $DayClosesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DayClosesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DayClosesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DayClosesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> pharmacyId = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> day = const Value.absent(),
+                Value<int> expectedCashIqd = const Value.absent(),
+                Value<int> countedCashIqd = const Value.absent(),
+                Value<String> summary = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DayClosesCompanion(
+                id: id,
+                pharmacyId: pharmacyId,
+                deviceId: deviceId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                version: version,
+                deletedAt: deletedAt,
+                day: day,
+                expectedCashIqd: expectedCashIqd,
+                countedCashIqd: countedCashIqd,
+                summary: summary,
+                note: note,
+                userId: userId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String pharmacyId,
+                required String deviceId,
+                required int createdAt,
+                required int updatedAt,
+                Value<int> version = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                required String day,
+                required int expectedCashIqd,
+                required int countedCashIqd,
+                required String summary,
+                Value<String?> note = const Value.absent(),
+                required String userId,
+                Value<int> rowid = const Value.absent(),
+              }) => DayClosesCompanion.insert(
+                id: id,
+                pharmacyId: pharmacyId,
+                deviceId: deviceId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                version: version,
+                deletedAt: deletedAt,
+                day: day,
+                expectedCashIqd: expectedCashIqd,
+                countedCashIqd: countedCashIqd,
+                summary: summary,
+                note: note,
+                userId: userId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DayClosesTable, DayClose>(table),
+                  BaseReferences<_$AppDatabase, $DayClosesTable, DayClose>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DayClosesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DayClosesTable,
+      DayClose,
+      $$DayClosesTableFilterComposer,
+      $$DayClosesTableOrderingComposer,
+      $$DayClosesTableAnnotationComposer,
+      $$DayClosesTableCreateCompanionBuilder,
+      $$DayClosesTableUpdateCompanionBuilder,
+      (DayClose, BaseReferences<_$AppDatabase, $DayClosesTable, DayClose>),
+      DayClose,
+      PrefetchHooks Function()
+    >;
 typedef $$UsersTableCreateCompanionBuilder = UsersCompanion Function({
   required String id,
   required String pharmacyId,
@@ -20981,6 +24445,8 @@ typedef $$ExpensesTableCreateCompanionBuilder = ExpensesCompanion Function({
   required int amountIqd,
   required String spentOn,
   Value<String?> note,
+  Value<bool> fromCash,
+  Value<String> userId,
   Value<int> rowid,
 });
 typedef $$ExpensesTableUpdateCompanionBuilder = ExpensesCompanion Function({
@@ -20995,6 +24461,8 @@ typedef $$ExpensesTableUpdateCompanionBuilder = ExpensesCompanion Function({
   Value<int> amountIqd,
   Value<String> spentOn,
   Value<String?> note,
+  Value<bool> fromCash,
+  Value<String> userId,
   Value<int> rowid,
 });
 
@@ -21059,6 +24527,16 @@ class $$ExpensesTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get fromCash => $composableBuilder(
+    column: $table.fromCash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -21126,6 +24604,16 @@ class $$ExpensesTableOrderingComposer
     column: $table.note,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get fromCash => $composableBuilder(
+    column: $table.fromCash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ExpensesTableAnnotationComposer
@@ -21171,6 +24659,12 @@ class $$ExpensesTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<bool> get fromCash =>
+      $composableBuilder(column: $table.fromCash, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
 }
 
 class $$ExpensesTableTableManager
@@ -21212,6 +24706,8 @@ class $$ExpensesTableTableManager
                 Value<int> amountIqd = const Value.absent(),
                 Value<String> spentOn = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<bool> fromCash = const Value.absent(),
+                Value<String> userId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExpensesCompanion(
                 id: id,
@@ -21225,6 +24721,8 @@ class $$ExpensesTableTableManager
                 amountIqd: amountIqd,
                 spentOn: spentOn,
                 note: note,
+                fromCash: fromCash,
+                userId: userId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -21240,6 +24738,8 @@ class $$ExpensesTableTableManager
                 required int amountIqd,
                 required String spentOn,
                 Value<String?> note = const Value.absent(),
+                Value<bool> fromCash = const Value.absent(),
+                Value<String> userId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExpensesCompanion.insert(
                 id: id,
@@ -21253,6 +24753,8 @@ class $$ExpensesTableTableManager
                 amountIqd: amountIqd,
                 spentOn: spentOn,
                 note: note,
+                fromCash: fromCash,
+                userId: userId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -23713,6 +27215,8 @@ class $AppDatabaseManager {
       $$BatchesTableTableManager(_db, _db.batches);
   $$MovementsTableTableManager get movements =>
       $$MovementsTableTableManager(_db, _db.movements);
+  $$MedicineBarcodesTableTableManager get medicineBarcodes =>
+      $$MedicineBarcodesTableTableManager(_db, _db.medicineBarcodes);
   $$UnitsTableTableManager get units =>
       $$UnitsTableTableManager(_db, _db.units);
   $$CustomersTableTableManager get customers =>
@@ -23725,6 +27229,10 @@ class $AppDatabaseManager {
       $$SalesTableTableManager(_db, _db.sales);
   $$SaleLinesTableTableManager get saleLines =>
       $$SaleLinesTableTableManager(_db, _db.saleLines);
+  $$PaymentsTableTableManager get payments =>
+      $$PaymentsTableTableManager(_db, _db.payments);
+  $$DayClosesTableTableManager get dayCloses =>
+      $$DayClosesTableTableManager(_db, _db.dayCloses);
   $$UsersTableTableManager get users =>
       $$UsersTableTableManager(_db, _db.users);
   $$ExpensesTableTableManager get expenses =>

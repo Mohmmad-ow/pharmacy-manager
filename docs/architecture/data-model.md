@@ -48,12 +48,13 @@ erDiagram
 | trade_name_ar, trade_name_en | TEXT | Names as printed and searched |
 | scientific_name | TEXT | Used to find alternatives |
 | strength, form | TEXT | For example `500 mg`, `tablet` |
-| barcode | TEXT NULL | GTIN when present |
+| barcode | TEXT NULL | GTIN when present; more codes in `medicine_barcodes` |
 | base_unit | TEXT | For example `tablet`, `ml` |
 | min_stock_base | INTEGER | Reorder threshold in base units |
 | price_iqd | INTEGER | Pharmacy's selling price per base unit |
 | official_price_iqd | INTEGER NULL | Ministry price per base unit, if known |
 | price_source | TEXT | `library`, `manual` or `rule` |
+| incomplete | BOOLEAN | Set by quick add until scientific name, strength and form are filled (D19) |
 | version, deleted_at, timestamps | | See conventions |
 
 ### units
@@ -140,7 +141,10 @@ Movements are never updated or deleted. A mistake is corrected by a new movement
 | Table | Holds |
 | --- | --- |
 | users | Name, PIN hash (Argon2id), role (`owner` or `clerk`), active flag |
-| expenses | Rent, salaries, generator and other daily costs |
+| expenses | Rent, salaries, generator and other daily costs; `from_cash` when paid from the drawer |
+| medicine_barcodes | More barcodes linked to a medicine (D19) |
+| payments | Money paid to a supplier or received from a customer, cash or transfer; each has one money movement |
+| day_closes | One per day and device: expected and counted cash, the day's totals frozen as JSON |
 | price_rules | Current exchange rate and margin per item group, used to suggest prices |
 | instruction_templates | Label text, times of day, food timing, duration; optional `medicine_id` default |
 | audit_log | Who did what and when: price changes, voided sales, restores, role changes |

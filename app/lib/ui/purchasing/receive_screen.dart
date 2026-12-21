@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/catalogue/catalogue.dart';
+import '../../domain/catalogue/gs1.dart';
 import '../../domain/money/money.dart';
 import '../../domain/purchasing/purchase.dart';
 import '../../domain/repositories.dart';
 import '../common/common.dart';
 import '../format/format.dart';
 import '../services_scope.dart';
+import '../stock/quick_add.dart';
 import '../theme/app_theme.dart';
 
 /// Receive a supplier invoice (F06): each line creates or tops up a batch.
@@ -64,6 +66,8 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   List<String> _problems = const [];
   bool _saving = false;
   bool _started = false;
+  final _scan = TextEditingController();
+  final _scanFocus = FocusNode();
 
   @override
   void didChangeDependencies() {
@@ -93,6 +97,8 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   void dispose() {
     _invoiceNo.dispose();
     _rate.dispose();
+    _scan.dispose();
+    _scanFocus.dispose();
     for (final l in _lines) {
       l.dispose();
     }
@@ -107,6 +113,39 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
       line.units = units;
       line.unitId = units.isEmpty ? null : units.first.id; // largest unit
     });
+  }
+
+  /// A scanned pack: a GS1 DataMatrix fills medicine, batch and expiry
+  /// (F26, D20); a plain barcode fills the medicine. An unknown code offers
+  /// to add or link the medicine (F25).
+  Future<void> _onScan(String raw) async {
+    final code = raw.trim();
+    if (code.isEmpty) return;
+    final s = context.services;
+    final l = context.l10n;
+    final gs1 = parseGs1(code);
+    final lookup = gs1?.gtin ?? code;
+    var m = await s.catalogue.findByCode(lookup, today: s.today);
+    if (!mounted) return;
+    m ??= await resolveUnknownCode(context, lookup);
+    if (m == null || !mounted) return;
+    // Fill the last empty line, else add one.
+    var line = _lines.where((x) => x.medicine == null).lastOrNull;
+    if (line == null) {
+      line = _Line();
+      setState(() => _lines.add(line!));
+    }
+    await _setMedicine(line, m);
+    if (!mounted) return;
+    setState(() {
+      if (gs1?.batch != null) line!.batch.text = gs1!.batch!;
+      if (gs1?.expiry != null) line!.expiry = gs1!.expiry;
+      _scan.clear();
+    });
+    if (gs1 != null && (gs1.batch != null || gs1.expiry != null)) {
+      context.toast(l.scanFilled);
+    }
+    _scanFocus.requestFocus();
   }
 
   Future<void> _addSupplier() async {
@@ -243,6 +282,18 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
           l.items,
           style: Theme.of(context).textTheme.titleMedium
               ?.copyWith(fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          key: const Key('receive-scan'),
+          controller: _scan,
+          focusNode: _scanFocus,
+          textDirection: TextDirection.ltr,
+          decoration: InputDecoration(
+            prefixIcon: const Icon(Icons.qr_code_scanner),
+            hintText: l.scanHint,
+          ),
+          onSubmitted: _onScan,
         ),
         const SizedBox(height: 8),
         for (final (i, line) in _lines.indexed) ...[
@@ -671,6 +722,15 @@ class _MedicinePickerState extends State<_MedicinePicker> {
         ),
       ),
       actions: [
+        TextButton.icon(
+          key: const Key('picker-quick-add'),
+          icon: const Icon(Icons.bolt),
+          onPressed: () async {
+            final m = await showQuickAdd(context);
+            if (m != null && context.mounted) Navigator.pop(context, m);
+          },
+          label: Text(l.quickAdd),
+        ),
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: Text(l.cancel),

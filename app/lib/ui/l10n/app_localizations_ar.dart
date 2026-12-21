@@ -782,4 +782,454 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get openRates => 'تغيير سعر الدولار';
+
+  @override
+  String get navClose => 'المصاريف وإغلاق اليوم';
+
+  @override
+  String get todaySales => 'مبيعات اليوم';
+
+  @override
+  String salesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count بيع',
+      many: '$count بيعاً',
+      few: '$count مبيعات',
+      two: 'بيعان',
+      one: 'بيع واحد',
+      zero: 'لا مبيعات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expectedCash => 'النقد المتوقع';
+
+  @override
+  String get needsDetails => 'تحتاج تفاصيل';
+
+  @override
+  String needsDetailsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دواء يحتاج تفاصيل',
+      many: '$count دواءً يحتاج تفاصيل',
+      few: '$count أدوية تحتاج تفاصيل',
+      two: 'دواءان يحتاجان تفاصيل',
+      one: 'دواء واحد يحتاج تفاصيل',
+      zero: 'لا أدوية تحتاج تفاصيل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get needsDetailsHint =>
+      'أُضيفت بسرعة. أكمل الاسم العلمي والتركيز والشكل.';
+
+  @override
+  String get noNeedsDetails => 'كل الأدوية مكتملة التفاصيل';
+
+  @override
+  String get dayClosed => 'تم إغلاق اليوم';
+
+  @override
+  String get dayOpen => 'لم يُغلق اليوم بعد';
+
+  @override
+  String get customersOwe => 'ديون الزبائن';
+
+  @override
+  String get owedToSuppliers => 'المستحق للموردين';
+
+  @override
+  String get tabSuppliers => 'الموردون';
+
+  @override
+  String get tabCustomers => 'الزبائن';
+
+  @override
+  String get searchParties => 'ابحث بالاسم أو الهاتف';
+
+  @override
+  String get noSuppliers => 'لا يوجد موردون بعد';
+
+  @override
+  String get noCustomers => 'لا يوجد زبائن بعد';
+
+  @override
+  String get balance => 'الرصيد';
+
+  @override
+  String get settled => 'مسدَّد';
+
+  @override
+  String get inCredit => 'له رصيد';
+
+  @override
+  String lastPaymentOn(String date) {
+    return 'آخر دفعة $date';
+  }
+
+  @override
+  String get noPayments => 'لا دفعات بعد';
+
+  @override
+  String get editDetails => 'تعديل البيانات';
+
+  @override
+  String get supplierKind => 'النوع';
+
+  @override
+  String get kindWholesaler => 'مذخر';
+
+  @override
+  String get kindCompany => 'شركة';
+
+  @override
+  String get kindOther => 'أخرى';
+
+  @override
+  String get creditLimit => 'حد الدين';
+
+  @override
+  String get creditLimitHint => 'اتركه فارغاً بلا حد';
+
+  @override
+  String get note => 'ملاحظة';
+
+  @override
+  String get name => 'الاسم';
+
+  @override
+  String get paySupplier => 'دفع للمورد';
+
+  @override
+  String get receivePayment => 'استلام دفعة';
+
+  @override
+  String get amount => 'المبلغ';
+
+  @override
+  String get methodCash => 'نقداً';
+
+  @override
+  String get methodTransfer => 'تحويل';
+
+  @override
+  String get paymentSaved => 'تم تسجيل الدفعة';
+
+  @override
+  String get statement => 'كشف الحساب';
+
+  @override
+  String get noStatement => 'لا توجد حركات بعد';
+
+  @override
+  String stPurchase(String ref) {
+    return 'فاتورة $ref';
+  }
+
+  @override
+  String stSaleOnAccount(String ref) {
+    return 'بيع بالدين $ref';
+  }
+
+  @override
+  String stReturned(String ref) {
+    return 'إرجاع $ref';
+  }
+
+  @override
+  String get stPayment => 'دفعة';
+
+  @override
+  String get stAdjust => 'تسوية';
+
+  @override
+  String get sendReminder => 'تذكير واتساب';
+
+  @override
+  String get noPhone => 'أضف رقم هاتف أولاً';
+
+  @override
+  String get whatsappFailed => 'تعذّر فتح واتساب';
+
+  @override
+  String get overLimit => 'تجاوز حد الدين';
+
+  @override
+  String creditLimitConfirm(String name, String amount, String limit) {
+    return 'سيصبح دين $name $amount، أعلى من حد الدين $limit. هل تريد البيع بالدين رغم ذلك؟';
+  }
+
+  @override
+  String get problemAmount => 'أدخل مبلغاً أكبر من صفر';
+
+  @override
+  String get problemName => 'أدخل الاسم';
+
+  @override
+  String get expenses => 'المصاريف';
+
+  @override
+  String get addExpense => 'إضافة مصروف';
+
+  @override
+  String get noExpenses => 'لا مصاريف اليوم';
+
+  @override
+  String get expRent => 'إيجار';
+
+  @override
+  String get expSalary => 'رواتب';
+
+  @override
+  String get expGenerator => 'المولّدة';
+
+  @override
+  String get expElectricity => 'الكهرباء';
+
+  @override
+  String get expOther => 'أخرى';
+
+  @override
+  String get fromCash => 'مدفوع من الصندوق';
+
+  @override
+  String get salesCash => 'مبيعات نقدية';
+
+  @override
+  String get salesAccount => 'مبيعات بالدين';
+
+  @override
+  String get salesCard => 'مبيعات بالبطاقة';
+
+  @override
+  String get refundsLabel => 'المبالغ المُرجعة';
+
+  @override
+  String get customerPayments => 'مقبوضات من الزبائن';
+
+  @override
+  String get supplierPayments => 'مدفوعات للموردين';
+
+  @override
+  String get netSales => 'صافي المبيعات';
+
+  @override
+  String get costOfGoods => 'كلفة البضاعة';
+
+  @override
+  String get grossProfit => 'الربح الإجمالي';
+
+  @override
+  String get netProfit => 'صافي الربح';
+
+  @override
+  String get countedCash => 'النقد المعدود';
+
+  @override
+  String get difference => 'الفرق';
+
+  @override
+  String get closeDay => 'إغلاق اليوم';
+
+  @override
+  String closeDayConfirm(String date, String amount) {
+    return 'إغلاق يوم $date بنقد معدود $amount؟ تُحفظ المجاميع كما هي الآن.';
+  }
+
+  @override
+  String dayClosedAt(String time) {
+    return 'أُغلق الساعة $time';
+  }
+
+  @override
+  String get closeSaved => 'تم إغلاق اليوم';
+
+  @override
+  String get recentCloses => 'آخر الإغلاقات';
+
+  @override
+  String get cashOver => 'زيادة';
+
+  @override
+  String get cashShort => 'نقص';
+
+  @override
+  String get dayTotals => 'المجاميع';
+
+  @override
+  String get cashDrawer => 'الصندوق';
+
+  @override
+  String get usersRoles => 'المستخدمون والصلاحيات';
+
+  @override
+  String get rolesOffHint =>
+      'مستخدم واحد. فعّلها لإضافة موظفين برموزهم الخاصة.';
+
+  @override
+  String get enableRoles => 'تفعيل الصلاحيات';
+
+  @override
+  String get disableRoles => 'إيقاف الصلاحيات';
+
+  @override
+  String get disableRolesConfirm =>
+      'إيقاف الصلاحيات؟ سيعمل الجميع باسم المالك بدون رمز.';
+
+  @override
+  String get ownerName => 'اسم المالك';
+
+  @override
+  String get pin => 'الرمز السري';
+
+  @override
+  String get pinRepeat => 'أعد الرمز';
+
+  @override
+  String get pinHint => 'من 4 إلى 8 أرقام';
+
+  @override
+  String get pinMismatch => 'الرمزان غير متطابقين';
+
+  @override
+  String get wrongPin => 'رمز خاطئ';
+
+  @override
+  String get roleOwner => 'المالك';
+
+  @override
+  String get roleClerk => 'موظف';
+
+  @override
+  String get addUser => 'إضافة مستخدم';
+
+  @override
+  String get changePin => 'تغيير الرمز';
+
+  @override
+  String get deactivate => 'إيقاف';
+
+  @override
+  String get activate => 'تفعيل';
+
+  @override
+  String get inactive => 'موقوف';
+
+  @override
+  String get switchUser => 'تبديل المستخدم';
+
+  @override
+  String get whoIsWorking => 'من يعمل الآن؟';
+
+  @override
+  String enterPin(String name) {
+    return 'رمز $name';
+  }
+
+  @override
+  String get signIn => 'دخول';
+
+  @override
+  String get ownerOnly => 'هذا للمالك فقط';
+
+  @override
+  String get quickAdd => 'إضافة سريعة';
+
+  @override
+  String get quickAddHint => 'أكمل الباقي لاحقاً من قائمة تحتاج تفاصيل.';
+
+  @override
+  String get packPrice => 'سعر العلبة';
+
+  @override
+  String get packSize => 'الوحدات في العلبة';
+
+  @override
+  String get packSizeHint => '1 تعني تُباع كاملة';
+
+  @override
+  String get medicineAdded => 'تمت إضافة الدواء';
+
+  @override
+  String unknownCode(String code) {
+    return 'الباركود $code غير موجود';
+  }
+
+  @override
+  String get unknownCodeHint =>
+      'أضفه كدواء جديد أو اربطه بدواء موجود، وسيُعرف في المرة القادمة.';
+
+  @override
+  String get addNewMedicine => 'إضافة دواء جديد';
+
+  @override
+  String get linkToExisting => 'ربط بدواء موجود';
+
+  @override
+  String codeLinked(String name) {
+    return 'تم ربط الباركود بـ$name';
+  }
+
+  @override
+  String get codeInUse => 'هذا الباركود لدواء آخر';
+
+  @override
+  String get scanHint => 'امسح أو اكتب الباركود';
+
+  @override
+  String get scanFilled => 'تمت التعبئة من رمز العلبة';
+
+  @override
+  String get packsOnHand => 'العلب الموجودة الآن';
+
+  @override
+  String get packsOnHandHint => 'اختياري، لتتمكن من بيعه فوراً.';
+
+  @override
+  String get costPerPack => 'كلفة العلبة';
+
+  @override
+  String get costPerPackHint => 'اتركه فارغاً إن لم تعرفه، فيُعتمد سعر العلبة.';
+
+  @override
+  String get problemExpiryRequired => 'اختر تاريخ انتهاء العلب الموجودة';
+
+  @override
+  String get closeSavedBackup => 'أُغلق اليوم وحُفظت نسخة احتياطية.';
+
+  @override
+  String get closeSavedBackupFailed =>
+      'أُغلق اليوم، لكن فشل حفظ النسخة الاحتياطية. جرّب «نسخ احتياطي الآن» من الإعدادات.';
+
+  @override
+  String get backupTitle => 'النسخ الاحتياطية';
+
+  @override
+  String get backupNone =>
+      'لا توجد نسخة بعد. تُحفظ نسخة كل مرة تُغلق فيها اليوم.';
+
+  @override
+  String get backupNow => 'نسخ احتياطي الآن';
+
+  @override
+  String get backupSaved => 'حُفظت النسخة الاحتياطية';
+
+  @override
+  String get backupFailed => 'فشل حفظ النسخة الاحتياطية';
+
+  @override
+  String backupLast(String when) {
+    return 'آخر نسخة: $when';
+  }
+
+  @override
+  String backupKept(String count) {
+    return 'تُحفظ آخر $count نسخة على هذا الجهاز.';
+  }
 }

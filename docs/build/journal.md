@@ -8,9 +8,80 @@ A running log of what was built, what was decided along the way and what was lea
 | --- | --- | --- |
 | Docs and GitHub setup | Done | Merged to `main` |
 | Design prototype | Done | [#54](https://github.com/Mohmmad-ow/pharmacy-manager/pull/54), merged |
-| M0 · Foundations | Built, in review | [#55](https://github.com/Mohmmad-ow/pharmacy-manager/pull/55) |
-| M1 · Catalogue & stock | Built, in review | [#56](https://github.com/Mohmmad-ow/pharmacy-manager/pull/56), stacked on #55 |
-| M2 · Sales counter | Next | – |
+| M0 · Foundations | Done | [#55](https://github.com/Mohmmad-ow/pharmacy-manager/pull/55), merged |
+| M1 · Catalogue & stock | Done | [#56](https://github.com/Mohmmad-ow/pharmacy-manager/pull/56), merged |
+| M2 · Sales counter | Done; camera scanning and USB/Bluetooth printers left | [#57](https://github.com/Mohmmad-ow/pharmacy-manager/pull/57), merged |
+| M3 · Suppliers, customers & close | Done; pack codes to check with real packs and a scanner | [#67](https://github.com/Mohmmad-ow/pharmacy-manager/pull/67) |
+| M4 · Security & backup | Next | – |
+
+---
+
+## 2026-12-21 · M3 finished: backup at close, pack-code layouts
+
+- **Backup after closing the day (#22, part of #28)**
+    - Closing the day now saves a backup file, `pharmacy-<YYYY-MM-DD>-<HHmm>.phbk`, in a `backups` folder next to the database. The last 14 are kept.
+    - Settings has a Backups card with the latest backup and a "Back up now" button. The close message says whether the backup was saved.
+    - A failed backup never undoes the close; the message says it failed.
+    - The body is a `VACUUM INTO` snapshot. Under SQLCipher the snapshot is written encrypted with the same data key, so the database never touches the disk unencrypted. The file is checked with a SHA-256 checksum. See the format note in [Backup and transfer](../operations/backup-transfer.md).
+    - Checked in the Windows debug build on the demo database: the file was written and the card showed it.
+    - Left for #28 in M4: key slots in the header (with #27), copying off the device, the weekly reminder, and restore.
+- **Pack codes (#64)**
+    - The parser now also handles the EU FMD / Saudi SFDA order (serial, expiry, batch) when the scanner drops the separator, separators sent as `^]` or `␝`, and a leading FNC1.
+    - It undoes a scanner typing with the Arabic (101) keyboard layout on, which turns letters into Arabic characters, and reads Arabic-Indic digits.
+    - Tests use GS1's example GTIN and the published layouts. They are not scans of real packs yet: **check with a real scanner and real packs when possible**, especially the Arabic-layout mapping.
+    - Known limit: a batch running straight into a serial with no separator stays one value.
+- **Fixed in passing:** returning from editing a medicine or receiving stock from its detail screen threw "setState() callback argument returned a Future" (also on the expiry list). Found in the running app's log; a test now covers it.
+- **Tests:** 151.
+
+## 2026-12-20 · M2 merged, M3 built
+
+### M2 · Sales counter ([#57](https://github.com/Mohmmad-ow/pharmacy-manager/pull/57), merged)
+
+- Sell screen with search, keyboard-wedge barcodes, box/strip/unit lines, first-expiring batch first, alternatives when out of stock, discount, cash/account/card and the official-price warning.
+- Receipts rendered as an image and sent as ESC/POS raster to a network printer; sales history, reprint and partial returns to cash or account.
+- Dollar-rate repricing screen.
+- Printer connections and quick medicine entry were decided as D17–D20 ([#66](https://github.com/Mohmmad-ow/pharmacy-manager/pull/66)).
+
+### M3 · Suppliers, customers and daily close
+
+Branch `feature/M3-suppliers-customers-close`. Covers #20–#23 and #62–#64. Schema version 2.
+
+- **Suppliers (#20) and customers (#21)**
+    - An Accounts screen with a tab for each: balance, last payment, search, and the total owed.
+    - A statement per supplier or customer with a running balance: invoices, sales on account, returns and payments.
+    - Payments in cash or by transfer go in a new `payments` table, each with one money movement.
+    - Customers can have a credit limit. The counter asks before a sale on account would go over it.
+    - A one-tap WhatsApp reminder with an Arabic message. Iraqi phone numbers are accepted as people write them (0770…, +964…, Arabic-Indic digits).
+- **Expenses and daily close (#22)**
+    - Expenses by kind, paid from the drawer or not.
+    - Each day's totals are computed from that day's sales, return movements, payments and expenses:
+        - sales by payment type
+        - refunds, priced the way the return priced them
+        - expected cash
+        - cost of goods and profit
+    - The close stores the counted cash and freezes the totals as JSON in `day_closes`, one per day and device.
+    - An `afterClose` hook runs the automatic backup (added 2026-12-21).
+- **Users and roles (#23)**
+    - Off by default. Switching roles on asks for the owner's name and PIN.
+    - The owner keeps the user ID `owner`, so older records stay theirs.
+    - PINs are Argon2id hashes stored in PHC format with their own parameters.
+    - Clerks can't change prices, open the rate screen, manage users or see profit.
+    - A lock screen asks who is working at start-up and when switching user.
+- **Quick add and barcodes (#62–#64)**
+    - Quick add takes a name, pack price, pack size and an optional barcode. The medicine is marked `incomplete` until it has a scientific name, strength and form.
+    - Quick add can also take the packs on hand, with their expiry, and the batch number and cost if known. They go in as one batch with an `adjust` movement, so the medicine sells at once. When the cost is unknown the pack price is used, so profit is never overstated.
+    - A "Needs details" filter and a count on the new Today screen.
+    - Incomplete medicines are never offered as alternatives.
+    - An unknown barcode, at the counter or when receiving, offers to add a new medicine or to link the code to an existing one. Extra codes go in `medicine_barcodes`.
+    - EAN-13 and GTIN-14 forms of the same code match.
+    - The receive screen has a scan field. A GS1 DataMatrix fills the medicine, batch and expiry, also when the scanner drops the group separator.
+- **Today screen:** today's sales, expected cash, profit (owner only), whether the day is closed, the needs-details count and what customers owe.
+- **Tests:** 129, including a schema 1 → 2 migration test on an encrypted file.
+
+### Learned
+
+- **Refunds are not stored as amounts.** Cash refunds create only stock movements, so the close works them out again from each sale line's price and its share of the discount. The result matches what `returnLines` gave back.
+- **Unlocking the owner.** Switching roles on in Settings must not lock the owner out right away. Only start-up and "switch user" show the lock screen.
 
 ---
 

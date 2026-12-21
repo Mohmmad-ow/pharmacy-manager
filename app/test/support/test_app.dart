@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pharmacy_manager/bootstrap.dart';
+import 'package:pharmacy_manager/domain/users/users.dart';
 import 'package:pharmacy_manager/ui/app.dart';
 import 'package:pharmacy_manager/ui/theme/app_theme.dart';
 
@@ -13,6 +14,7 @@ AppServices testServices() {
     openTestDatabase(),
     testContext(clock),
     clock: () => clock.now,
+    hasher: const PinHasher.fast(),
   );
 }
 
