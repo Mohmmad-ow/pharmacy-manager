@@ -1,0 +1,30 @@
+name: Licensing tool
+
+on:
+  push:
+    branches: [main]
+    paths: ['tools/licensing/**', '.github/workflows/licensing.yml']
+  pull_request:
+    paths: ['tools/licensing/**', '.github/workflows/licensing.yml']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: tools/licensing
+
+jobs:
+  test:
+    name: Go vet and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: tools/licensing/go.mod
+          cache-dependency-path: tools/licensing/go.sum
+      - name: Formatted
+        run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+      - run: go vet ./...
+      - run: go test ./...
