@@ -1,34 +1,31 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'dart:io';
 
-import 'bootstrap.dart';
-import 'data/dev/demo_seed.dart';
-import 'ui/app.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+import 'security/vault.dart';
+import 'ui/gate/app_gate.dart';
+import 'ui/theme/prefs_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    final services = await openAppServices();
-    // Debug builds only: `flutter run --dart-define=SEED_DEMO=true` fills an
-    // empty database with demo data for manual testing.
-    if (kDebugMode && const bool.fromEnvironment('SEED_DEMO')) {
-      final r = await seedDemoData(
-        catalogue: services.catalogue,
-        purchases: services.purchases,
-        settings: services.settings,
-        today: services.today,
-        userId: services.userId,
-      );
-      debugPrint(r.skipped ? 'Demo data: database not empty, skipped' : '$r');
-    }
-    runApp(PharmacyApp(services: services));
+    final dir = await getApplicationSupportDirectory();
+    final prefs = PrefsStore(File(p.join(dir.path, 'prefs.json')));
+    runApp(
+      AppGate(
+        vault: Vault(dir),
+        prefs: prefs,
+        initialPrefs: await prefs.read(),
+      ),
+    );
   } catch (e) {
     runApp(_StartupError(error: '$e'));
   }
 }
 
 /// Shown when the database cannot be opened (wrong key, damaged file).
-/// Restore from backup arrives with M4.
 class _StartupError extends StatelessWidget {
   const _StartupError({required this.error});
 

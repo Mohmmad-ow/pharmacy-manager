@@ -1076,7 +1076,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pinHint => '4 to 8 digits';
 
   @override
-  String get pinMismatch => 'The PINs do not match';
+  String get pinMismatch => 'The two PINs are not the same';
 
   @override
   String get wrongPin => 'Wrong PIN';
@@ -1097,7 +1097,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deactivate => 'Switch off';
 
   @override
-  String get activate => 'Switch on';
+  String get activate => 'Activate';
 
   @override
   String get inactive => 'Off';
@@ -1215,4 +1215,245 @@ class AppLocalizationsEn extends AppLocalizations {
   String backupKept(String count) {
     return 'The last $count are kept on this device.';
   }
+
+  @override
+  String get activationTitle => 'Activate Pharmacy Manager';
+
+  @override
+  String get activationHint =>
+      'Send this device code to us by phone or WhatsApp. You will get an activation code back.';
+
+  @override
+  String get activationCode => 'Activation code';
+
+  @override
+  String get activationCodeHint =>
+      'Paste it as you received it; dashes and spaces do not matter.';
+
+  @override
+  String get activationOtherDevice =>
+      'This code was made for another device. Send us the device code shown above.';
+
+  @override
+  String get activationBadCode =>
+      'This code is not valid. Check that it was copied whole.';
+
+  @override
+  String get activationUnreadable =>
+      'This does not look like an activation code.';
+
+  @override
+  String get tryDemo => 'Try the demo';
+
+  @override
+  String setupTitle(String name) {
+    return 'Welcome, $name';
+  }
+
+  @override
+  String get setupChoose =>
+      'Is this a new pharmacy on this app, or are you moving from another device?';
+
+  @override
+  String get setupNew => 'Start a new pharmacy';
+
+  @override
+  String get setupRestore => 'Restore from a backup';
+
+  @override
+  String get setupOwnerTitle => 'Owner PIN';
+
+  @override
+  String get ownerPinHint =>
+      'This PIN opens the pharmacy\'s data each morning. Choose 6 to 8 digits that only you know.';
+
+  @override
+  String get secureExistingTitle => 'Protect your data';
+
+  @override
+  String get secureExistingHint =>
+      'Your data is kept. From now on it opens with a PIN.';
+
+  @override
+  String get pharmacyName => 'Pharmacy name';
+
+  @override
+  String get pharmacyNameRequired => 'Enter the pharmacy name';
+
+  @override
+  String get ownerPin => 'Owner PIN';
+
+  @override
+  String get newOwnerPin => 'New owner PIN';
+
+  @override
+  String get pinAgain => 'PIN again';
+
+  @override
+  String get ownerPinRule => 'The PIN must be 6 to 8 digits';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get backupPasswordTitle => 'Backup password';
+
+  @override
+  String get backupPasswordHint =>
+      'Backups open with this password on any device. Use at least 8 characters, write it on paper and keep it away from the device.';
+
+  @override
+  String get backupPassword => 'Backup password';
+
+  @override
+  String get passwordAgain => 'Password again';
+
+  @override
+  String get backupPasswordRule => 'Use at least 8 characters';
+
+  @override
+  String get passwordMismatch => 'The two passwords are not the same';
+
+  @override
+  String get backupPasswordWrote => 'I wrote the backup password on paper';
+
+  @override
+  String get backupPasswordWriteDown =>
+      'Write the password down first, then tick the box';
+
+  @override
+  String get masterKeyNotice =>
+      'Good to know: the app maker holds a recovery key that can open your data if you forget your PIN and password. It is used only for recovery and support, with your permission.';
+
+  @override
+  String get finishSetup => 'Finish';
+
+  @override
+  String get working => 'Working…';
+
+  @override
+  String get restoreTitle => 'Restore from a backup';
+
+  @override
+  String get restoreHint =>
+      'Choose a backup file (.phbk), for example from a USB stick or a WhatsApp download.';
+
+  @override
+  String get backupFile => 'Backup file';
+
+  @override
+  String get chooseBackupFile => 'Choose the backup file';
+
+  @override
+  String get chooseAnother => 'Choose another file';
+
+  @override
+  String backupMadeOn(String date, String time) {
+    return 'Backup made on $date at $time';
+  }
+
+  @override
+  String get useRecoveryKey => 'I have a recovery key instead of the password';
+
+  @override
+  String get recoveryKey => 'Recovery key';
+
+  @override
+  String get restoreNewPin => 'Choose the owner PIN for this device.';
+
+  @override
+  String get recoveryNewPassword => 'Choose a new backup password.';
+
+  @override
+  String get restoreNow => 'Restore';
+
+  @override
+  String get restoreDamaged => 'This file is not a backup, or it is damaged.';
+
+  @override
+  String get restoreNewerApp =>
+      'This backup was made by a newer version of the app. Update the app first.';
+
+  @override
+  String get restoreNeedsRecovery =>
+      'This backup has no password. Use a recovery key.';
+
+  @override
+  String get backupPasswordWrong => 'Wrong backup password';
+
+  @override
+  String get recoveryKeyWrong => 'This recovery key does not open the data';
+
+  @override
+  String get unlockHint => 'Enter the owner PIN to open the pharmacy\'s data.';
+
+  @override
+  String get unlock => 'Open';
+
+  @override
+  String get pinWrong => 'Wrong PIN';
+
+  @override
+  String get pinWaitBeforeRetry => 'Too many wrong PINs. Wait 30 seconds.';
+
+  @override
+  String get forgotPin => 'Forgot the PIN?';
+
+  @override
+  String get recoveryHint =>
+      'Send this recovery request to the app maker by WhatsApp. You will get a recovery key back. Your data then gets a new key and a new PIN.';
+
+  @override
+  String get recoverData => 'Recover';
+
+  @override
+  String get securityTitle => 'Security';
+
+  @override
+  String get changeOwnerPin => 'Change owner PIN';
+
+  @override
+  String get changeBackupPassword => 'Change backup password';
+
+  @override
+  String get currentPin => 'Current PIN';
+
+  @override
+  String get secretChanged => 'Saved';
+
+  @override
+  String get lockNow => 'Lock now';
+
+  @override
+  String get restoreFromBackup => 'Restore from a backup';
+
+  @override
+  String get restoreReplaceWarning =>
+      'Restoring replaces all data on this device with the backup. The current data is kept aside until the next restore.';
+
+  @override
+  String get saveBackupCopy => 'Save a copy';
+
+  @override
+  String get backupCopySaved => 'Copy saved';
+
+  @override
+  String get backupReminder =>
+      'No backup copy has left this device for over a week. Save one to a USB stick or send it to yourself.';
+
+  @override
+  String get demoBanner =>
+      'Demo: made-up data. Nothing here is saved to a real pharmacy.';
+
+  @override
+  String get exitDemo => 'Leave the demo';
+
+  @override
+  String get logo => 'Logo';
+
+  @override
+  String get chooseLogo => 'Choose a logo';
 }
