@@ -42,6 +42,8 @@ The licensing tool signs this payload:
 
 Encoding: CBOR payload + 64-byte Ed25519 signature, Base32 encoded and also offered as a QR code. If it is too long to read aloud, staff send it on WhatsApp or show the QR.
 
+**As built:** the payload uses one-letter keys (`v`, `d` device bytes, `p` pharmacy ULID bytes, `n` name, `e` edition, `m` max devices, `s` support until, `i` issued, dates as `YYYYMMDD` numbers). A code is about 290 characters in groups of 5, so it goes by WhatsApp, not by phone. The app checks it offline against the signing public key built into it, and says plainly when a code was made for another device.
+
 ## Rules
 
 - The app never stops working when `support_until` passes; only library updates stop.
@@ -54,10 +56,14 @@ Encoding: CBOR payload + 64-byte Ed25519 signature, Base32 encoded and also offe
 A small command-line tool in `tools/licensing/` (Go), later with a simple web page for staff:
 
 ```bash
-license issue --device 7KQ2-M9XA-4TPC-HW3D --pharmacy "صيدلية النور" --edition offline --support-until 2027-12-31
-license list --pharmacy <pharmacy_id>
-license sign-library library-2027-01.db
+license keygen                       # once; refuses to overwrite existing keys
+license issue --device 7KQ2-M9XA-4TPC-HW3D --pharmacy "صيدلية النور" --edition offline --support-until 2027-12-31 --qr code.png
+license list --pharmacy <pharmacy name or id>
+license sign-library library-2027-01.db   # writes library-2027-01.db.sig
+license recover --slot <recovery request>  # or --backup file.phbk
 ```
+
+Built in M4 (`tools/licensing/`, see its README). Keys live in `~/.pharmacy-manager/` and records in `~/.pharmacy-manager/licenses.jsonl`, which reuses the pharmacy ID when the same pharmacy gets another device. CI runs `gofmt`, `go vet` and the tests.
 
 It also holds the **master key** used for data recovery. See [Encryption](encryption.md).
 
