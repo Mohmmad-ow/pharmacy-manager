@@ -42,7 +42,7 @@ The library is the main way medicines get into a pharmacy (D19). It should cover
 
 Pack size is asked even in quick add because stock is counted in base units and movements cannot be edited: changing a medicine from "sold whole" to "box of 20" later would need a conversion of its stock.
 
-A normal barcode (EAN-13 / GTIN) only identifies a product; its first digits name the country that registered it, not the medicine. The 2D code (GS1 DataMatrix) printed on many imported packs also carries the batch number (AI 10) and expiry (AI 17), which fills those fields when receiving stock (D20). Keyboard-wedge scanners may drop the group separator between fields, so the parser relies on the fixed-length fields (01 and 17) and reads the batch last.
+A normal barcode (EAN-13 / GTIN) only identifies a product; its first digits name the country that registered it, not the medicine. The 2D code (GS1 DataMatrix) printed on many imported packs also carries the batch number (AI 10) and expiry (AI 17), which fills those fields when receiving stock (D20). Keyboard-wedge scanners may drop the group separator between fields, so the parser relies on the fixed-length fields (01 and 17) and reads the batch last. It also splits a serial or batch from a following expiry (the EU and SFDA order is serial, expiry, batch), and undoes a scanner typing with the Arabic keyboard layout on. Still to check with real packs and a real scanner (#64).
 
 ## Where the data comes from (open)
 

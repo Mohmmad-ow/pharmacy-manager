@@ -953,5 +953,35 @@
   "costPerPackHint": "Leave empty if unknown; the pack price is used.",
   "@costPerPackHint": {},
   "problemExpiryRequired": "Choose the expiry date of the packs on hand",
-  "@problemExpiryRequired": {}
+  "@problemExpiryRequired": {},
+  "closeSavedBackup": "Day closed. Backup saved.",
+  "@closeSavedBackup": {},
+  "closeSavedBackupFailed": "Day closed, but the backup failed. Try Back up now in Settings.",
+  "@closeSavedBackupFailed": {},
+  "backupTitle": "Backups",
+  "@backupTitle": {},
+  "backupNone": "No backup yet. One is saved each time you close the day.",
+  "@backupNone": {},
+  "backupNow": "Back up now",
+  "@backupNow": {},
+  "backupSaved": "Backup saved",
+  "@backupSaved": {},
+  "backupFailed": "The backup failed",
+  "@backupFailed": {},
+  "backupLast": "Last backup: {when}",
+  "@backupLast": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "backupKept": "The last {count} are kept on this device.",
+  "@backupKept": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }

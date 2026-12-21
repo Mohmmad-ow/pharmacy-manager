@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../accounts/accounts_screen.dart';
+import '../close/backup_card.dart';
 import '../close/close_screen.dart';
 import '../common/common.dart';
 import '../l10n/app_localizations.dart';
@@ -346,6 +347,10 @@ class _SettingsPane extends StatelessWidget {
             maxWidth: 640,
             child: UsersCard(onRolesChanged: onRolesChanged),
           ),
+        ],
+        if (owner && context.services.backups != null) ...[
+          const SizedBox(height: 12),
+          const ReadableWidth(maxWidth: 640, child: BackupCard()),
         ],
         if (owner) const SizedBox(height: 12),
         if (owner)

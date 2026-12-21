@@ -1199,4 +1199,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get problemExpiryRequired => 'اختر تاريخ انتهاء العلب الموجودة';
+
+  @override
+  String get closeSavedBackup => 'أُغلق اليوم وحُفظت نسخة احتياطية.';
+
+  @override
+  String get closeSavedBackupFailed =>
+      'أُغلق اليوم، لكن فشل حفظ النسخة الاحتياطية. جرّب «نسخ احتياطي الآن» من الإعدادات.';
+
+  @override
+  String get backupTitle => 'النسخ الاحتياطية';
+
+  @override
+  String get backupNone =>
+      'لا توجد نسخة بعد. تُحفظ نسخة كل مرة تُغلق فيها اليوم.';
+
+  @override
+  String get backupNow => 'نسخ احتياطي الآن';
+
+  @override
+  String get backupSaved => 'حُفظت النسخة الاحتياطية';
+
+  @override
+  String get backupFailed => 'فشل حفظ النسخة الاحتياطية';
+
+  @override
+  String backupLast(String when) {
+    return 'آخر نسخة: $when';
+  }
+
+  @override
+  String backupKept(String count) {
+    return 'تُحفظ آخر $count نسخة على هذا الجهاز.';
+  }
 }

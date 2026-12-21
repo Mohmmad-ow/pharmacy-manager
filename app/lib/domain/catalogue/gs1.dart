@@ -35,7 +35,7 @@ const _variable = {'10': 20, '21': 20, '240': 30, '30': 8, '710': 20};
 /// Parses a scanned code. Returns null when it is not a GS1 element string
 /// (an ordinary EAN-13 barcode, for example).
 Gs1Data? parseGs1(String raw) {
-  var s = raw.trim();
+  var s = latinFromArabicLayout(raw.trim());
   // Symbology identifiers some scanners prepend: ]d2 (DataMatrix), ]C1, ]Q3.
   for (final p in const [']d2', ']C1', ']Q3', ']e0']) {
     if (s.startsWith(p)) s = s.substring(p.length);
@@ -46,7 +46,15 @@ Gs1Data? parseGs1(String raw) {
     if (s.startsWith(_gs)) s = s.substring(1);
   }
   // Some scanners send the separator as a visible character.
-  s = s.replaceAll('<GS>', _gs).replaceAll('|', _gs);
+  s = s
+      .replaceAll('<GS>', _gs)
+      .replaceAll('^]', _gs)
+      .replaceAll('\u241d', _gs) // ␝, the printable GS symbol
+      .replaceAll('|', _gs);
+  // A leading FNC1 is sometimes passed on as a separator.
+  while (s.startsWith(_gs)) {
+    s = s.substring(1);
+  }
   if (!s.startsWith('01') && !s.startsWith('02')) return null;
 
   String? gtin, batch, serial;
@@ -79,8 +87,9 @@ Gs1Data? parseGs1(String raw) {
     var end = s.indexOf(_gs, i);
     if (end < 0) end = s.length;
     var value = s.substring(i, end);
-    // No separator: a batch number may run into "17YYMMDD" or "21serial".
-    if (ai == '10' && end == s.length) {
+    // No separator: a batch or serial may run into a following
+    // "17YYMMDD" expiry (EU and SFDA packs print 21, 17, 10 in that order).
+    if (end == s.length) {
       final split = _splitRunOn(value);
       if (split != null) {
         value = split.$1;
@@ -107,13 +116,23 @@ String? _aiAt(String s, int i) {
   return null;
 }
 
-/// Finds where a batch number ends when the scanner dropped the separator
-/// before a trailing `17YYMMDD` expiry or a `21` serial of 8 or more
-/// characters. Returns the batch part, or null to keep the whole value.
+/// Finds where a batch or serial ends when the scanner dropped the separator
+/// before an expiry: the first `17YYMMDD` inside the value that is a likely
+/// date and is followed by the end, a batch (`10`) or a serial (`21`).
+/// Returns the part before it, or null to keep the whole value.
+///
+/// A batch running straight into a serial (`10…21…` with no separator) cannot
+/// be split safely and stays one value.
 (String,)? _splitRunOn(String v) {
-  final exp = RegExp(r'17(\d{6})$').firstMatch(v);
-  if (exp != null && exp.start > 0 && _gsDate(exp[1]!) != null) {
-    return (v.substring(0, exp.start),);
+  for (final m in RegExp(r'17(\d{6})').allMatches(v)) {
+    if (m.start == 0) continue;
+    final rest = v.substring(m.end);
+    if (rest.isNotEmpty && !rest.startsWith('10') && !rest.startsWith('21')) {
+      continue;
+    }
+    final d = _gsDate(m[1]!);
+    if (d == null || d.year < 2015 || d.year > 2050) continue;
+    return (v.substring(0, m.start),);
   }
   return null;
 }
@@ -150,3 +169,58 @@ bool sameCode(String a, String b) {
   if (x.length > 14 || y.length > 14) return false;
   return x.padLeft(14, '0') == y.padLeft(14, '0');
 }
+
+/// Undoes a keyboard-wedge scanner typing while the Arabic (101) keyboard
+/// layout is active: each key then gives the Arabic character printed on it
+/// (`A` → kasra, `B` → لآ, `.` → ز, …). Digits are unaffected, and
+/// Arabic-Indic digits are turned into ASCII. Text with no Arabic character
+/// is returned unchanged.
+///
+/// The mapping follows the Windows Arabic (101) layout; check it with a real
+/// scanner (issue #64).
+String latinFromArabicLayout(String s) {
+  if (!RegExp('[\u0600-\u06FF\uFE70-\uFEFF]').hasMatch(s)) return s;
+  var out = s;
+  // Lam-alef pairs first: one key gives two characters.
+  for (final e in _arabicPairs.entries) {
+    out = out.replaceAll(e.key, e.value);
+  }
+  final b = StringBuffer();
+  for (final r in out.runes) {
+    final c = String.fromCharCode(r);
+    b.write(_arabicKeys[c] ?? c);
+  }
+  return b.toString();
+}
+
+const _arabicPairs = {
+  '\u0644\u0622': 'B', // لآ
+  '\uFEF5': 'B',
+  '\u0644\u0623': 'G', // لأ
+  '\uFEF7': 'G',
+  '\u0644\u0625': 'T', // لإ
+  '\uFEF9': 'T',
+  '\u0644\u0627': 'b', // لا
+  '\uFEFB': 'b',
+};
+
+const _arabicKeys = {
+  // Unshifted letters (lower case).
+  'ض': 'q', 'ص': 'w', 'ث': 'e', 'ق': 'r', 'ف': 't', 'غ': 'y', 'ع': 'u',
+  'ه': 'i', 'خ': 'o', 'ح': 'p', 'ش': 'a', 'س': 's', 'ي': 'd', 'ب': 'f',
+  'ل': 'g', 'ا': 'h', 'ت': 'j', 'ن': 'k', 'م': 'l', 'ئ': 'z', 'ء': 'x',
+  'ؤ': 'c', 'ر': 'v', 'ى': 'n', 'ة': 'm',
+  // Punctuation keys that carry letters on the Arabic layout.
+  'ج': '[', 'د': ']', 'ك': ';', 'ط': "'", 'و': ',', 'ز': '.', 'ظ': '/',
+  'ذ': '`',
+  // Shifted letters (upper case), as most batch numbers are.
+  '\u064E': 'Q', '\u064B': 'W', '\u064F': 'E', '\u064C': 'R', 'إ': 'Y',
+  '\u2018': 'U', '÷': 'I', '×': 'O', '؛': 'P', '\u0650': 'A', '\u064D': 'S',
+  ']': 'D', '[': 'F', 'أ': 'H', 'ـ': 'J', '،': 'K', '/': 'L', '~': 'Z',
+  '\u0652': 'X', '}': 'C', '{': 'V', 'آ': 'N', '\u2019': 'M',
+  // Arabic-Indic and Eastern Arabic-Indic digits.
+  '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
+  '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
+  '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4',
+  '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9',
+};

@@ -107,7 +107,14 @@ class _CloseScreenState extends State<CloseScreen> {
         userId: s.userId,
       );
       if (!mounted) return;
-      context.toast(l.closeSaved);
+      final backup = s.backups?.lastStatus.value;
+      context.toast(
+        s.backups == null
+            ? l.closeSaved
+            : backup?.ok == true
+            ? l.closeSavedBackup
+            : l.closeSavedBackupFailed,
+      );
       await _reload();
     } on StateError {
       await _reload();

@@ -11,10 +11,27 @@ A running log of what was built, what was decided along the way and what was lea
 | M0 · Foundations | Done | [#55](https://github.com/Mohmmad-ow/pharmacy-manager/pull/55), merged |
 | M1 · Catalogue & stock | Done | [#56](https://github.com/Mohmmad-ow/pharmacy-manager/pull/56), merged |
 | M2 · Sales counter | Done; camera scanning and USB/Bluetooth printers left | [#57](https://github.com/Mohmmad-ow/pharmacy-manager/pull/57), merged |
-| M3 · Suppliers, customers & close | Built; automatic backup at close waits for M4 | Branch `feature/M3-suppliers-customers-close` |
+| M3 · Suppliers, customers & close | Done; pack codes to check with real packs and a scanner | [#67](https://github.com/Mohmmad-ow/pharmacy-manager/pull/67) |
 | M4 · Security & backup | Next | – |
 
 ---
+
+## 2026-12-21 · M3 finished: backup at close, pack-code layouts
+
+- **Backup after closing the day (#22, part of #28)**
+    - Closing the day now saves a backup file, `pharmacy-<YYYY-MM-DD>-<HHmm>.phbk`, in a `backups` folder next to the database. The last 14 are kept.
+    - Settings has a Backups card with the latest backup and a "Back up now" button. The close message says whether the backup was saved.
+    - A failed backup never undoes the close; the message says it failed.
+    - The body is a `VACUUM INTO` snapshot. Under SQLCipher the snapshot is written encrypted with the same data key, so the database never touches the disk unencrypted. The file is checked with a SHA-256 checksum. See the format note in [Backup and transfer](../operations/backup-transfer.md).
+    - Checked in the Windows debug build on the demo database: the file was written and the card showed it.
+    - Left for #28 in M4: key slots in the header (with #27), copying off the device, the weekly reminder, and restore.
+- **Pack codes (#64)**
+    - The parser now also handles the EU FMD / Saudi SFDA order (serial, expiry, batch) when the scanner drops the separator, separators sent as `^]` or `␝`, and a leading FNC1.
+    - It undoes a scanner typing with the Arabic (101) keyboard layout on, which turns letters into Arabic characters, and reads Arabic-Indic digits.
+    - Tests use GS1's example GTIN and the published layouts. They are not scans of real packs yet: **check with a real scanner and real packs when possible**, especially the Arabic-layout mapping.
+    - Known limit: a batch running straight into a serial with no separator stays one value.
+- **Fixed in passing:** returning from editing a medicine or receiving stock from its detail screen threw "setState() callback argument returned a Future" (also on the expiry list). Found in the running app's log; a test now covers it.
+- **Tests:** 151.
 
 ## 2026-12-20 · M2 merged, M3 built
 
@@ -43,7 +60,7 @@ Branch `feature/M3-suppliers-customers-close`. Covers #20–#23 and #62–#64. S
         - expected cash
         - cost of goods and profit
     - The close stores the counted cash and freezes the totals as JSON in `day_closes`, one per day and device.
-    - An `afterClose` hook is ready for the automatic backup in M4.
+    - An `afterClose` hook runs the automatic backup (added 2026-12-21).
 - **Users and roles (#23)**
     - Off by default. Switching roles on asks for the owner's name and PIN.
     - The owner keeps the user ID `owner`, so older records stay theirs.

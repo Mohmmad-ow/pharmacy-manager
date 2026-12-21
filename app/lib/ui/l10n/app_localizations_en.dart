@@ -1182,4 +1182,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get problemExpiryRequired =>
       'Choose the expiry date of the packs on hand';
+
+  @override
+  String get closeSavedBackup => 'Day closed. Backup saved.';
+
+  @override
+  String get closeSavedBackupFailed =>
+      'Day closed, but the backup failed. Try Back up now in Settings.';
+
+  @override
+  String get backupTitle => 'Backups';
+
+  @override
+  String get backupNone =>
+      'No backup yet. One is saved each time you close the day.';
+
+  @override
+  String get backupNow => 'Back up now';
+
+  @override
+  String get backupSaved => 'Backup saved';
+
+  @override
+  String get backupFailed => 'The backup failed';
+
+  @override
+  String backupLast(String when) {
+    return 'Last backup: $when';
+  }
+
+  @override
+  String backupKept(String count) {
+    return 'The last $count are kept on this device.';
+  }
 }

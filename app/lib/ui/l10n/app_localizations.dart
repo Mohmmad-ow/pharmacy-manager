@@ -2203,6 +2203,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose the expiry date of the packs on hand'**
   String get problemExpiryRequired;
+
+  /// No description provided for @closeSavedBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Day closed. Backup saved.'**
+  String get closeSavedBackup;
+
+  /// No description provided for @closeSavedBackupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Day closed, but the backup failed. Try Back up now in Settings.'**
+  String get closeSavedBackupFailed;
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups'**
+  String get backupTitle;
+
+  /// No description provided for @backupNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup yet. One is saved each time you close the day.'**
+  String get backupNone;
+
+  /// No description provided for @backupNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get backupNow;
+
+  /// No description provided for @backupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved'**
+  String get backupSaved;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup failed'**
+  String get backupFailed;
+
+  /// No description provided for @backupLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {when}'**
+  String backupLast(String when);
+
+  /// No description provided for @backupKept.
+  ///
+  /// In en, this message translates to:
+  /// **'The last {count} are kept on this device.'**
+  String backupKept(String count);
 }
 
 class _AppLocalizationsDelegate

@@ -61,7 +61,9 @@ class _ExpiryScreenState extends State<ExpiryScreen> {
     await s.reports.writeOff(e.batchId, userId: s.userId);
     if (!mounted) return;
     context.toast(l.writtenOff);
-    setState(() => _future = _load());
+    setState(() {
+      _future = _load();
+    });
   }
 
   Future<void> _share(List<ExpiryItem> items) async {

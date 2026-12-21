@@ -12,6 +12,14 @@ One encrypted file holds everything: the database, settings, templates and the p
 
 File name: `pharmacy-<YYYY-MM-DD>-<HHmm>.phbk`.
 
+### As built (format version 1)
+
+- Layout: `PHBK`, a 4-byte header length, the header as JSON, the body, then the SHA-256 of the body.
+- The body is a `VACUUM INTO` snapshot of the database. SQLCipher writes it encrypted with the same data key (AES-256 with an HMAC on every page), so it is not compressed and has no second encryption layer. The snapshot never reaches the disk unencrypted.
+- A file is written as `.part` and renamed only when complete. Two backups in the same minute get `-2`, `-3`.
+- The header's `key_slots` list is empty until the key slots are built (#27). Until then a backup opens only with the device's own data key.
+- Settings files, templates and the logo are not in the file yet; they join when restore is built (#28).
+
 ## When backups happen
 
 - **Automatically at each daily close.** The app keeps the last 14 on the device.
