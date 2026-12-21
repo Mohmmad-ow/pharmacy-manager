@@ -72,10 +72,13 @@ class Vault {
   File get legacyKeyFile => File(p.join(dir.path, 'dev-data.key'));
   Directory get backupDir => Directory(p.join(dir.path, 'backups'));
 
-  DeviceIdentity? _identity;
+  Future<DeviceIdentity>? _identity;
 
-  Future<DeviceIdentity> identity() async {
-    if (_identity != null) return _identity!;
+  /// Read once per run; screens asking at the same time share one read, so
+  /// `device.json` is never written twice at once.
+  Future<DeviceIdentity> identity() => _identity ??= _loadIdentity();
+
+  Future<DeviceIdentity> _loadIdentity() async {
     await dir.create(recursive: true);
     Map<String, Object?> m = {};
     if (await _deviceFile.exists()) {
@@ -97,7 +100,7 @@ class Vault {
     }
     if (changed) await _writeDevice(m);
     final install = Uint8List.fromList(hexBytes(m['install_id']! as String));
-    return _identity = DeviceIdentity(
+    return DeviceIdentity(
       installId: install,
       pharmacyId: m['pharmacy_id']! as String,
       deviceId: m['device_id']! as String,

@@ -8,6 +8,7 @@ import '../../domain/stock/movement.dart';
 import '../common/common.dart';
 import '../services_scope.dart';
 import '../stock/stock_list_screen.dart';
+import '../gate/security_card.dart';
 import '../theme/app_theme.dart';
 
 /// The day at a glance: sales, expected cash, what needs attention.
@@ -65,9 +66,39 @@ class _TodayScreenState extends State<TodayScreen> {
         ),
       ),
     );
+    final s = context.services;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (s.backups != null && s.user.isOwner)
+          FutureBuilder<bool>(
+            future: s.backups!.list().then(
+              (b) => backupReminderDue(
+                s.settings.read,
+                DateTime.now().toUtc(),
+                b.isNotEmpty,
+              ),
+            ),
+            builder: (context, snap) => snap.data != true
+                ? const SizedBox.shrink()
+                : Card(
+                    key: const Key('backup-reminder'),
+                    color: t.warning.withValues(alpha: .12),
+                    child: ListTile(
+                      leading: Icon(Icons.save_alt, color: t.warning),
+                      title: Text(l.backupReminder),
+                      trailing: FilledButton.tonal(
+                        onPressed: () async {
+                          if (await saveBackupCopy(context) &&
+                              context.mounted) {
+                            context.toast(l.backupCopySaved);
+                          }
+                        },
+                        child: Text(l.saveBackupCopy),
+                      ),
+                    ),
+                  ),
+          ),
         StreamBuilder<DaySummary>(
           stream: _summary,
           builder: (context, snap) {

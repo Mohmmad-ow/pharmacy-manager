@@ -24,8 +24,9 @@ import 'gate_widgets.dart';
 class GateScope extends InheritedWidget {
   const GateScope({super.key, required this.lock, required super.child});
 
-  /// Closes the database and shows the unlock screen.
-  final Future<void> Function() lock;
+  /// Closes the database and shows the unlock screen; with [restore] the
+  /// restore screen opens straight away.
+  final Future<void> Function({bool restore}) lock;
 
   static GateScope? maybeOf(BuildContext c) =>
       c.dependOnInheritedWidgetOfExactType<GateScope>();
@@ -92,9 +93,14 @@ class _AppGateState extends State<AppGate> {
     if (mounted) setState(() => _services = s);
   }
 
-  Future<void> _lock() async {
+  bool _restoreNext = false;
+
+  Future<void> _lock({bool restore = false}) async {
     final s = _services;
-    setState(() => _services = null);
+    setState(() {
+      _services = null;
+      _restoreNext = restore;
+    });
     await s?.database.close();
     await _refresh();
   }
@@ -145,6 +151,7 @@ class _AppGateState extends State<AppGate> {
           vault: widget.vault,
           pharmacyName: _licence?.pharmacyName ?? '',
           onOpen: _open,
+          startWithRestore: _restoreNext,
         ),
       },
     );
@@ -668,11 +675,13 @@ class UnlockScreen extends StatefulWidget {
     required this.vault,
     required this.pharmacyName,
     required this.onOpen,
+    this.startWithRestore = false,
   });
 
   final Vault vault;
   final String pharmacyName;
   final Future<void> Function(Uint8List key) onOpen;
+  final bool startWithRestore;
 
   @override
   State<UnlockScreen> createState() => _UnlockScreenState();
@@ -684,6 +693,7 @@ class _UnlockScreenState extends State<UnlockScreen> {
   bool _busy = false;
   int _failures = 0;
   bool _recovering = false;
+  late bool _restoring = widget.startWithRestore;
 
   @override
   void dispose() {
@@ -720,6 +730,13 @@ class _UnlockScreenState extends State<UnlockScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    if (_restoring) {
+      return RestoreFlow(
+        vault: widget.vault,
+        onCancel: () => setState(() => _restoring = false),
+        onDone: widget.onOpen,
+      );
+    }
     if (_recovering) {
       return RecoveryScreen(
         vault: widget.vault,
@@ -731,6 +748,11 @@ class _UnlockScreenState extends State<UnlockScreen> {
       title: widget.pharmacyName.isEmpty ? l.appTitle : widget.pharmacyName,
       icon: Icons.lock_outline,
       actions: [
+        TextButton(
+          key: const Key('unlock-restore'),
+          onPressed: _busy ? null : () => setState(() => _restoring = true),
+          child: Text(l.restoreFromBackup),
+        ),
         TextButton(
           key: const Key('forgot-pin'),
           onPressed: _busy ? null : () => setState(() => _recovering = true),

@@ -4,6 +4,7 @@ import '../../data/backup/backup_service.dart';
 import '../common/common.dart';
 import '../services_scope.dart';
 import '../theme/app_theme.dart';
+import '../gate/security_card.dart' show saveBackupCopy;
 import 'close_screen.dart' show clockTime;
 
 /// Settings card: the latest backup on this device and "Back up now" (F16).
@@ -39,6 +40,18 @@ class _BackupCardState extends State<BackupCard> {
     });
   }
 
+  Future<void> _saveCopy() async {
+    final l = context.l10n;
+    setState(() => _busy = true);
+    final ok = await saveBackupCopy(context);
+    if (!mounted) return;
+    if (ok) context.toast(l.backupCopySaved);
+    setState(() {
+      _busy = false;
+      _list = context.services.backups?.list();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -65,10 +78,20 @@ class _BackupCardState extends State<BackupCard> {
               style: TextStyle(color: t.text2),
             ),
             isThreeLine: when != null,
-            trailing: OutlinedButton(
-              key: const Key('backup-now'),
-              onPressed: _busy ? null : _backUpNow,
-              child: Text(l.backupNow),
+            trailing: Wrap(
+              spacing: 8,
+              children: [
+                OutlinedButton(
+                  key: const Key('backup-now'),
+                  onPressed: _busy ? null : _backUpNow,
+                  child: Text(l.backupNow),
+                ),
+                FilledButton.tonal(
+                  key: const Key('backup-save-copy'),
+                  onPressed: _busy ? null : _saveCopy,
+                  child: Text(l.saveBackupCopy),
+                ),
+              ],
             ),
           );
         },
