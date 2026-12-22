@@ -11,8 +11,43 @@ A running log of what was built, what was decided along the way and what was lea
 | M0 · Foundations | Done | [#55](https://github.com/Mohmmad-ow/pharmacy-manager/pull/55), merged |
 | M1 · Catalogue & stock | Done | [#56](https://github.com/Mohmmad-ow/pharmacy-manager/pull/56), merged |
 | M2 · Sales counter | Done; camera scanning and USB/Bluetooth printers left | [#57](https://github.com/Mohmmad-ow/pharmacy-manager/pull/57), merged |
-| M3 · Suppliers, customers & close | Done; pack codes to check with real packs and a scanner | [#67](https://github.com/Mohmmad-ow/pharmacy-manager/pull/67) |
-| M4 · Security & backup | Next | – |
+| M3 · Suppliers, customers & close | Done; pack codes to check with real packs and a scanner | [#67](https://github.com/Mohmmad-ow/pharmacy-manager/pull/67), merged |
+| M4 · Security & backup | Built; real plug-pull runs left (#29); production keys before release | Pull request open |
+
+---
+
+## 2026-12-21 · M4 built: activation, key slots, backup and restore
+
+Branch `feature/M4-security-backup`. Covers #24–#29.
+
+- **Licensing tool in Go (#24)**
+    - Chose Go over Dart for the tool: one static binary for staff machines, and the standard library has Ed25519 and X25519.
+    - `keygen`, `issue` (with QR), `list`, `sign-library` and `recover`. Keys and the issue records stay in `~/.pharmacy-manager/`, never in the repo or CI.
+    - The app and the tool share test vectors (`app/test/fixtures/licensing_vectors.json`), so activation codes and master slots match byte for byte.
+    - Activation codes were about 400 characters at first; one-letter CBOR keys and binary IDs brought them to about 290.
+- **Activation (#25):** device code and QR, paste the code, clear errors (another device, bad signature, not a code), Arabic/English switch, and "Try the demo".
+- **Key slots and recovery (#27):** three slots in `keys.json` (D21, D22). Forgotten PIN: recovery request code → `license recover` → recovery key → new PIN and backup password → `PRAGMA rekey`.
+- **Setup (#26):** new pharmacy or restore; pharmacy name, owner PIN, backup password written on paper, and the notice that a recovery key exists. A database from before M4 (the dev `dev-data.key`) keeps its data and gets a PIN.
+- **Setup, second part (#26):** language, digits and theme on the first setup page; logo (shrunk to 384 px, stored as PNG in the settings table, printed on receipts); a recovery sheet to print, as an HTML file with a blank line for the password, never the password itself; and a printer test as the last step, which can be skipped. The name, logo and recovery sheet are also in Settings.
+- **Backup and restore (#28):** password and master slots in the header; restore into a temporary database, migrate, swap, keep the old one aside; "Save a copy" (Save as / share); the 7-day reminder on Today; lock and restore from Settings; demo banner.
+- **Power cut (#29):** a harness that kills the data layer during sales and checks the database after each kill; 10 rounds and 1,113 sales, nothing lost or broken. See [Power-cut test](../security/power-cut-test.md). The real plug-pull runs on the target hardware are still to do; #29 stays open.
+- **Checked:**
+    - 169 tests pass, including the gate widget test (activation, a code for another device, setup checks).
+    - The start-up path ran on a copy of the real dev data: activation, then "protect your data" kept all 20 medicines; unlock with the new PIN, a backup, and `license recover --backup` on that backup all worked.
+    - The Windows debug app showed the activation screen with the device code and QR. Typing the code into the real window could not be done from here (Flutter text fields do not take background input); worth one manual run.
+
+### Learned
+
+- Work started inside a widget test's fake clock (file reads, Argon2id, closing the database) never finishes on its own; run it with `runAsync`.
+- Two screens asking for the device identity at once wrote `device.json` twice and failed on Windows; the vault now shares one read.
+- The install ID is part of the device code, so a copied data folder with a different `device.json` needs its own activation code. That is intended.
+
+### Still to do before release
+
+- Replace the dev public keys in `app/lib/security/public_keys.dart` with production keys made on the owner's machine.
+- Real plug-pull runs (#29), and one manual pass through activation and setup in the Windows and Android builds.
+- Print the logo and test page on a real thermal printer (#52).
+- Scanning the activation code with the camera waits for camera scanning (left over from M2); for now it is pasted.
 
 ---
 

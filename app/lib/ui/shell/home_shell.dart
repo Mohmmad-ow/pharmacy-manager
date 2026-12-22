@@ -2,8 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../accounts/accounts_screen.dart';
 import '../close/backup_card.dart';
+import '../gate/app_gate.dart';
+import '../gate/security_card.dart';
 import '../close/close_screen.dart';
+import '../common/appearance_controls.dart';
 import '../common/common.dart';
+import '../common/pharmacy_logo.dart';
 import '../l10n/app_localizations.dart';
 import '../pricing/rates_screen.dart';
 import '../printing/printer_settings_card.dart';
@@ -241,48 +245,80 @@ class _HomeShellState extends State<HomeShell> {
     final chip = _userChip(context);
     final wide = MediaQuery.sizeOf(context).width >= 900;
     if (!wide) {
-      return Scaffold(
-        appBar: AppBar(title: Text(d.label(l)), actions: [?chip]),
-        drawer: Drawer(
-          child: Builder(builder: (c) => _drawer(c, closeOnTap: true)),
+      return _withDemo(
+        context,
+        Scaffold(
+          appBar: AppBar(title: Text(d.label(l)), actions: [?chip]),
+          drawer: Drawer(
+            child: Builder(builder: (c) => _drawer(c, closeOnTap: true)),
+          ),
+          body: KeyedSubtree(key: ValueKey(_index), child: d.build()),
         ),
-        body: KeyedSubtree(key: ValueKey(_index), child: d.build()),
       );
     }
-    return Scaffold(
-      body: Row(
-        children: [
-          SizedBox(width: 260, child: _drawer(context, closeOnTap: false)),
-          const VerticalDivider(width: 1),
-          Expanded(
-            child: Column(
-              children: [
-                Container(
-                  height: 64,
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          d.label(l),
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(fontWeight: FontWeight.w700),
+    return _withDemo(
+      context,
+      Scaffold(
+        body: Row(
+          children: [
+            SizedBox(width: 260, child: _drawer(context, closeOnTap: false)),
+            const VerticalDivider(width: 1),
+            Expanded(
+              child: Column(
+                children: [
+                  Container(
+                    height: 64,
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            d.label(l),
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
                         ),
-                      ),
-                      ?chip,
-                    ],
+                        ?chip,
+                      ],
+                    ),
                   ),
-                ),
-                const Divider(height: 1),
-                Expanded(
-                  child: KeyedSubtree(key: ValueKey(_index), child: d.build()),
-                ),
-              ],
+                  const Divider(height: 1),
+                  Expanded(
+                    child: KeyedSubtree(
+                      key: ValueKey(_index),
+                      child: d.build(),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
+    );
+  }
+
+  /// Demo mode (D11) shows a banner and a way out on every screen.
+  Widget _withDemo(BuildContext context, Widget child) {
+    if (!context.services.demo) return child;
+    final l = context.l10n;
+    return Column(
+      children: [
+        MaterialBanner(
+          key: const Key('demo-banner'),
+          content: Text(l.demoBanner),
+          leading: const Icon(Icons.science_outlined),
+          actions: [
+            TextButton(
+              key: const Key('exit-demo'),
+              onPressed: () => GateScope.maybeOf(context)?.lock(),
+              child: Text(l.exitDemo),
+            ),
+          ],
+        ),
+        Expanded(child: child),
+      ],
     );
   }
 }
@@ -308,37 +344,13 @@ class _SettingsPane extends StatelessWidget {
         ReadableWidth(
           maxWidth: 640,
           child: Card(
-            child: Column(
-              children: [
-                ListTile(
-                  title: Text(l.language),
-                  trailing: SegmentedButton<String>(
-                    segments: const [
-                      ButtonSegment(value: 'ar', label: Text('العربية')),
-                      ButtonSegment(value: 'en', label: Text('English')),
-                    ],
-                    selected: {prefs.locale.languageCode},
-                    onSelectionChanged: (s) =>
-                        onChanged(prefs.copyWith(locale: Locale(s.first))),
-                  ),
-                ),
-                SwitchListTile(
-                  title: Text(l.darkMode),
-                  value: prefs.mode == ThemeMode.dark,
-                  onChanged: (v) => onChanged(
-                    prefs.copyWith(mode: v ? ThemeMode.dark : ThemeMode.light),
-                  ),
-                ),
-                SwitchListTile(
-                  title: Text(l.largeText),
-                  value: prefs.textScale > 1,
-                  onChanged: (v) =>
-                      onChanged(prefs.copyWith(textScale: v ? 1.2 : 1)),
-                ),
-              ],
-            ),
+            child: AppearanceControls(prefs: prefs, onChanged: onChanged),
           ),
         ),
+        if (owner) ...[
+          const SizedBox(height: 12),
+          const ReadableWidth(maxWidth: 640, child: PharmacyCard()),
+        ],
         const SizedBox(height: 12),
         const ReadableWidth(maxWidth: 640, child: PrinterSettingsCard()),
         if (owner) ...[
@@ -351,6 +363,10 @@ class _SettingsPane extends StatelessWidget {
         if (owner && context.services.backups != null) ...[
           const SizedBox(height: 12),
           const ReadableWidth(maxWidth: 640, child: BackupCard()),
+        ],
+        if (owner && context.services.vault != null) ...[
+          const SizedBox(height: 12),
+          const ReadableWidth(maxWidth: 640, child: SecurityCard()),
         ],
         if (owner) const SizedBox(height: 12),
         if (owner)

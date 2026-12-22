@@ -30,7 +30,7 @@ The offline edition is designed from day one so the other two can be added witho
 | --- | --- |
 | [Product](product/decisions.md) | What has been decided and which features ship in which version |
 | [Architecture](architecture/overview.md) | Layers, the data model and the rules every table follows |
-| [Security](security/licensing.md) | Activation lock, encryption and the master key |
+| [Security](security/licensing.md) | Activation lock, encryption and the master key; [power-cut test](security/power-cut-test.md) |
 | [Operations](operations/backup-transfer.md) | Backup, device transfer, the medicine library and printing |
 | [Building](build/setup.md) | Setting up a development machine, the build plan, release versions and the [journal](build/journal.md) of what has been built |
 | [Cloud edition plan](cloud/plan.md) | The steps to a cloud-backed edition |

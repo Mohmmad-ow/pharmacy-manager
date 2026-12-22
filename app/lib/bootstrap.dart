@@ -1,14 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 
 import 'data/backup/backup_service.dart';
-import 'data/db/app_database.dart';
+import 'data/db/app_database.dart' hide KeySlot;
 import 'data/db/connection.dart';
+import 'data/dev/demo_seed.dart';
 import 'data/printing/receipt_printer.dart';
 import 'data/repositories/drift_accounts_repository.dart';
 import 'data/repositories/drift_audit_log_repository.dart';
@@ -23,9 +22,10 @@ import 'data/repositories/drift_stock_report_repository.dart';
 import 'data/repositories/drift_user_repository.dart';
 import 'domain/catalogue/catalogue.dart' show isoDate;
 import 'domain/device_context.dart';
-import 'domain/ids/ulid.dart';
 import 'domain/repositories.dart';
 import 'domain/users/users.dart';
+import 'security/key_slots.dart';
+import 'security/vault.dart';
 
 /// Everything screens need, built once at start-up (the composition root).
 class AppServices {
@@ -45,6 +45,9 @@ class AppServices {
     required this.audit,
     required this.settings,
     this.backups,
+    this.vault,
+    this.dataKey,
+    this.demo = false,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
@@ -54,6 +57,10 @@ class AppServices {
     DateTime Function()? clock,
     PinHasher hasher = const PinHasher(),
     Directory? backupDir,
+    Future<List<KeySlot>> Function()? backupSlots,
+    Vault? vault,
+    Uint8List? dataKey,
+    bool demo = false,
   }) {
     final movements = DriftMovementRepository(db, ctx);
     final audit = DriftAuditLogRepository(db, ctx);
@@ -66,7 +73,7 @@ class AppServices {
     );
     final backups = backupDir == null
         ? null
-        : BackupService(db, ctx, backupDir, clock: clock);
+        : BackupService(db, ctx, backupDir, clock: clock, slots: backupSlots);
     return AppServices(
       database: db,
       context: ctx,
@@ -89,6 +96,9 @@ class AppServices {
       audit: audit,
       settings: settings,
       backups: backups,
+      vault: vault,
+      dataKey: dataKey,
+      demo: demo,
       clock: clock,
     );
   }
@@ -110,6 +120,15 @@ class AppServices {
 
   /// Backups on this device (F16). Null in tests that do not need them.
   final BackupService? backups;
+
+  /// The device's key files; null in tests and demo mode.
+  final Vault? vault;
+
+  /// The open data key, kept in memory only, for rewriting key slots.
+  final Uint8List? dataKey;
+
+  /// Demo mode (D11): made-up data, no backups.
+  final bool demo;
   final DateTime Function() _clock;
 
   /// The signed-in user. In single-user mode (the default, D5) this is always
@@ -127,53 +146,61 @@ class AppServices {
   }
 
   Future<String?> pharmacyName() => settings.read('pharmacy_name');
+
+  static const _logoKey = 'pharmacy_logo';
+
+  /// The logo printed on receipts, as PNG. It is kept in the settings table,
+  /// so it is encrypted and travels in every backup.
+  Future<Uint8List?> pharmacyLogo() async {
+    final v = await settings.read(_logoKey);
+    if (v == null || v.isEmpty) return null;
+    try {
+      return base64Decode(v);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<void> savePharmacyLogo(Uint8List? png) =>
+      settings.write(_logoKey, png == null ? '' : base64Encode(png));
 }
 
-/// Opens the local encrypted database and builds the services.
-///
-/// TEMPORARY (issue #27): the data key is kept in a file next to the
-/// database so the catalogue can be used during development. M4 replaces this
-/// with the owner-PIN and master-key slots from docs/security/encryption.md.
-Future<AppServices> openAppServices() async {
-  final dir = await getApplicationSupportDirectory();
-  await dir.create(recursive: true);
-  final ids = await _deviceIdentity(File(p.join(dir.path, 'device.json')));
-  final key = await _devKey(File(p.join(dir.path, 'dev-data.key')));
-  final db = AppDatabase(
-    openEncryptedDatabase(File(p.join(dir.path, 'pharmacy.db')), key),
-  );
-  final ctx = DeviceContext(pharmacyId: ids.pharmacyId, deviceId: ids.deviceId);
+/// Opens the encrypted database with [dataKey] and builds the services.
+Future<AppServices> openAppServices(Vault vault, Uint8List dataKey) async {
+  final id = await vault.identity();
+  final db = AppDatabase(openEncryptedDatabase(vault.databaseFile, dataKey));
+  final ctx = DeviceContext(pharmacyId: id.pharmacyId, deviceId: id.deviceId);
   return AppServices.fromDatabase(
     db,
     ctx,
-    backupDir: Directory(p.join(dir.path, 'backups')),
+    backupDir: vault.backupDir,
+    backupSlots: () async => (await vault.keys()).forBackup,
+    vault: vault,
+    dataKey: dataKey,
   );
 }
 
-Future<({String pharmacyId, String deviceId})> _deviceIdentity(File f) async {
-  if (await f.exists()) {
-    final m = jsonDecode(await f.readAsString()) as Map<String, Object?>;
-    return (
-      pharmacyId: m['pharmacy_id'] as String,
-      deviceId: m['device_id'] as String,
-    );
-  }
-  // Activation (issue #26) will set the pharmacy ID from the licence.
-  final out = (pharmacyId: ulids.next(), deviceId: ulids.next());
-  await f.writeAsString(
-    jsonEncode({'pharmacy_id': out.pharmacyId, 'device_id': out.deviceId}),
-    flush: true,
-  );
-  return out;
-}
+/// The demo key. Not a secret: demo data is made up (D11) and the demo
+/// database is a separate file.
+final _demoKey = Uint8List.fromList(List.generate(32, (i) => 0xD0 ^ i));
 
-Future<Uint8List> _devKey(File f) async {
-  if (await f.exists()) {
-    final bytes = await f.readAsBytes();
-    if (bytes.length == 32) return bytes;
-  }
-  final r = Random.secure();
-  final key = Uint8List.fromList(List.generate(32, (_) => r.nextInt(256)));
-  await f.writeAsBytes(key, flush: true);
-  return key;
+/// Demo mode (D11): a separate database with made-up data and no backups.
+Future<AppServices> openDemoServices(Directory dir) async {
+  await dir.create(recursive: true);
+  final db = AppDatabase(
+    openEncryptedDatabase(File(p.join(dir.path, 'demo.db')), _demoKey),
+  );
+  final s = AppServices.fromDatabase(
+    db,
+    DeviceContext(pharmacyId: 'DEMO', deviceId: 'DEMO'),
+    demo: true,
+  );
+  await seedDemoData(
+    catalogue: s.catalogue,
+    purchases: s.purchases,
+    settings: s.settings,
+    today: s.today,
+    userId: s.userId,
+  );
+  return s;
 }

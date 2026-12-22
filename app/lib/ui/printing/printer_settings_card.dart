@@ -60,17 +60,15 @@ class _PrinterSettingsCardState extends State<PrinterSettingsCard> {
     final l = context.l10n;
     final name = await context.services.pharmacyName();
     if (!mounted) return;
+    final logo = await loadReceiptLogo(context);
+    if (!mounted) return;
     await showPrintPreview(
       context,
       title: l.testPageTitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            name ?? l.pharmacyNameDefault,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-          ),
+          ReceiptHeader(name: name ?? l.pharmacyNameDefault, logo: logo),
           const SizedBox(height: 8),
           Text(l.testPageTitle, textAlign: TextAlign.center),
           Text(
@@ -133,10 +131,12 @@ class _PrinterSettingsCardState extends State<PrinterSettingsCard> {
               ],
             ),
             const SizedBox(height: 12),
-            Row(
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(l.paperWidth),
-                const SizedBox(width: 12),
                 SegmentedButton<PaperWidth>(
                   segments: [
                     ButtonSegment(
@@ -156,6 +156,7 @@ class _PrinterSettingsCardState extends State<PrinterSettingsCard> {
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
+              runSpacing: 8,
               children: [
                 FilledButton(
                   key: const Key('printer-save'),
@@ -163,6 +164,7 @@ class _PrinterSettingsCardState extends State<PrinterSettingsCard> {
                   child: Text(l.save),
                 ),
                 OutlinedButton.icon(
+                  key: const Key('printer-test'),
                   onPressed: _test,
                   icon: const Icon(Icons.print_outlined),
                   label: Text(l.testPrint),

@@ -6,17 +6,21 @@ import 'services_scope.dart';
 import 'shell/home_shell.dart';
 import 'theme/app_theme.dart';
 
-/// Root widget. Holds the theme preferences (moved into the settings table in
-/// a later milestone) and provides the services to every screen.
+/// The app once its data is open. Holds the theme preferences and provides
+/// the services to every screen. [AppGate] comes before it.
 class PharmacyApp extends StatefulWidget {
   const PharmacyApp({
     super.key,
     required this.services,
     this.initialPrefs = const ThemePrefs(),
+    this.onPrefsChanged,
   });
 
   final AppServices services;
   final ThemePrefs initialPrefs;
+
+  /// Saves the preferences (the device's prefs file).
+  final ValueChanged<ThemePrefs>? onPrefsChanged;
 
   @override
   State<PharmacyApp> createState() => _PharmacyAppState();
@@ -25,7 +29,10 @@ class PharmacyApp extends StatefulWidget {
 class _PharmacyAppState extends State<PharmacyApp> {
   late ThemePrefs _prefs = widget.initialPrefs;
 
-  void _update(ThemePrefs p) => setState(() => _prefs = p);
+  void _update(ThemePrefs p) {
+    setState(() => _prefs = p);
+    widget.onPrefsChanged?.call(p);
+  }
 
   @override
   Widget build(BuildContext context) {

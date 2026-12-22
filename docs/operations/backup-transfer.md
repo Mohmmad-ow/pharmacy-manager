@@ -17,8 +17,19 @@ File name: `pharmacy-<YYYY-MM-DD>-<HHmm>.phbk`.
 - Layout: `PHBK`, a 4-byte header length, the header as JSON, the body, then the SHA-256 of the body.
 - The body is a `VACUUM INTO` snapshot of the database. SQLCipher writes it encrypted with the same data key (AES-256 with an HMAC on every page), so it is not compressed and has no second encryption layer. The snapshot never reaches the disk unencrypted.
 - A file is written as `.part` and renamed only when complete. Two backups in the same minute get `-2`, `-3`.
-- The header's `key_slots` list is empty until the key slots are built (#27). Until then a backup opens only with the device's own data key.
-- Settings files, templates and the logo are not in the file yet; they join when restore is built (#28).
+- The header's `key_slots` list holds the backup password slot and the master slot. The owner PIN slot is never in a backup.
+- The pharmacy name, logo and printer settings are rows in the settings table, so they are in every backup. Language, digits and theme belong to the device (`prefs.json`) and are not.
+
+### Restore as built (M4)
+
+- From the first screen after activation ("Restore from a backup"), from the unlock screen, or from Settings → Security (which locks the app first).
+- The app checks the checksum and the schema version (a backup from a newer app is refused), opens the snapshot with the backup password or a recovery key, copies it to `restore.tmp.db`, runs the migrations, records the restore in the audit log, and only then swaps it in. The previous database is kept as `pharmacy.db.before-restore` until the next restore.
+- The owner chooses a PIN for this device during the restore. With a recovery key, a new backup password too.
+
+### Copies off the device as built (M4)
+
+- "Save a copy" in Settings → Backups: Save as on Windows (USB stick, another drive), the share sheet on Android (WhatsApp, Files, SD card).
+- Today shows a reminder to the owner when backups exist but no copy left the device in the last 7 days.
 
 ## When backups happen
 

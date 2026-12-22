@@ -51,11 +51,11 @@ flowchart LR
 
 ## M4 · Security and backup
 
-- [ ] Licensing tool: key generation, `issue`, `list` (F01)
-- [ ] Activation screen and setup wizard (F01, F02)
-- [ ] Two key slots and recovery through the tool ([Encryption](../security/encryption.md))
-- [ ] Backup, automatic backup at close, restore with migration (F16)
-- [ ] Power-cut test: pull the plug during sales 20 times, data intact every time
+- [x] Licensing tool: key generation, `issue`, `list` (F01)
+- [x] Activation screen and setup wizard (F01, F02)
+- [x] Key slots and recovery through the tool ([Encryption](../security/encryption.md))
+- [x] Backup, automatic backup at close, restore with migration (F16)
+- [ ] Power-cut test: pull the plug during sales 20 times, data intact every time. The automated kill harness passes; the real plug-pull runs on the target hardware are still to do ([Power-cut test](../security/power-cut-test.md))
 
 ## M5 · Library, labels and demo
 

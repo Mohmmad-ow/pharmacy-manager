@@ -7,8 +7,9 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
 import '../../domain/device_context.dart';
+import '../../security/key_slots.dart';
 import '../../version.dart';
-import '../db/app_database.dart';
+import '../db/app_database.dart' hide KeySlot;
 
 /// The start of every backup file.
 const backupMagic = 'PHBK';
@@ -61,9 +62,8 @@ class BackupHeader {
   final String? day;
   final int bodyLength;
 
-  /// The owner-PIN and master-key slots that unlock the data key. Empty
-  /// until the key slots are built (issue #27); until then a backup opens
-  /// only with the device's own data key.
+  /// The backup-password and master slots that unlock the data key (D21).
+  /// Empty in backups made before key slots existed.
   final List<Object?> keySlots;
 
   Map<String, Object?> toJson() => {
@@ -119,7 +119,12 @@ class BackupService {
     this.directory, {
     this.keep = 14,
     DateTime Function()? clock,
+    this.slots,
   }) : _clock = clock ?? DateTime.now;
+
+  /// The key slots that travel in each backup (D21): backup password and
+  /// master. Null in tests that do not need them.
+  final Future<List<KeySlot>> Function()? slots;
 
   final AppDatabase _db;
   final DeviceContext _ctx;
@@ -168,6 +173,9 @@ class BackupService {
         reason: reason,
         day: day,
         bodyLength: length,
+        keySlots: [
+          for (final k in await slots?.call() ?? const <KeySlot>[]) k.toJson(),
+        ],
       );
       final headerBytes = utf8.encode(jsonEncode(header.toJson()));
       final out = part.openWrite();

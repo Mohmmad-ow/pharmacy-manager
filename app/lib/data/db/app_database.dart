@@ -37,7 +37,10 @@ class AppDatabase extends _$AppDatabase {
   /// Drift schema version. Migrations are numbered and never edited after
   /// release; each release note lists this number (docs/build/versions.md).
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => currentSchema;
+
+  /// The schema this build writes; restore refuses newer backups.
+  static const currentSchema = 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(

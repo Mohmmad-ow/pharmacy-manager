@@ -2009,7 +2009,7 @@ abstract class AppLocalizations {
   /// No description provided for @pinMismatch.
   ///
   /// In en, this message translates to:
-  /// **'The PINs do not match'**
+  /// **'The two PINs are not the same'**
   String get pinMismatch;
 
   /// No description provided for @wrongPin.
@@ -2051,7 +2051,7 @@ abstract class AppLocalizations {
   /// No description provided for @activate.
   ///
   /// In en, this message translates to:
-  /// **'Switch on'**
+  /// **'Activate'**
   String get activate;
 
   /// No description provided for @inactive.
@@ -2257,6 +2257,540 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The last {count} are kept on this device.'**
   String backupKept(String count);
+
+  /// No description provided for @activationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate Pharmacy Manager'**
+  String get activationTitle;
+
+  /// No description provided for @activationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this device code to us by phone or WhatsApp. You will get an activation code back.'**
+  String get activationHint;
+
+  /// No description provided for @activationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Activation code'**
+  String get activationCode;
+
+  /// No description provided for @activationCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste it as you received it; dashes and spaces do not matter.'**
+  String get activationCodeHint;
+
+  /// No description provided for @activationOtherDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This code was made for another device. Send us the device code shown above.'**
+  String get activationOtherDevice;
+
+  /// No description provided for @activationBadCode.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is not valid. Check that it was copied whole.'**
+  String get activationBadCode;
+
+  /// No description provided for @activationUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This does not look like an activation code.'**
+  String get activationUnreadable;
+
+  /// No description provided for @tryDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the demo'**
+  String get tryDemo;
+
+  /// No description provided for @setupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String setupTitle(String name);
+
+  /// No description provided for @setupChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this a new pharmacy on this app, or are you moving from another device?'**
+  String get setupChoose;
+
+  /// No description provided for @setupNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new pharmacy'**
+  String get setupNew;
+
+  /// No description provided for @setupRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a backup'**
+  String get setupRestore;
+
+  /// No description provided for @setupOwnerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner PIN'**
+  String get setupOwnerTitle;
+
+  /// No description provided for @ownerPinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This PIN opens the pharmacy\'s data each morning. Choose 6 to 8 digits that only you know.'**
+  String get ownerPinHint;
+
+  /// No description provided for @secureExistingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect your data'**
+  String get secureExistingTitle;
+
+  /// No description provided for @secureExistingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is kept. From now on it opens with a PIN.'**
+  String get secureExistingHint;
+
+  /// No description provided for @pharmacyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy name'**
+  String get pharmacyName;
+
+  /// No description provided for @pharmacyNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the pharmacy name'**
+  String get pharmacyNameRequired;
+
+  /// No description provided for @ownerPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner PIN'**
+  String get ownerPin;
+
+  /// No description provided for @newOwnerPin.
+  ///
+  /// In en, this message translates to:
+  /// **'New owner PIN'**
+  String get newOwnerPin;
+
+  /// No description provided for @pinAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN again'**
+  String get pinAgain;
+
+  /// No description provided for @ownerPinRule.
+  ///
+  /// In en, this message translates to:
+  /// **'The PIN must be 6 to 8 digits'**
+  String get ownerPinRule;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @backupPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup password'**
+  String get backupPasswordTitle;
+
+  /// No description provided for @backupPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups open with this password on any device. Use at least 8 characters, write it on paper and keep it away from the device.'**
+  String get backupPasswordHint;
+
+  /// No description provided for @backupPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup password'**
+  String get backupPassword;
+
+  /// No description provided for @passwordAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Password again'**
+  String get passwordAgain;
+
+  /// No description provided for @backupPasswordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters'**
+  String get backupPasswordRule;
+
+  /// No description provided for @passwordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The two passwords are not the same'**
+  String get passwordMismatch;
+
+  /// No description provided for @backupPasswordWrote.
+  ///
+  /// In en, this message translates to:
+  /// **'I wrote the backup password on paper'**
+  String get backupPasswordWrote;
+
+  /// No description provided for @backupPasswordWriteDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the password down first, then tick the box'**
+  String get backupPasswordWriteDown;
+
+  /// No description provided for @masterKeyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Good to know: the app maker holds a recovery key that can open your data if you forget your PIN and password. It is used only for recovery and support, with your permission.'**
+  String get masterKeyNotice;
+
+  /// No description provided for @finishSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get finishSetup;
+
+  /// No description provided for @working.
+  ///
+  /// In en, this message translates to:
+  /// **'Working…'**
+  String get working;
+
+  /// No description provided for @restoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a backup'**
+  String get restoreTitle;
+
+  /// No description provided for @restoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a backup file (.phbk), for example from a USB stick or a WhatsApp download.'**
+  String get restoreHint;
+
+  /// No description provided for @backupFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup file'**
+  String get backupFile;
+
+  /// No description provided for @chooseBackupFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the backup file'**
+  String get chooseBackupFile;
+
+  /// No description provided for @chooseAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another file'**
+  String get chooseAnother;
+
+  /// No description provided for @backupMadeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup made on {date} at {time}'**
+  String backupMadeOn(String date, String time);
+
+  /// No description provided for @useRecoveryKey.
+  ///
+  /// In en, this message translates to:
+  /// **'I have a recovery key instead of the password'**
+  String get useRecoveryKey;
+
+  /// No description provided for @recoveryKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery key'**
+  String get recoveryKey;
+
+  /// No description provided for @restoreNewPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the owner PIN for this device.'**
+  String get restoreNewPin;
+
+  /// No description provided for @recoveryNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new backup password.'**
+  String get recoveryNewPassword;
+
+  /// No description provided for @restoreNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreNow;
+
+  /// No description provided for @restoreDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a backup, or it is damaged.'**
+  String get restoreDamaged;
+
+  /// No description provided for @restoreNewerApp.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was made by a newer version of the app. Update the app first.'**
+  String get restoreNewerApp;
+
+  /// No description provided for @restoreNeedsRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup has no password. Use a recovery key.'**
+  String get restoreNeedsRecovery;
+
+  /// No description provided for @backupPasswordWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong backup password'**
+  String get backupPasswordWrong;
+
+  /// No description provided for @recoveryKeyWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'This recovery key does not open the data'**
+  String get recoveryKeyWrong;
+
+  /// No description provided for @unlockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the owner PIN to open the pharmacy\'s data.'**
+  String get unlockHint;
+
+  /// No description provided for @unlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get unlock;
+
+  /// No description provided for @pinWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN'**
+  String get pinWrong;
+
+  /// No description provided for @pinWaitBeforeRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong PINs. Wait 30 seconds.'**
+  String get pinWaitBeforeRetry;
+
+  /// No description provided for @forgotPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot the PIN?'**
+  String get forgotPin;
+
+  /// No description provided for @recoveryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this recovery request to the app maker by WhatsApp. You will get a recovery key back. Your data then gets a new key and a new PIN.'**
+  String get recoveryHint;
+
+  /// No description provided for @recoverData.
+  ///
+  /// In en, this message translates to:
+  /// **'Recover'**
+  String get recoverData;
+
+  /// No description provided for @securityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get securityTitle;
+
+  /// No description provided for @changeOwnerPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Change owner PIN'**
+  String get changeOwnerPin;
+
+  /// No description provided for @changeBackupPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change backup password'**
+  String get changeBackupPassword;
+
+  /// No description provided for @currentPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Current PIN'**
+  String get currentPin;
+
+  /// No description provided for @secretChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get secretChanged;
+
+  /// No description provided for @lockNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock now'**
+  String get lockNow;
+
+  /// No description provided for @restoreFromBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a backup'**
+  String get restoreFromBackup;
+
+  /// No description provided for @restoreReplaceWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring replaces all data on this device with the backup. The current data is kept aside until the next restore.'**
+  String get restoreReplaceWarning;
+
+  /// No description provided for @saveBackupCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy'**
+  String get saveBackupCopy;
+
+  /// No description provided for @backupCopySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy saved'**
+  String get backupCopySaved;
+
+  /// No description provided for @backupReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup copy has left this device for over a week. Save one to a USB stick or send it to yourself.'**
+  String get backupReminder;
+
+  /// No description provided for @demoBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo: made-up data. Nothing here is saved to a real pharmacy.'**
+  String get demoBanner;
+
+  /// No description provided for @exitDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the demo'**
+  String get exitDemo;
+
+  /// No description provided for @logo.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo'**
+  String get logo;
+
+  /// No description provided for @chooseLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a logo'**
+  String get chooseLogo;
+
+  /// No description provided for @westernDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Western digits (123)'**
+  String get westernDigits;
+
+  /// No description provided for @removeLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the logo'**
+  String get removeLogo;
+
+  /// No description provided for @logoUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture could not be read. Use a PNG or JPG file.'**
+  String get logoUnreadable;
+
+  /// No description provided for @recoverySheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery sheet'**
+  String get recoverySheet;
+
+  /// No description provided for @recoverySheetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the recovery sheet, print it, and write the password on it by hand. The file itself does not contain the password.'**
+  String get recoverySheetHint;
+
+  /// No description provided for @recoverySheetSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the recovery sheet'**
+  String get recoverySheetSave;
+
+  /// No description provided for @recoverySheetDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device code:'**
+  String get recoverySheetDevice;
+
+  /// No description provided for @recoverySheetKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this page in a safe place away from the device. Anyone with the password and a backup file can open the pharmacy\'s data.'**
+  String get recoverySheetKeep;
+
+  /// No description provided for @recoverySheetHow.
+  ///
+  /// In en, this message translates to:
+  /// **'If the device breaks or is lost'**
+  String get recoverySheetHow;
+
+  /// No description provided for @recoverySheetStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Install the app on the new device and send us its device code to get a new activation code.'**
+  String get recoverySheetStep1;
+
+  /// No description provided for @recoverySheetStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose \"Restore from a backup\" and pick the newest .phbk file.'**
+  String get recoverySheetStep2;
+
+  /// No description provided for @recoverySheetStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the backup password from this page.'**
+  String get recoverySheetStep3;
+
+  /// No description provided for @recoverySheetLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost the password? Contact the app maker, who can send a recovery key.'**
+  String get recoverySheetLost;
+
+  /// No description provided for @setupPrinterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt printer'**
+  String get setupPrinterTitle;
+
+  /// No description provided for @setupPrinterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is saved. Try the printer now, or set it up later in Settings.'**
+  String get setupPrinterHint;
+
+  /// No description provided for @openApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the app'**
+  String get openApp;
 }
 
 class _AppLocalizationsDelegate

@@ -1232,4 +1232,297 @@ class AppLocalizationsAr extends AppLocalizations {
   String backupKept(String count) {
     return 'تُحفظ آخر $count نسخة على هذا الجهاز.';
   }
+
+  @override
+  String get activationTitle => 'تفعيل مدير الصيدلية';
+
+  @override
+  String get activationHint =>
+      'أرسل رمز الجهاز هذا إلينا بالهاتف أو واتساب، وستصلك رسالة فيها رمز التفعيل.';
+
+  @override
+  String get activationCode => 'رمز التفعيل';
+
+  @override
+  String get activationCodeHint => 'الصقه كما وصلك؛ الشرطات والمسافات لا تهم.';
+
+  @override
+  String get activationOtherDevice =>
+      'هذا الرمز صادر لجهاز آخر. أرسل لنا رمز الجهاز الظاهر أعلاه.';
+
+  @override
+  String get activationBadCode => 'هذا الرمز غير صالح. تأكد من نسخه كاملاً.';
+
+  @override
+  String get activationUnreadable => 'هذا لا يبدو رمز تفعيل.';
+
+  @override
+  String get tryDemo => 'جرّب النسخة التجريبية';
+
+  @override
+  String setupTitle(String name) {
+    return 'أهلاً بك، $name';
+  }
+
+  @override
+  String get setupChoose =>
+      'هل هذه صيدلية جديدة على التطبيق، أم أنك تنتقل من جهاز آخر؟';
+
+  @override
+  String get setupNew => 'بدء صيدلية جديدة';
+
+  @override
+  String get setupRestore => 'الاستعادة من نسخة احتياطية';
+
+  @override
+  String get setupOwnerTitle => 'رمز المالك';
+
+  @override
+  String get ownerPinHint =>
+      'هذا الرمز يفتح بيانات الصيدلية كل صباح. اختر من ٦ إلى ٨ أرقام لا يعرفها غيرك.';
+
+  @override
+  String get secureExistingTitle => 'احمِ بياناتك';
+
+  @override
+  String get secureExistingHint => 'بياناتك محفوظة. من الآن ستُفتح برمز.';
+
+  @override
+  String get pharmacyName => 'اسم الصيدلية';
+
+  @override
+  String get pharmacyNameRequired => 'أدخل اسم الصيدلية';
+
+  @override
+  String get ownerPin => 'رمز المالك';
+
+  @override
+  String get newOwnerPin => 'رمز المالك الجديد';
+
+  @override
+  String get pinAgain => 'الرمز مرة أخرى';
+
+  @override
+  String get ownerPinRule => 'يجب أن يكون الرمز من ٦ إلى ٨ أرقام';
+
+  @override
+  String get next => 'التالي';
+
+  @override
+  String get back => 'رجوع';
+
+  @override
+  String get backupPasswordTitle => 'كلمة سر النسخ الاحتياطي';
+
+  @override
+  String get backupPasswordHint =>
+      'تُفتح النسخ الاحتياطية بهذه الكلمة على أي جهاز. استخدم ٨ أحرف على الأقل، واكتبها على ورقة واحفظها بعيداً عن الجهاز.';
+
+  @override
+  String get backupPassword => 'كلمة سر النسخ الاحتياطي';
+
+  @override
+  String get passwordAgain => 'كلمة السر مرة أخرى';
+
+  @override
+  String get backupPasswordRule => 'استخدم ٨ أحرف على الأقل';
+
+  @override
+  String get passwordMismatch => 'كلمتا السر غير متطابقتين';
+
+  @override
+  String get backupPasswordWrote => 'كتبت كلمة سر النسخ الاحتياطي على ورقة';
+
+  @override
+  String get backupPasswordWriteDown =>
+      'اكتب كلمة السر أولاً ثم ضع علامة في المربع';
+
+  @override
+  String get masterKeyNotice =>
+      'للعلم: يحتفظ صانع التطبيق بمفتاح استرداد يمكنه فتح بياناتك إن نسيت الرمز وكلمة السر. لا يُستخدم إلا للاسترداد والدعم وبإذنك.';
+
+  @override
+  String get finishSetup => 'إنهاء';
+
+  @override
+  String get working => 'جارٍ العمل…';
+
+  @override
+  String get restoreTitle => 'الاستعادة من نسخة احتياطية';
+
+  @override
+  String get restoreHint =>
+      'اختر ملف نسخة احتياطية (.phbk)، مثلاً من ذاكرة USB أو من تنزيلات واتساب.';
+
+  @override
+  String get backupFile => 'ملف نسخة احتياطية';
+
+  @override
+  String get chooseBackupFile => 'اختر ملف النسخة';
+
+  @override
+  String get chooseAnother => 'اختر ملفاً آخر';
+
+  @override
+  String backupMadeOn(String date, String time) {
+    return 'نسخة محفوظة في $date الساعة $time';
+  }
+
+  @override
+  String get useRecoveryKey => 'لدي مفتاح استرداد بدل كلمة السر';
+
+  @override
+  String get recoveryKey => 'مفتاح الاسترداد';
+
+  @override
+  String get restoreNewPin => 'اختر رمز المالك لهذا الجهاز.';
+
+  @override
+  String get recoveryNewPassword => 'اختر كلمة سر جديدة للنسخ الاحتياطي.';
+
+  @override
+  String get restoreNow => 'استعادة';
+
+  @override
+  String get restoreDamaged => 'هذا الملف ليس نسخة احتياطية أو أنه تالف.';
+
+  @override
+  String get restoreNewerApp =>
+      'هذه النسخة من إصدار أحدث للتطبيق. حدّث التطبيق أولاً.';
+
+  @override
+  String get restoreNeedsRecovery =>
+      'هذه النسخة بلا كلمة سر. استخدم مفتاح استرداد.';
+
+  @override
+  String get backupPasswordWrong => 'كلمة سر النسخ الاحتياطي غير صحيحة';
+
+  @override
+  String get recoveryKeyWrong => 'مفتاح الاسترداد هذا لا يفتح البيانات';
+
+  @override
+  String get unlockHint => 'أدخل رمز المالك لفتح بيانات الصيدلية.';
+
+  @override
+  String get unlock => 'فتح';
+
+  @override
+  String get pinWrong => 'رمز غير صحيح';
+
+  @override
+  String get pinWaitBeforeRetry => 'محاولات خاطئة كثيرة. انتظر ٣٠ ثانية.';
+
+  @override
+  String get forgotPin => 'نسيت الرمز؟';
+
+  @override
+  String get recoveryHint =>
+      'أرسل طلب الاسترداد هذا إلى صانع التطبيق عبر واتساب، وستصلك رسالة فيها مفتاح استرداد. بعدها تحصل بياناتك على مفتاح جديد ورمز جديد.';
+
+  @override
+  String get recoverData => 'استرداد';
+
+  @override
+  String get securityTitle => 'الأمان';
+
+  @override
+  String get changeOwnerPin => 'تغيير رمز المالك';
+
+  @override
+  String get changeBackupPassword => 'تغيير كلمة سر النسخ الاحتياطي';
+
+  @override
+  String get currentPin => 'الرمز الحالي';
+
+  @override
+  String get secretChanged => 'تم الحفظ';
+
+  @override
+  String get lockNow => 'قفل الآن';
+
+  @override
+  String get restoreFromBackup => 'الاستعادة من نسخة احتياطية';
+
+  @override
+  String get restoreReplaceWarning =>
+      'الاستعادة تستبدل كل بيانات هذا الجهاز بالنسخة. تُحفظ البيانات الحالية جانباً حتى الاستعادة التالية.';
+
+  @override
+  String get saveBackupCopy => 'حفظ نسخة';
+
+  @override
+  String get backupCopySaved => 'حُفظت النسخة';
+
+  @override
+  String get backupReminder =>
+      'لم تُنقل أي نسخة احتياطية خارج هذا الجهاز منذ أكثر من أسبوع. احفظ نسخة على ذاكرة USB أو أرسلها لنفسك.';
+
+  @override
+  String get demoBanner =>
+      'نسخة تجريبية: بيانات وهمية، ولا يُحفظ شيء لصيدلية حقيقية.';
+
+  @override
+  String get exitDemo => 'الخروج من التجربة';
+
+  @override
+  String get logo => 'الشعار';
+
+  @override
+  String get chooseLogo => 'اختر شعاراً';
+
+  @override
+  String get westernDigits => 'أرقام غربية (123)';
+
+  @override
+  String get removeLogo => 'إزالة الشعار';
+
+  @override
+  String get logoUnreadable =>
+      'تعذّرت قراءة هذه الصورة. استخدم ملف PNG أو JPG.';
+
+  @override
+  String get recoverySheet => 'ورقة الاسترداد';
+
+  @override
+  String get recoverySheetHint =>
+      'احفظ ورقة الاسترداد واطبعها واكتب كلمة السر عليها بخط يدك. الملف نفسه لا يحتوي على كلمة السر.';
+
+  @override
+  String get recoverySheetSave => 'حفظ ورقة الاسترداد';
+
+  @override
+  String get recoverySheetDevice => 'رمز الجهاز:';
+
+  @override
+  String get recoverySheetKeep =>
+      'احتفظ بهذه الورقة في مكان آمن بعيداً عن الجهاز. من يملك كلمة السر وملف نسخة احتياطية يستطيع فتح بيانات الصيدلية.';
+
+  @override
+  String get recoverySheetHow => 'إذا تعطّل الجهاز أو فُقد';
+
+  @override
+  String get recoverySheetStep1 =>
+      'ثبّت التطبيق على الجهاز الجديد وأرسل لنا رمز الجهاز لتحصل على رمز تفعيل جديد.';
+
+  @override
+  String get recoverySheetStep2 =>
+      'اختر «الاستعادة من نسخة احتياطية» ثم حدّد أحدث ملف ‎.phbk.';
+
+  @override
+  String get recoverySheetStep3 =>
+      'أدخل كلمة سر النسخ الاحتياطي المكتوبة في هذه الورقة.';
+
+  @override
+  String get recoverySheetLost =>
+      'فقدت كلمة السر؟ تواصل مع صانع التطبيق ليرسل لك مفتاح استرداد.';
+
+  @override
+  String get setupPrinterTitle => 'طابعة الوصولات';
+
+  @override
+  String get setupPrinterHint =>
+      'تم حفظ كل شيء. جرّب الطابعة الآن أو اضبطها لاحقاً من الإعدادات.';
+
+  @override
+  String get openApp => 'فتح التطبيق';
 }

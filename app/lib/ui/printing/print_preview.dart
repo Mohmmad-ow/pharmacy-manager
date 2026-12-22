@@ -23,11 +23,65 @@ Future<void> showPrintPreview(
   required String title,
   required Widget child,
   List<Widget> extraActions = const [],
-}) => showDialog<void>(
-  context: context,
-  builder: (c) =>
-      _PrintPreview(title: title, extraActions: extraActions, child: child),
-);
+}) {
+  // Setup shows this before the app's own scope exists above the navigator.
+  final services = ServicesScope.of(context);
+  return showDialog<void>(
+    context: context,
+    builder: (c) => ServicesScope(
+      services: services,
+      child: _PrintPreview(
+        title: title,
+        extraActions: extraActions,
+        child: child,
+      ),
+    ),
+  );
+}
+
+/// The logo (when there is one) and the pharmacy's name, on every print-out.
+class ReceiptHeader extends StatelessWidget {
+  const ReceiptHeader({super.key, required this.name, this.logo});
+
+  final String name;
+  final Uint8List? logo;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (logo != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Image.memory(
+            logo!,
+            key: const Key('receipt-logo'),
+            height: 72,
+            gaplessPlayback: true,
+          ),
+        ),
+      Text(
+        name,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+      ),
+    ],
+  );
+}
+
+/// Loads the logo and decodes it, so it is there when the page is printed.
+Future<Uint8List?> loadReceiptLogo(BuildContext context) async {
+  final logo = await ServicesScope.of(context).pharmacyLogo();
+  if (logo == null || !context.mounted) return null;
+  var ok = true;
+  await precacheImage(
+    MemoryImage(logo),
+    context,
+    onError: (_, _) => ok = false,
+  );
+  return ok ? logo : null;
+}
 
 class _PrintPreview extends StatefulWidget {
   const _PrintPreview({
@@ -159,10 +213,12 @@ class ReceiptView extends StatelessWidget {
     super.key,
     required this.receipt,
     required this.pharmacyName,
+    this.logo,
   });
 
   final ReceiptData receipt;
   final String pharmacyName;
+  final Uint8List? logo;
 
   @override
   Widget build(BuildContext context) {
@@ -187,11 +243,7 @@ class ReceiptView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          pharmacyName,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-        ),
+        ReceiptHeader(name: pharmacyName, logo: logo),
         const SizedBox(height: 6),
         row(l.receiptNo, f.digits(r.receiptNo)),
         row('', receiptTime(f, r.at)),
@@ -269,12 +321,15 @@ Future<void> showReceipt(BuildContext context, String saleId) async {
   final receipt = await s.sales.receipt(saleId);
   final name = await s.pharmacyName();
   if (!context.mounted) return;
+  final logo = await loadReceiptLogo(context);
+  if (!context.mounted) return;
   await showPrintPreview(
     context,
     title: '${context.l10n.receipt} ${context.fmt.digits(receipt.receiptNo)}',
     child: ReceiptView(
       receipt: receipt,
       pharmacyName: name ?? context.l10n.pharmacyNameDefault,
+      logo: logo,
     ),
   );
 }

@@ -26,6 +26,8 @@ This page records product decisions and their status. When a decision changes, u
 | D18 | **The printer choice belongs to the device, not the pharmacy.** It is stored in the device's own settings file, so it is never copied to another device by backup, transfer or sync. | Decided | 2026-12-20 |
 | D19 | **Adding a medicine should take seconds.** In order: pick it from the medicine library (search or barcode), then fill only price and stock rules; if it is not in the library, a quick add asks for name, price, pack size and barcode, and the medicine goes on a "needs details" list until it is complete. A barcode, once linked, is never asked for again. See [Medicine library](../operations/medicine-library.md#adding-medicines). | Decided | 2026-12-20 |
 | D20 | **Read the 2D code (GS1 DataMatrix) on packs when receiving stock** to fill the batch number and expiry. A barcode on its own carries no medicine details; only the library or the pharmacy's own records can turn it into a medicine. | Decided | 2026-12-20 |
+| D21 | **Three key slots, kept in a file beside the database.** The data key is wrapped three times: with the owner's PIN (on the device only), with the backup password (on the device and in every backup), and with the master public key (on the device and in every backup). A PIN is short enough to guess offline, so it never travels in a backup file. The slots live in `keys.json` next to the database, because the database cannot be read until a slot has been opened. The owner PIN that unlocks the data is 6 to 8 digits. See [Encryption](../security/encryption.md). | Decided | 2026-12-21 |
+| D22 | **The master slot is an X25519 sealed box built from standard parts:** a fresh X25519 key pair per slot, HKDF-SHA256 over the shared secret, and AES-256-GCM. The same construction is written in Go (licensing tool) and Dart (app), and a shared test vector keeps them matching. | Decided | 2026-12-21 |
 
 ## Open questions
 
@@ -43,3 +45,4 @@ This page records product decisions and their status. When a decision changes, u
 | --- | --- |
 | 2026-12-19 | First set of decisions D1 to D16 recorded from the product workshop. |
 | 2026-12-20 | D17 to D20: printer connections, device-local printer setting, fast medicine entry, 2D codes at receiving. |
+| 2026-12-21 | D21 and D22: three key slots in a file beside the database; how the master slot is built. |
