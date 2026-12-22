@@ -3,14 +3,15 @@
 package main
 
 import (
+	"bytes"
 	"crypto/ed25519"
 	"crypto/sha256"
-	"encoding/base64"
 	"encoding/hex"
 	"flag"
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 	"text/tabwriter"
 	"time"
@@ -182,9 +183,18 @@ func runList(args []string, out io.Writer) error {
 }
 
 // LibraryMessage is what sign-library signs: a fixed prefix and the file's
-// SHA-256, so large files need not be held in memory.
+// SHA-256.
 func LibraryMessage(digest []byte) []byte {
 	return append([]byte("pharmacy-manager/library/v1\n"), digest...)
+}
+
+// SignLibrary returns the signed library file: "PHLB", the 64-byte
+// signature, then the SQLite file. One file, because Android's file picker
+// hands the app a single copied file.
+func SignLibrary(key ed25519.PrivateKey, db []byte) []byte {
+	digest := sha256.Sum256(db)
+	out := append([]byte("PHLB"), ed25519.Sign(key, LibraryMessage(digest[:]))...)
+	return append(out, db...)
 }
 
 func runSignLibrary(args []string, out io.Writer) error {
@@ -201,21 +211,18 @@ func runSignLibrary(args []string, out io.Writer) error {
 		return err
 	}
 	path := fs.Arg(0)
-	f, err := os.Open(path)
+	db, err := os.ReadFile(path)
 	if err != nil {
 		return err
 	}
-	h := sha256.New()
-	_, err = io.Copy(h, f)
-	f.Close()
-	if err != nil {
+	if !bytes.HasPrefix(db, []byte("SQLite format 3\x00")) {
+		return fmt.Errorf("%s is not a library database (build it with library/build.py)", path)
+	}
+	signed := strings.TrimSuffix(path, filepath.Ext(path)) + ".phlib"
+	if err := os.WriteFile(signed, SignLibrary(s.Signing, db), 0o644); err != nil {
 		return err
 	}
-	sig := ed25519.Sign(s.Signing, LibraryMessage(h.Sum(nil)))
-	if err := os.WriteFile(path+".sig", []byte(base64.StdEncoding.EncodeToString(sig)+"\n"), 0o644); err != nil {
-		return err
-	}
-	fmt.Fprintf(out, "Signed %s\nSignature: %s.sig\n", path, path)
+	fmt.Fprintf(out, "Signed library: %s\n", signed)
 	return nil
 }
 

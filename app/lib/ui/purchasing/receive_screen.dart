@@ -7,6 +7,7 @@ import '../../domain/purchasing/purchase.dart';
 import '../../domain/repositories.dart';
 import '../common/common.dart';
 import '../format/format.dart';
+import '../library/add_from_library.dart';
 import '../services_scope.dart';
 import '../stock/quick_add.dart';
 import '../theme/app_theme.dart';
@@ -726,7 +727,7 @@ class _MedicinePickerState extends State<_MedicinePicker> {
           key: const Key('picker-quick-add'),
           icon: const Icon(Icons.bolt),
           onPressed: () async {
-            final m = await showQuickAdd(context);
+            final m = await showAddMedicine(context);
             if (m != null && context.mounted) Navigator.pop(context, m);
           },
           label: Text(l.quickAdd),

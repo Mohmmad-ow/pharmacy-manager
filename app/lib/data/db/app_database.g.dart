@@ -288,6 +288,32 @@ class $MedicinesTable extends Medicines
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _libraryBaseMeta = const VerificationMeta(
+    'libraryBase',
+  );
+  @override
+  late final GeneratedColumn<String> libraryBase = GeneratedColumn<String>(
+    'library_base',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _libraryRemovedMeta = const VerificationMeta(
+    'libraryRemoved',
+  );
+  @override
+  late final GeneratedColumn<bool> libraryRemoved = GeneratedColumn<bool>(
+    'library_removed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("library_removed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -314,6 +340,8 @@ class $MedicinesTable extends Medicines
     chronic,
     keepCold,
     incomplete,
+    libraryBase,
+    libraryRemoved,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -513,6 +541,24 @@ class $MedicinesTable extends Medicines
         incomplete.isAcceptableOrUnknown(data['incomplete']!, _incompleteMeta),
       );
     }
+    if (data.containsKey('library_base')) {
+      context.handle(
+        _libraryBaseMeta,
+        libraryBase.isAcceptableOrUnknown(
+          data['library_base']!,
+          _libraryBaseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('library_removed')) {
+      context.handle(
+        _libraryRemovedMeta,
+        libraryRemoved.isAcceptableOrUnknown(
+          data['library_removed']!,
+          _libraryRemovedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -618,6 +664,14 @@ class $MedicinesTable extends Medicines
         DriftSqlType.bool,
         data['${effectivePrefix}incomplete'],
       )!,
+      libraryBase: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}library_base'],
+      ),
+      libraryRemoved: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}library_removed'],
+      )!,
     );
   }
 
@@ -657,6 +711,13 @@ class Medicine extends DataClass implements Insertable<Medicine> {
   /// Added by quick add (F25, D19); true until scientific name, strength and
   /// form are filled. Incomplete medicines are left out of alternatives.
   final bool incomplete;
+
+  /// The library values the pharmacy last accepted or turned down, as JSON;
+  /// a value that still equals its base was never edited (F13).
+  final String? libraryBase;
+
+  /// Came from the library, but the latest library no longer has it.
+  final bool libraryRemoved;
   const Medicine({
     required this.id,
     required this.pharmacyId,
@@ -682,6 +743,8 @@ class Medicine extends DataClass implements Insertable<Medicine> {
     required this.chronic,
     required this.keepCold,
     required this.incomplete,
+    this.libraryBase,
+    required this.libraryRemoved,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -720,6 +783,10 @@ class Medicine extends DataClass implements Insertable<Medicine> {
     map['chronic'] = Variable<bool>(chronic);
     map['keep_cold'] = Variable<bool>(keepCold);
     map['incomplete'] = Variable<bool>(incomplete);
+    if (!nullToAbsent || libraryBase != null) {
+      map['library_base'] = Variable<String>(libraryBase);
+    }
+    map['library_removed'] = Variable<bool>(libraryRemoved);
     return map;
   }
 
@@ -759,6 +826,10 @@ class Medicine extends DataClass implements Insertable<Medicine> {
       chronic: Value(chronic),
       keepCold: Value(keepCold),
       incomplete: Value(incomplete),
+      libraryBase: libraryBase == null && nullToAbsent
+          ? const Value.absent()
+          : Value(libraryBase),
+      libraryRemoved: Value(libraryRemoved),
     );
   }
 
@@ -792,6 +863,8 @@ class Medicine extends DataClass implements Insertable<Medicine> {
       chronic: serializer.fromJson<bool>(json['chronic']),
       keepCold: serializer.fromJson<bool>(json['keepCold']),
       incomplete: serializer.fromJson<bool>(json['incomplete']),
+      libraryBase: serializer.fromJson<String?>(json['libraryBase']),
+      libraryRemoved: serializer.fromJson<bool>(json['libraryRemoved']),
     );
   }
   @override
@@ -822,6 +895,8 @@ class Medicine extends DataClass implements Insertable<Medicine> {
       'chronic': serializer.toJson<bool>(chronic),
       'keepCold': serializer.toJson<bool>(keepCold),
       'incomplete': serializer.toJson<bool>(incomplete),
+      'libraryBase': serializer.toJson<String?>(libraryBase),
+      'libraryRemoved': serializer.toJson<bool>(libraryRemoved),
     };
   }
 
@@ -850,6 +925,8 @@ class Medicine extends DataClass implements Insertable<Medicine> {
     bool? chronic,
     bool? keepCold,
     bool? incomplete,
+    Value<String?> libraryBase = const Value.absent(),
+    bool? libraryRemoved,
   }) => Medicine(
     id: id ?? this.id,
     pharmacyId: pharmacyId ?? this.pharmacyId,
@@ -877,6 +954,8 @@ class Medicine extends DataClass implements Insertable<Medicine> {
     chronic: chronic ?? this.chronic,
     keepCold: keepCold ?? this.keepCold,
     incomplete: incomplete ?? this.incomplete,
+    libraryBase: libraryBase.present ? libraryBase.value : this.libraryBase,
+    libraryRemoved: libraryRemoved ?? this.libraryRemoved,
   );
   Medicine copyWithCompanion(MedicinesCompanion data) {
     return Medicine(
@@ -924,6 +1003,12 @@ class Medicine extends DataClass implements Insertable<Medicine> {
       incomplete: data.incomplete.present
           ? data.incomplete.value
           : this.incomplete,
+      libraryBase: data.libraryBase.present
+          ? data.libraryBase.value
+          : this.libraryBase,
+      libraryRemoved: data.libraryRemoved.present
+          ? data.libraryRemoved.value
+          : this.libraryRemoved,
     );
   }
 
@@ -953,7 +1038,9 @@ class Medicine extends DataClass implements Insertable<Medicine> {
           ..write('prescriptionOnly: $prescriptionOnly, ')
           ..write('chronic: $chronic, ')
           ..write('keepCold: $keepCold, ')
-          ..write('incomplete: $incomplete')
+          ..write('incomplete: $incomplete, ')
+          ..write('libraryBase: $libraryBase, ')
+          ..write('libraryRemoved: $libraryRemoved')
           ..write(')'))
         .toString();
   }
@@ -984,6 +1071,8 @@ class Medicine extends DataClass implements Insertable<Medicine> {
     chronic,
     keepCold,
     incomplete,
+    libraryBase,
+    libraryRemoved,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1012,7 +1101,9 @@ class Medicine extends DataClass implements Insertable<Medicine> {
           other.prescriptionOnly == this.prescriptionOnly &&
           other.chronic == this.chronic &&
           other.keepCold == this.keepCold &&
-          other.incomplete == this.incomplete);
+          other.incomplete == this.incomplete &&
+          other.libraryBase == this.libraryBase &&
+          other.libraryRemoved == this.libraryRemoved);
 }
 
 class MedicinesCompanion extends UpdateCompanion<Medicine> {
@@ -1040,6 +1131,8 @@ class MedicinesCompanion extends UpdateCompanion<Medicine> {
   final Value<bool> chronic;
   final Value<bool> keepCold;
   final Value<bool> incomplete;
+  final Value<String?> libraryBase;
+  final Value<bool> libraryRemoved;
   final Value<int> rowid;
   const MedicinesCompanion({
     this.id = const Value.absent(),
@@ -1066,6 +1159,8 @@ class MedicinesCompanion extends UpdateCompanion<Medicine> {
     this.chronic = const Value.absent(),
     this.keepCold = const Value.absent(),
     this.incomplete = const Value.absent(),
+    this.libraryBase = const Value.absent(),
+    this.libraryRemoved = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MedicinesCompanion.insert({
@@ -1093,6 +1188,8 @@ class MedicinesCompanion extends UpdateCompanion<Medicine> {
     this.chronic = const Value.absent(),
     this.keepCold = const Value.absent(),
     this.incomplete = const Value.absent(),
+    this.libraryBase = const Value.absent(),
+    this.libraryRemoved = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        pharmacyId = Value(pharmacyId),
@@ -1131,6 +1228,8 @@ class MedicinesCompanion extends UpdateCompanion<Medicine> {
     Expression<bool>? chronic,
     Expression<bool>? keepCold,
     Expression<bool>? incomplete,
+    Expression<String>? libraryBase,
+    Expression<bool>? libraryRemoved,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1158,6 +1257,8 @@ class MedicinesCompanion extends UpdateCompanion<Medicine> {
       if (chronic != null) 'chronic': chronic,
       if (keepCold != null) 'keep_cold': keepCold,
       if (incomplete != null) 'incomplete': incomplete,
+      if (libraryBase != null) 'library_base': libraryBase,
+      if (libraryRemoved != null) 'library_removed': libraryRemoved,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1187,6 +1288,8 @@ class MedicinesCompanion extends UpdateCompanion<Medicine> {
     Value<bool>? chronic,
     Value<bool>? keepCold,
     Value<bool>? incomplete,
+    Value<String?>? libraryBase,
+    Value<bool>? libraryRemoved,
     Value<int>? rowid,
   }) {
     return MedicinesCompanion(
@@ -1214,6 +1317,8 @@ class MedicinesCompanion extends UpdateCompanion<Medicine> {
       chronic: chronic ?? this.chronic,
       keepCold: keepCold ?? this.keepCold,
       incomplete: incomplete ?? this.incomplete,
+      libraryBase: libraryBase ?? this.libraryBase,
+      libraryRemoved: libraryRemoved ?? this.libraryRemoved,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1293,6 +1398,12 @@ class MedicinesCompanion extends UpdateCompanion<Medicine> {
     if (incomplete.present) {
       map['incomplete'] = Variable<bool>(incomplete.value);
     }
+    if (libraryBase.present) {
+      map['library_base'] = Variable<String>(libraryBase.value);
+    }
+    if (libraryRemoved.present) {
+      map['library_removed'] = Variable<bool>(libraryRemoved.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1326,6 +1437,8 @@ class MedicinesCompanion extends UpdateCompanion<Medicine> {
           ..write('chronic: $chronic, ')
           ..write('keepCold: $keepCold, ')
           ..write('incomplete: $incomplete, ')
+          ..write('libraryBase: $libraryBase, ')
+          ..write('libraryRemoved: $libraryRemoved, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -16713,6 +16826,8 @@ typedef $$MedicinesTableCreateCompanionBuilder = MedicinesCompanion Function({
   Value<bool> chronic,
   Value<bool> keepCold,
   Value<bool> incomplete,
+  Value<String?> libraryBase,
+  Value<bool> libraryRemoved,
   Value<int> rowid,
 });
 typedef $$MedicinesTableUpdateCompanionBuilder = MedicinesCompanion Function({
@@ -16740,6 +16855,8 @@ typedef $$MedicinesTableUpdateCompanionBuilder = MedicinesCompanion Function({
   Value<bool> chronic,
   Value<bool> keepCold,
   Value<bool> incomplete,
+  Value<String?> libraryBase,
+  Value<bool> libraryRemoved,
   Value<int> rowid,
 });
 
@@ -16975,6 +17092,16 @@ class $$MedicinesTableFilterComposer
 
   ColumnFilters<bool> get incomplete => $composableBuilder(
     column: $table.incomplete,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get libraryBase => $composableBuilder(
+    column: $table.libraryBase,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get libraryRemoved => $composableBuilder(
+    column: $table.libraryRemoved,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17232,6 +17359,16 @@ class $$MedicinesTableOrderingComposer
     column: $table.incomplete,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get libraryBase => $composableBuilder(
+    column: $table.libraryBase,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get libraryRemoved => $composableBuilder(
+    column: $table.libraryRemoved,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MedicinesTableAnnotationComposer
@@ -17332,6 +17469,16 @@ class $$MedicinesTableAnnotationComposer
 
   GeneratedColumn<bool> get incomplete => $composableBuilder(
     column: $table.incomplete,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get libraryBase => $composableBuilder(
+    column: $table.libraryBase,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get libraryRemoved => $composableBuilder(
+    column: $table.libraryRemoved,
     builder: (column) => column,
   );
 
@@ -17520,6 +17667,8 @@ class $$MedicinesTableTableManager
                 Value<bool> chronic = const Value.absent(),
                 Value<bool> keepCold = const Value.absent(),
                 Value<bool> incomplete = const Value.absent(),
+                Value<String?> libraryBase = const Value.absent(),
+                Value<bool> libraryRemoved = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MedicinesCompanion(
                 id: id,
@@ -17546,6 +17695,8 @@ class $$MedicinesTableTableManager
                 chronic: chronic,
                 keepCold: keepCold,
                 incomplete: incomplete,
+                libraryBase: libraryBase,
+                libraryRemoved: libraryRemoved,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -17574,6 +17725,8 @@ class $$MedicinesTableTableManager
                 Value<bool> chronic = const Value.absent(),
                 Value<bool> keepCold = const Value.absent(),
                 Value<bool> incomplete = const Value.absent(),
+                Value<String?> libraryBase = const Value.absent(),
+                Value<bool> libraryRemoved = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MedicinesCompanion.insert(
                 id: id,
@@ -17600,6 +17753,8 @@ class $$MedicinesTableTableManager
                 chronic: chronic,
                 keepCold: keepCold,
                 incomplete: incomplete,
+                libraryBase: libraryBase,
+                libraryRemoved: libraryRemoved,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

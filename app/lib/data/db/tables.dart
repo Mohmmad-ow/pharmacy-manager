@@ -49,6 +49,14 @@ class Medicines extends Table with SyncColumns, EditableColumns {
   /// Added by quick add (F25, D19); true until scientific name, strength and
   /// form are filled. Incomplete medicines are left out of alternatives.
   BoolColumn get incomplete => boolean().withDefault(const Constant(false))();
+
+  /// The library values the pharmacy last accepted or turned down, as JSON;
+  /// a value that still equals its base was never edited (F13).
+  TextColumn get libraryBase => text().nullable()();
+
+  /// Came from the library, but the latest library no longer has it.
+  BoolColumn get libraryRemoved =>
+      boolean().withDefault(const Constant(false))();
 }
 
 /// More barcodes for a medicine, added when a scanned code is linked to it

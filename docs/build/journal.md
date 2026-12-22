@@ -12,9 +12,28 @@ A running log of what was built, what was decided along the way and what was lea
 | M1 · Catalogue & stock | Done | [#56](https://github.com/Mohmmad-ow/pharmacy-manager/pull/56), merged |
 | M2 · Sales counter | Done; camera scanning and USB/Bluetooth printers left | [#57](https://github.com/Mohmmad-ow/pharmacy-manager/pull/57), merged |
 | M3 · Suppliers, customers & close | Done; pack codes to check with real packs and a scanner | [#67](https://github.com/Mohmmad-ow/pharmacy-manager/pull/67), merged |
-| M4 · Security & backup | Built; real plug-pull runs left (#29); production keys before release | Pull request open |
+| M4 · Security & backup | Built; real plug-pull runs left (#29); production keys before release | [#68](https://github.com/Mohmmad-ow/pharmacy-manager/pull/68), merged |
+| M5 · Library, labels & demo | Built with a made-up sample; the real medicine list waits for #51 | Not open yet |
 
 ---
+
+## 2026-12-22 · M5 built: medicine library, labels, support file
+
+Branch `feature/M5-library-labels`. Covers #30–#34 and #65.
+
+- **Library file (#30):** `library/build.py` makes and checks it, `license sign-library` signs it, the app verifies it before reading anything. One signed `.phlib` file instead of a file plus `.sig`, because Android's picker hands over a single file. The internet check is built, but hidden until there is an address to check.
+- **Updates (#31):** the app remembers the last library value of every field, so it can tell an edited value from an untouched one. Untouched values follow the library; edited ones wait in the differences list. Medicines the library drops are listed, never deleted. Schema 3.
+- **Adding from the library (#65):** search or scan, then only price and minimum stock. Quick add is still one tap away and is used directly when no library is loaded.
+- **The library does not fill the stock list (D23).** The earlier rule "new medicines in the library are added" would have put thousands of unsold medicines in every search.
+- **Labels (#32):** dose, times of day with pictures, food, days and note; a default per medicine, named templates, printed from a sale, a medicine or Settings.
+- **Demo (#33):** starts over every time it is opened, and everything it prints is marked as a demo.
+- **Support file (#34):** versions, sizes, counts and errors, shown in full before it is saved. Errors are logged by kind and place in the code only; their messages can hold customer names, so they are left out.
+- **Checked:** 185 app tests, the Go and Python tests, and the real chain once by hand: sample CSV → build → sign with the dev key → load in the app's code → add all six medicines.
+
+### Still to do
+
+- The real list of medicines and prices (#51), and where updates are hosted.
+- Not tried on a real device: choosing a `.phlib` file on Android and Windows, sharing the support file, and a label on a real thermal printer (#52).
 
 ## 2026-12-21 · M4 built: activation, key slots, backup and restore
 

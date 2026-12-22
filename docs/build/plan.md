@@ -59,11 +59,11 @@ flowchart LR
 
 ## M5 · Library, labels and demo
 
-- [ ] Library file format, signing, load from file and from the internet (F13)
-- [ ] Differences list for library updates
-- [ ] Instruction templates and label printing (F14)
-- [ ] Demo mode with made-up data (F18)
-- [ ] Support file export (F20)
+- [x] Library file format, signing, load from file and from the internet (F13); the internet address and the real data wait for #51
+- [x] Differences list for library updates
+- [x] Instruction templates and label printing (F14)
+- [x] Demo mode with made-up data (F18)
+- [x] Support file export (F20)
 
 ## M6 · Pilot and 1.0
 

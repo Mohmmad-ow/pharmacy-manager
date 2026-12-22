@@ -2791,6 +2791,384 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open the app'**
   String get openApp;
+
+  /// No description provided for @medicineLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine library'**
+  String get medicineLibrary;
+
+  /// No description provided for @noLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'No medicine library yet'**
+  String get noLibrary;
+
+  /// No description provided for @noLibraryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Load the library file you received, for example from a USB stick. Then new medicines come with their details filled in.'**
+  String get noLibraryHint;
+
+  /// No description provided for @libraryVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} · {count} medicines'**
+  String libraryVersion(String version, String count);
+
+  /// No description provided for @libraryLoadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Load from file'**
+  String get libraryLoadFile;
+
+  /// No description provided for @libraryCheckOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the internet'**
+  String get libraryCheckOnline;
+
+  /// No description provided for @librarySupportEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Support has ended, so internet updates are off. Everything else keeps working.'**
+  String get librarySupportEnded;
+
+  /// No description provided for @libraryUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the latest library'**
+  String get libraryUpToDate;
+
+  /// No description provided for @libraryLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Library loaded. Medicines updated: {updated}. To review: {differences}.'**
+  String libraryLoaded(String updated, String differences);
+
+  /// No description provided for @libraryUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a library file, or it is damaged.'**
+  String get libraryUnreadable;
+
+  /// No description provided for @libraryBadSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'This file did not come from us, or it was changed. It was not loaded.'**
+  String get libraryBadSignature;
+
+  /// No description provided for @libraryNewerFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'This library needs a newer version of the app.'**
+  String get libraryNewerFormat;
+
+  /// No description provided for @libraryOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'This library is older than the one you have.'**
+  String get libraryOlder;
+
+  /// No description provided for @libraryOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check for updates. Try again when online, or load a file.'**
+  String get libraryOffline;
+
+  /// No description provided for @differencesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'To review ({count})'**
+  String differencesTitle(String count);
+
+  /// No description provided for @differencesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You edited these values and the library changed them too. Yours stay until you choose.'**
+  String get differencesHint;
+
+  /// No description provided for @mineValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Yours'**
+  String get mineValue;
+
+  /// No description provided for @libraryValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get libraryValue;
+
+  /// No description provided for @keepMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep mine'**
+  String get keepMine;
+
+  /// No description provided for @takeLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the library\'s'**
+  String get takeLibrary;
+
+  /// No description provided for @keepAllMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep all mine'**
+  String get keepAllMine;
+
+  /// No description provided for @takeAllLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Take all from the library'**
+  String get takeAllLibrary;
+
+  /// No description provided for @resolveAllConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This settles all {count} differences at once.'**
+  String resolveAllConfirm(String count);
+
+  /// No description provided for @officialPriceUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Official price (one unit)'**
+  String get officialPriceUnit;
+
+  /// No description provided for @addFromLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from the library'**
+  String get addFromLibrary;
+
+  /// No description provided for @librarySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, scientific name or barcode'**
+  String get librarySearch;
+
+  /// No description provided for @notInLibraryQuickAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Not here: quick add'**
+  String get notInLibraryQuickAdd;
+
+  /// No description provided for @alreadyInStockList.
+  ///
+  /// In en, this message translates to:
+  /// **'This medicine is already in your stock list'**
+  String get alreadyInStockList;
+
+  /// No description provided for @packPriceRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the pack price'**
+  String get packPriceRequired;
+
+  /// No description provided for @minPacksInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the minimum as a whole number of packs'**
+  String get minPacksInvalid;
+
+  /// No description provided for @minPacks.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum stock, in packs (optional)'**
+  String get minPacks;
+
+  /// No description provided for @referencePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference price: {price}'**
+  String referencePrice(String price);
+
+  /// No description provided for @instructionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Instruction label'**
+  String get instructionLabel;
+
+  /// No description provided for @quickTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick templates'**
+  String get quickTemplates;
+
+  /// No description provided for @onceDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day'**
+  String get onceDaily;
+
+  /// No description provided for @twiceDailyAfterFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Twice a day after food'**
+  String get twiceDailyAfterFood;
+
+  /// No description provided for @threeTimesDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Three times a day'**
+  String get threeTimesDaily;
+
+  /// No description provided for @patientOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient name (optional)'**
+  String get patientOptional;
+
+  /// No description provided for @dose.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose'**
+  String get dose;
+
+  /// No description provided for @doseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'As the pharmacist writes it'**
+  String get doseHint;
+
+  /// No description provided for @timeMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get timeMorning;
+
+  /// No description provided for @timeNoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Noon'**
+  String get timeNoon;
+
+  /// No description provided for @timeEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get timeEvening;
+
+  /// No description provided for @timeNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get timeNight;
+
+  /// No description provided for @foodAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Food: not stated'**
+  String get foodAny;
+
+  /// No description provided for @foodBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before food'**
+  String get foodBefore;
+
+  /// No description provided for @foodWith.
+  ///
+  /// In en, this message translates to:
+  /// **'With food'**
+  String get foodWith;
+
+  /// No description provided for @foodAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After food'**
+  String get foodAfter;
+
+  /// No description provided for @durationDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of days (optional)'**
+  String get durationDays;
+
+  /// No description provided for @forDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{For 1 day} other{For {n} days}}'**
+  String forDays(int n);
+
+  /// No description provided for @labelEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a dose, a time or a note first'**
+  String get labelEmpty;
+
+  /// No description provided for @saveAsMedicineDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Save for this medicine'**
+  String get saveAsMedicineDefault;
+
+  /// No description provided for @saveAsTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as template'**
+  String get saveAsTemplate;
+
+  /// No description provided for @templateName.
+  ///
+  /// In en, this message translates to:
+  /// **'Template name'**
+  String get templateName;
+
+  /// No description provided for @deleteTemplateConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the template \"{title}\"?'**
+  String deleteTemplateConfirm(String title);
+
+  /// No description provided for @labelForWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'Label for which medicine?'**
+  String get labelForWhich;
+
+  /// No description provided for @demoPrintMark.
+  ///
+  /// In en, this message translates to:
+  /// **'DEMO · not a real receipt'**
+  String get demoPrintMark;
+
+  /// No description provided for @supportFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Support file'**
+  String get supportFile;
+
+  /// No description provided for @supportFileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This is everything in the file. It has versions and errors, but no customers, prices or sales. Send it only to the app maker.'**
+  String get supportFileHint;
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// No description provided for @notInLibraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer in the library ({count})'**
+  String notInLibraryTitle(String count);
+
+  /// No description provided for @notInLibraryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They stay in your stock list as they are.'**
+  String get notInLibraryHint;
 }
 
 class _AppLocalizationsDelegate

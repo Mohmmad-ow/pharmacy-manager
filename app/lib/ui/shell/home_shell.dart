@@ -10,7 +10,10 @@ import '../common/common.dart';
 import '../common/pharmacy_logo.dart';
 import '../l10n/app_localizations.dart';
 import '../pricing/rates_screen.dart';
+import '../labels/label_screen.dart';
+import '../library/library_screen.dart';
 import '../printing/printer_settings_card.dart';
+import '../support/support_tile.dart';
 import '../purchasing/receive_screen.dart';
 import '../sales/sales_history_screen.dart';
 import '../sales/sell_screen.dart';
@@ -373,14 +376,44 @@ class _SettingsPane extends StatelessWidget {
           ReadableWidth(
             maxWidth: 640,
             child: Card(
-              child: ListTile(
-                key: const Key('open-rates'),
-                leading: const Icon(Icons.currency_exchange),
-                title: Text(l.openRates),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const RatesScreen()),
-                ),
+              child: Column(
+                children: [
+                  if (context.services.library != null)
+                    ListTile(
+                      key: const Key('open-library'),
+                      leading: const Icon(Icons.menu_book_outlined),
+                      title: Text(l.medicineLibrary),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const LibraryScreen(),
+                        ),
+                      ),
+                    ),
+                  ListTile(
+                    key: const Key('open-labels'),
+                    leading: const Icon(Icons.label_outline),
+                    title: Text(l.instructionLabel),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const LabelScreen(),
+                      ),
+                    ),
+                  ),
+                  const SupportTile(),
+                  ListTile(
+                    key: const Key('open-rates'),
+                    leading: const Icon(Icons.currency_exchange),
+                    title: Text(l.openRates),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const RatesScreen(),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

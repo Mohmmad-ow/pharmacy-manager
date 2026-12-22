@@ -49,7 +49,7 @@ Encoding: CBOR payload + 64-byte Ed25519 signature, Base32 encoded and also offe
 - The app never stops working when `support_until` passes; only library updates stop.
 - A copied activation code fails on another device because its device code differs.
 - Reinstalling on the same device after a wipe creates a new install ID, so it needs a new code. The licensing tool keeps a record per pharmacy so staff can reissue quickly.
-- **Demo mode** runs without activation, with made-up data, and refuses real sales and backups.
+- **Demo mode** runs without activation, with made-up data, and makes no backups. It cannot stand in for a real pharmacy: its data starts over every time it is opened, and everything it prints is marked as a demo.
 
 ## Licensing tool
 
@@ -59,7 +59,7 @@ A small command-line tool in `tools/licensing/` (Go), later with a simple web pa
 license keygen                       # once; refuses to overwrite existing keys
 license issue --device 7KQ2-M9XA-4TPC-HW3D --pharmacy "صيدلية النور" --edition offline --support-until 2027-12-31 --qr code.png
 license list --pharmacy <pharmacy name or id>
-license sign-library library-2027-01.db   # writes library-2027-01.db.sig
+license sign-library library-2027-01.db   # writes library-2027-01.phlib
 license recover --slot <recovery request>  # or --backup file.phbk
 ```
 

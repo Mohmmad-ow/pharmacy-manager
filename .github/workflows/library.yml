@@ -1,0 +1,19 @@
+name: Library scripts
+
+on:
+  push:
+    branches: [main]
+    paths: ['library/**', '.github/workflows/library.yml']
+  pull_request:
+    paths: ['library/**', '.github/workflows/library.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Library build and check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m unittest discover library

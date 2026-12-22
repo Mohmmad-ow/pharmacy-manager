@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"crypto/ed25519"
-	"encoding/base64"
 	"os"
 	"path/filepath"
 	"strings"
@@ -66,14 +65,24 @@ func TestCommands(t *testing.T) {
 	}
 
 	lib := filepath.Join(dir, "library.db")
-	os.WriteFile(lib, []byte("library contents"), 0o644)
+	if err := os.WriteFile(lib, []byte("not a database"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := runSignLibrary([]string{"-keys", kd, lib}, &out); err == nil {
+		t.Fatal("signed a file that is not a database")
+	}
+	content := []byte("SQLite format 3\x00 and the rest")
+	if err := os.WriteFile(lib, content, 0o644); err != nil {
+		t.Fatal(err)
+	}
 	if err := runSignLibrary([]string{"-keys", kd, lib}, &out); err != nil {
 		t.Fatal(err)
 	}
-	sigText, _ := os.ReadFile(lib + ".sig")
-	sig, _ := base64.StdEncoding.DecodeString(strings.TrimSpace(string(sigText)))
-	digest := sha256Sum([]byte("library contents"))
-	if !ed25519.Verify(s.SigningPublic(), LibraryMessage(digest), sig) {
+	signed, _ := os.ReadFile(filepath.Join(dir, "library.phlib"))
+	if string(signed[:4]) != "PHLB" || !bytes.Equal(signed[68:], content) {
+		t.Fatal("signed library layout is wrong")
+	}
+	if !ed25519.Verify(s.SigningPublic(), LibraryMessage(sha256Sum(content)), signed[4:68]) {
 		t.Fatal("library signature does not verify")
 	}
 

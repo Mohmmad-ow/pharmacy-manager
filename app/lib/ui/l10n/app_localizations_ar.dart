@@ -1525,4 +1525,224 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get openApp => 'فتح التطبيق';
+
+  @override
+  String get medicineLibrary => 'مكتبة الأدوية';
+
+  @override
+  String get noLibrary => 'لا توجد مكتبة أدوية بعد';
+
+  @override
+  String get noLibraryHint =>
+      'حمّل ملف المكتبة الذي استلمته، مثلاً من ذاكرة USB. بعدها تُضاف الأدوية الجديدة وتفاصيلها جاهزة.';
+
+  @override
+  String libraryVersion(String version, String count) {
+    return 'الإصدار $version · عدد الأدوية $count';
+  }
+
+  @override
+  String get libraryLoadFile => 'تحميل من ملف';
+
+  @override
+  String get libraryCheckOnline => 'التحقق عبر الإنترنت';
+
+  @override
+  String get librarySupportEnded =>
+      'انتهت فترة الدعم، لذا توقفت التحديثات عبر الإنترنت. كل شيء آخر يستمر بالعمل.';
+
+  @override
+  String get libraryUpToDate => 'لديك أحدث إصدار من المكتبة';
+
+  @override
+  String libraryLoaded(String updated, String differences) {
+    return 'تم تحميل المكتبة. أدوية محدّثة: $updated. للمراجعة: $differences.';
+  }
+
+  @override
+  String get libraryUnreadable => 'هذا ليس ملف مكتبة أو أنه تالف.';
+
+  @override
+  String get libraryBadSignature =>
+      'هذا الملف ليس منا أو تم تغييره، ولم يُحمّل.';
+
+  @override
+  String get libraryNewerFormat =>
+      'هذه المكتبة تحتاج إلى إصدار أحدث من التطبيق.';
+
+  @override
+  String get libraryOlder => 'هذه المكتبة أقدم من الموجودة لديك.';
+
+  @override
+  String get libraryOffline =>
+      'تعذّر التحقق من التحديثات. حاول عند توفر الإنترنت أو حمّل ملفاً.';
+
+  @override
+  String differencesTitle(String count) {
+    return 'للمراجعة ($count)';
+  }
+
+  @override
+  String get differencesHint =>
+      'عدّلتَ هذه القيم وتغيّرت في المكتبة أيضاً. تبقى قيمك حتى تختار.';
+
+  @override
+  String get mineValue => 'قيمتك';
+
+  @override
+  String get libraryValue => 'المكتبة';
+
+  @override
+  String get keepMine => 'أبقِ قيمتي';
+
+  @override
+  String get takeLibrary => 'خذ قيمة المكتبة';
+
+  @override
+  String get keepAllMine => 'أبقِ كل قيمي';
+
+  @override
+  String get takeAllLibrary => 'خذ كل قيم المكتبة';
+
+  @override
+  String resolveAllConfirm(String count) {
+    return 'هذا يحسم كل الاختلافات ($count) دفعة واحدة.';
+  }
+
+  @override
+  String get officialPriceUnit => 'السعر الرسمي (للوحدة)';
+
+  @override
+  String get addFromLibrary => 'إضافة من المكتبة';
+
+  @override
+  String get librarySearch => 'الاسم أو الاسم العلمي أو الباركود';
+
+  @override
+  String get notInLibraryQuickAdd => 'غير موجود: إضافة سريعة';
+
+  @override
+  String get alreadyInStockList => 'هذا الدواء موجود في قائمة مخزونك';
+
+  @override
+  String get packPriceRequired => 'أدخل سعر العلبة';
+
+  @override
+  String get minPacksInvalid => 'أدخل الحد الأدنى كعدد صحيح من العلب';
+
+  @override
+  String get minPacks => 'الحد الأدنى للمخزون بالعلب (اختياري)';
+
+  @override
+  String referencePrice(String price) {
+    return 'السعر المرجعي: $price';
+  }
+
+  @override
+  String get instructionLabel => 'ملصق تعليمات الدواء';
+
+  @override
+  String get quickTemplates => 'قوالب سريعة';
+
+  @override
+  String get onceDaily => 'مرة في اليوم';
+
+  @override
+  String get twiceDailyAfterFood => 'مرتان في اليوم بعد الأكل';
+
+  @override
+  String get threeTimesDaily => 'ثلاث مرات في اليوم';
+
+  @override
+  String get patientOptional => 'اسم المريض (اختياري)';
+
+  @override
+  String get dose => 'الجرعة';
+
+  @override
+  String get doseHint => 'كما يكتبها الصيدلي';
+
+  @override
+  String get timeMorning => 'صباحاً';
+
+  @override
+  String get timeNoon => 'ظهراً';
+
+  @override
+  String get timeEvening => 'مساءً';
+
+  @override
+  String get timeNight => 'ليلاً';
+
+  @override
+  String get foodAny => 'الأكل: غير محدد';
+
+  @override
+  String get foodBefore => 'قبل الأكل';
+
+  @override
+  String get foodWith => 'مع الأكل';
+
+  @override
+  String get foodAfter => 'بعد الأكل';
+
+  @override
+  String get durationDays => 'عدد الأيام (اختياري)';
+
+  @override
+  String forDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'لمدة $n يوماً',
+      few: 'لمدة $n أيام',
+      two: 'لمدة يومين',
+      one: 'لمدة يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get labelEmpty => 'اكتب جرعة أو وقتاً أو ملاحظة أولاً';
+
+  @override
+  String get saveAsMedicineDefault => 'حفظ لهذا الدواء';
+
+  @override
+  String get saveAsTemplate => 'حفظ كقالب';
+
+  @override
+  String get templateName => 'اسم القالب';
+
+  @override
+  String deleteTemplateConfirm(String title) {
+    return 'حذف القالب «$title»؟';
+  }
+
+  @override
+  String get labelForWhich => 'ملصق لأي دواء؟';
+
+  @override
+  String get demoPrintMark => 'تجريبي · ليس وصلاً حقيقياً';
+
+  @override
+  String get supportFile => 'ملف الدعم';
+
+  @override
+  String get supportFileHint =>
+      'هذا كل ما في الملف: إصدارات وأخطاء، بلا زبائن أو أسعار أو مبيعات. أرسله إلى صانع التطبيق فقط.';
+
+  @override
+  String get yes => 'نعم';
+
+  @override
+  String get no => 'لا';
+
+  @override
+  String notInLibraryTitle(String count) {
+    return 'لم تعد في المكتبة ($count)';
+  }
+
+  @override
+  String get notInLibraryHint => 'تبقى في قائمة مخزونك كما هي.';
 }

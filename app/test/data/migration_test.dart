@@ -2,7 +2,7 @@
 // database (the M2 release) and opens it with the current code.
 import 'dart:io';
 
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pharmacy_manager/data/db/app_database.dart';
@@ -25,7 +25,7 @@ void main() {
   setUp(() => dir = Directory.systemTemp.createTempSync('pm_mig_'));
   tearDown(() => dir.deleteSync(recursive: true));
 
-  test('schema 1 → 2 keeps data and adds the M3 tables', () async {
+  test('schema 1 → 3 keeps data and adds the M3 and M5 parts', () async {
     final f = File('${dir.path}/pharmacy.db');
 
     // Create the current schema, then strip what schema 2 added so the file
@@ -38,6 +38,8 @@ void main() {
       'DROP TABLE day_closes',
       'DROP INDEX idx_movements_created',
       'ALTER TABLE medicines DROP COLUMN incomplete',
+      'ALTER TABLE medicines DROP COLUMN library_base',
+      'ALTER TABLE medicines DROP COLUMN library_removed',
       'ALTER TABLE expenses DROP COLUMN from_cash',
       'ALTER TABLE expenses DROP COLUMN user_id',
       'PRAGMA user_version = 1',
@@ -60,11 +62,13 @@ void main() {
     db = open(f);
     addTearDown(db.close);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.first, 2);
+    expect(version.data.values.first, 3);
 
     final m = await db.select(db.medicines).getSingle();
     expect(m.tradeNameEn, 'Amoxil');
     expect(m.incomplete, isFalse);
+    expect(m.libraryBase, isNull);
+    expect(m.libraryRemoved, isFalse);
     final e = await db.select(db.expenses).getSingle();
     expect(e.fromCash, isTrue);
     expect(e.userId, 'owner');

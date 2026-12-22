@@ -40,7 +40,7 @@ class AppDatabase extends _$AppDatabase {
   int get schemaVersion => currentSchema;
 
   /// The schema this build writes; restore refuses newer backups.
-  static const currentSchema = 2;
+  static const currentSchema = 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -59,6 +59,11 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(dayCloses);
         await customStatement(_idxMovementsCreated);
         await customStatement(_idxExtraBarcodes);
+      }
+      // 2 → 3 (M5): medicine library.
+      if (from < 3) {
+        await m.addColumn(medicines, medicines.libraryBase);
+        await m.addColumn(medicines, medicines.libraryRemoved);
       }
     },
     beforeOpen: (details) async {

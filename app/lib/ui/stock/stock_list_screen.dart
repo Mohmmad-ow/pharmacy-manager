@@ -6,7 +6,7 @@ import '../services_scope.dart';
 import '../theme/app_theme.dart';
 import 'medicine_detail_screen.dart';
 import 'medicine_form_screen.dart';
-import 'quick_add.dart';
+import '../library/add_from_library.dart';
 
 /// Medicines and stock (F06): search, filters, and stock per medicine.
 class StockListScreen extends StatefulWidget {
@@ -73,7 +73,7 @@ class _StockListScreenState extends State<StockListScreen> {
             key: const Key('quick-add'),
             heroTag: 'quick-add',
             onPressed: () async {
-              await showQuickAdd(context);
+              await showAddMedicine(context);
             },
             icon: const Icon(Icons.bolt),
             label: Text(l.quickAdd),
