@@ -8,11 +8,13 @@ import 'data/backup/backup_service.dart';
 import 'data/db/app_database.dart' hide KeySlot;
 import 'data/db/connection.dart';
 import 'data/dev/demo_seed.dart';
+import 'data/library/library_store.dart';
 import 'data/printing/receipt_printer.dart';
 import 'data/repositories/drift_accounts_repository.dart';
 import 'data/repositories/drift_audit_log_repository.dart';
 import 'data/repositories/drift_catalogue_repository.dart';
 import 'data/repositories/drift_day_close_repository.dart';
+import 'data/repositories/drift_library_repository.dart';
 import 'data/repositories/drift_movement_repository.dart';
 import 'data/repositories/drift_pricing_repository.dart';
 import 'data/repositories/drift_purchase_repository.dart';
@@ -22,9 +24,11 @@ import 'data/repositories/drift_stock_report_repository.dart';
 import 'data/repositories/drift_user_repository.dart';
 import 'domain/catalogue/catalogue.dart' show isoDate;
 import 'domain/device_context.dart';
+import 'domain/library/library.dart';
 import 'domain/repositories.dart';
 import 'domain/users/users.dart';
 import 'security/key_slots.dart';
+import 'security/public_keys.dart';
 import 'security/vault.dart';
 
 /// Everything screens need, built once at start-up (the composition root).
@@ -44,6 +48,8 @@ class AppServices {
     required this.movements,
     required this.audit,
     required this.settings,
+    required this.libraryLinks,
+    this.library,
     this.backups,
     this.vault,
     this.dataKey,
@@ -60,6 +66,7 @@ class AppServices {
     Future<List<KeySlot>> Function()? backupSlots,
     Vault? vault,
     Uint8List? dataKey,
+    LibraryStore? library,
     bool demo = false,
   }) {
     final movements = DriftMovementRepository(db, ctx);
@@ -95,6 +102,8 @@ class AppServices {
       movements: movements,
       audit: audit,
       settings: settings,
+      libraryLinks: DriftLibraryRepository(db, ctx, catalogue, audit),
+      library: library,
       backups: backups,
       vault: vault,
       dataKey: dataKey,
@@ -117,6 +126,18 @@ class AppServices {
   final MovementRepository movements;
   final AuditLogRepository audit;
   final SettingsRepository settings;
+  final LibraryRepository libraryLinks;
+
+  /// The installed medicine library (F13); null in demo mode and in tests
+  /// that do not need it.
+  final LibraryStore? library;
+
+  /// Verifies and installs a library file, then applies the merge rules to
+  /// the pharmacy's medicines. Loading the same file again is safe.
+  Future<LibraryMergeResult> installLibrary(Uint8List bytes) async {
+    final lib = await library!.install(bytes);
+    return libraryLinks.merge(lib.items, userId: userId);
+  }
 
   /// Backups on this device (F16). Null in tests that do not need them.
   final BackupService? backups;
@@ -177,6 +198,7 @@ Future<AppServices> openAppServices(Vault vault, Uint8List dataKey) async {
     backupSlots: () async => (await vault.keys()).forBackup,
     vault: vault,
     dataKey: dataKey,
+    library: LibraryStore(vault.dir, publicKey: hexBytes(signingPublicKeyHex)),
   );
 }
 

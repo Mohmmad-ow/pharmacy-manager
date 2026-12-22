@@ -7,6 +7,7 @@ import 'accounts/accounts.dart';
 import 'audit/audit_entry.dart';
 import 'catalogue/catalogue.dart';
 import 'close/day_close.dart';
+import 'library/library.dart';
 import 'money/money.dart';
 import 'purchasing/purchase.dart';
 import 'sales/receipt.dart';
@@ -121,6 +122,42 @@ abstract interface class CatalogueRepository {
 
   /// How many medicines still need details, for the Today screen.
   Stream<int> watchNeedsDetailsCount();
+}
+
+/// The pharmacy's medicines that come from the medicine library (F13, D19).
+abstract interface class LibraryRepository {
+  /// The pharmacy's medicine that came from library item [libraryId].
+  Future<String?> medicineFor(String libraryId);
+
+  /// Adds [item] with the pharmacy's own [packPrice] and minimum stock.
+  /// [scannedCode] is linked too. Returns the medicine's ID; throws a
+  /// [StateError] when a barcode already belongs to another medicine.
+  Future<String> add(
+    LibraryItem item, {
+    required Iqd packPrice,
+    int minPacks = 0,
+    String? scannedCode,
+    required String userId,
+  });
+
+  /// Applies a new library: takes values the pharmacy never edited, completes
+  /// quick-added medicines found by barcode, and marks removed ones.
+  Future<LibraryMergeResult> merge(
+    List<LibraryItem> items, {
+    required String userId,
+  });
+
+  /// Values where the pharmacy's edit and the library's change differ.
+  Future<List<LibraryDifference>> differences(List<LibraryItem> items);
+
+  /// Settles [differences]: takes the library's values or keeps the
+  /// pharmacy's. A kept value is not asked about again until the library
+  /// changes it once more.
+  Future<void> resolve(
+    List<LibraryDifference> differences, {
+    required bool takeLibrary,
+    required String userId,
+  });
 }
 
 /// Receiving supplier invoices (F06).

@@ -54,6 +54,8 @@ erDiagram
 | price_iqd | INTEGER | Pharmacy's selling price per base unit |
 | official_price_iqd | INTEGER NULL | Ministry price per base unit, if known |
 | price_source | TEXT | `library`, `manual` or `rule` |
+| library_base | TEXT NULL | Library values last accepted or turned down, as JSON; tells an untouched value from an edited one |
+| library_removed | INTEGER | 1 when the latest library no longer has this medicine |
 | incomplete | BOOLEAN | Set by quick add until scientific name, strength and form are filled (D19) |
 | version, deleted_at, timestamps | | See conventions |
 
