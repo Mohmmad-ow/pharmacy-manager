@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/catalogue/catalogue.dart';
+import '../../domain/catalogue/gs1.dart';
 import '../../domain/money/money.dart';
 import '../common/common.dart';
 import '../format/format.dart';
 import '../library/add_from_library.dart';
 import '../purchasing/receive_screen.dart' show pickMedicine;
+import '../scan/code_scanner.dart';
 import '../services_scope.dart';
 import '../theme/app_theme.dart';
 
@@ -223,6 +225,10 @@ class _QuickAddDialogState extends State<_QuickAddDialog> {
                 decoration: InputDecoration(
                   labelText: l.barcode,
                   prefixIcon: const Icon(Icons.qr_code_scanner),
+                  suffixIcon: ScanButton.suffix(
+                    key: const Key('quick-camera'),
+                    onCode: (v) => _barcode.text = productCodeOf(v),
+                  ),
                 ),
               ),
               const SizedBox(height: 12),

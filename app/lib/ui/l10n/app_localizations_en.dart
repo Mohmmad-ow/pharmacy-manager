@@ -1766,4 +1766,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get printerRefused =>
       'Windows could not send this to the printer. Print again, or restart the printer.';
+
+  @override
+  String get scanWithCamera => 'Scan with the camera';
+
+  @override
+  String get scanLight => 'Light';
+
+  @override
+  String get scanAimPack => 'Hold the barcode on the pack inside the frame';
+
+  @override
+  String get scanAimQr => 'Hold the activation QR code inside the frame';
+
+  @override
+  String get cameraDenied =>
+      'The camera is not allowed for this app. Allow it in the device\'s settings, then try again.';
+
+  @override
+  String get cameraInUse =>
+      'Another app is using the camera. Close it, then try again.';
+
+  @override
+  String get cameraMissing =>
+      'No camera was found on this device. Type the code instead.';
+
+  @override
+  String get cameraFailed =>
+      'The camera stopped working. Try again, or type the code instead.';
+
+  @override
+  String get scanRetry => 'Try again';
 }

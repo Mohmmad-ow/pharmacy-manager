@@ -200,7 +200,7 @@ class _RatesScreenState extends State<RatesScreen> {
                         ),
                         title: Text(
                           '${medicineName(context, i.nameAr, i.nameEn)} '
-                          '${i.strength}',
+                          '\u2066${i.strength}\u2069',
                         ),
                         subtitle: i.boughtInUsd
                             ? Text(

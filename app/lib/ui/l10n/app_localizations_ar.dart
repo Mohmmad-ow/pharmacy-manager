@@ -1779,4 +1779,34 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get printerRefused =>
       'تعذّر على ويندوز الإرسال إلى الطابعة. اطبع مجدداً أو أعد تشغيلها.';
+
+  @override
+  String get scanWithCamera => 'المسح بالكاميرا';
+
+  @override
+  String get scanLight => 'الإضاءة';
+
+  @override
+  String get scanAimPack => 'ضع باركود العلبة داخل الإطار';
+
+  @override
+  String get scanAimQr => 'ضع رمز QR الخاص بالتفعيل داخل الإطار';
+
+  @override
+  String get cameraDenied =>
+      'لا يملك التطبيق إذن استخدام الكاميرا. اسمح به من إعدادات الجهاز ثم حاول مجدداً.';
+
+  @override
+  String get cameraInUse => 'تطبيق آخر يستخدم الكاميرا. أغلقه ثم حاول مجدداً.';
+
+  @override
+  String get cameraMissing =>
+      'لم يتم العثور على كاميرا في هذا الجهاز. اكتب الرمز بدلاً من ذلك.';
+
+  @override
+  String get cameraFailed =>
+      'توقفت الكاميرا عن العمل. حاول مجدداً أو اكتب الرمز بدلاً من ذلك.';
+
+  @override
+  String get scanRetry => 'حاول مجدداً';
 }

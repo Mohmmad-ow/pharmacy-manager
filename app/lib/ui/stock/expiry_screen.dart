@@ -51,7 +51,7 @@ class _ExpiryScreenState extends State<ExpiryScreen> {
       context,
       message: l.writeOffConfirm(
         stockText(context, e.stock, e.baseUnit, null),
-        '${medicineName(context, e.medicineNameAr, e.medicineNameEn)} ${e.strength}',
+        '${medicineName(context, e.medicineNameAr, e.medicineNameEn)} \u2066${e.strength}\u2069',
         e.batchNo,
       ),
       confirmLabel: l.writeOff,
@@ -72,7 +72,7 @@ class _ExpiryScreenState extends State<ExpiryScreen> {
     final b = StringBuffer(l.expiryShareTitle(_label(_window)))..writeln();
     for (final e in items) {
       b.writeln(
-        '• ${medicineName(context, e.medicineNameAr, e.medicineNameEn)} ${e.strength} — '
+        '• ${medicineName(context, e.medicineNameAr, e.medicineNameEn)} \u2066${e.strength}\u2069 — '
         '${l.batchNo} ${e.batchNo} — ${f.date(e.expiry)} — '
         '${stockText(context, e.stock, e.baseUnit, null)}'
         '${e.supplierName == null ? '' : ' — ${e.supplierName}'}',
