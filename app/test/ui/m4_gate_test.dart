@@ -9,8 +9,11 @@ import 'package:pharmacy_manager/security/key_slots.dart';
 import 'package:pharmacy_manager/security/public_keys.dart';
 import 'package:pharmacy_manager/security/vault.dart';
 import 'package:pharmacy_manager/ui/gate/app_gate.dart';
+import 'package:pharmacy_manager/ui/scan/code_scanner.dart';
 import 'package:pharmacy_manager/ui/theme/app_theme.dart';
 import 'package:pharmacy_manager/ui/theme/prefs_store.dart';
+
+import '../support/fake_scanner.dart';
 
 // RFC 8032 test key 1: a test key only.
 const _seed =
@@ -90,6 +93,7 @@ void main() {
 
   testWidgets('activation: device code, a code for another device, '
       'then the setup choice', (t) async {
+    final camera = useFakeScanner();
     t.view.physicalSize = const Size(1400, 1000);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -121,10 +125,12 @@ void main() {
     await idle(t);
     expect(find.text('This does not look like an activation code.'), findsOne);
 
-    await t.enterText(find.byKey(const Key('activation-code')), other);
-    await t.tap(find.byKey(const Key('activate')));
+    // Scanning the QR code fills the field and activates in one step.
+    camera.next = other;
+    await t.tap(find.byKey(const Key('activation-camera')));
     await idle(t);
     expect(find.textContaining('made for another device'), findsOneWidget);
+    expect(camera.targets, [ScanTarget.activation]);
 
     await t.enterText(find.byKey(const Key('activation-code')), good);
     await t.tap(find.byKey(const Key('activate')));

@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/catalogue/catalogue.dart';
+import '../../domain/catalogue/gs1.dart';
 import '../../domain/money/money.dart';
 import '../common/common.dart';
 import '../format/format.dart';
+import '../scan/code_scanner.dart';
 import '../services_scope.dart';
 
 /// Add or edit a medicine and its sale units (F06).
@@ -207,12 +209,13 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
       bool required = false,
       TextDirection? dir,
       bool enabled = true,
+      Widget? suffix,
     }) => TextFormField(
       controller: c,
       enabled: enabled,
       textDirection: dir,
       keyboardType: number ? TextInputType.number : null,
-      decoration: InputDecoration(labelText: label),
+      decoration: InputDecoration(labelText: label, suffixIcon: suffix),
       validator: number
           ? (v) => _number(v, required: required)
           : required
@@ -320,6 +323,10 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
                       l.barcode,
                       number: false,
                       dir: TextDirection.ltr,
+                      suffix: ScanButton.suffix(
+                        key: const Key('form-camera'),
+                        onCode: (v) => _barcode.text = productCodeOf(v),
+                      ),
                     ),
                   ]),
                   const SizedBox(height: 12),

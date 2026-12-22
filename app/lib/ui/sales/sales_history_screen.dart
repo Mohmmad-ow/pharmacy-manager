@@ -236,7 +236,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
                           ListTile(
                             title: Text(
                               '${medicineName(context, x.nameAr, x.nameEn)} '
-                              '${x.strength}',
+                              '\u2066${x.strength}\u2069',
                             ),
                             subtitle: Text(
                               [
@@ -353,7 +353,7 @@ class _ReturnDialogState extends State<_ReturnDialog> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(
-                    '${medicineName(context, x.nameAr, x.nameEn)} ${x.strength}',
+                    '${medicineName(context, x.nameAr, x.nameEn)} \u2066${x.strength}\u2069',
                   ),
                   subtitle: Text(
                     '${f.number(x.returnable)} ${unitLabel(l, x.unit.name)} · '

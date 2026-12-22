@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/library/library_store.dart';
 import '../../domain/catalogue/catalogue.dart';
+import '../../domain/catalogue/gs1.dart';
 import '../../domain/library/library.dart';
 import '../../domain/money/money.dart';
 import '../common/common.dart';
 import '../format/format.dart';
+import '../scan/code_scanner.dart';
 import '../services_scope.dart';
 import '../stock/quick_add.dart';
 import '../theme/app_theme.dart';
@@ -22,7 +24,12 @@ Future<MedicineSummary?> showAddMedicine(BuildContext context) async {
   );
   if (!context.mounted || picked == null) return null;
   if (picked is LibraryItem) return addLibraryItem(context, picked);
-  return showQuickAdd(context, name: picked as String);
+  // A code the library does not have is the new medicine's barcode, not its
+  // name.
+  final text = picked as String;
+  return RegExp(r'^\d{6,}$').hasMatch(text)
+      ? showQuickAdd(context, barcode: text)
+      : showQuickAdd(context, name: text);
 }
 
 /// The library item with this barcode, if a library is loaded.
@@ -63,7 +70,22 @@ class _LibrarySearch extends StatefulWidget {
 
 class _LibrarySearchState extends State<_LibrarySearch> {
   static const _shown = 100;
+  final _search = TextEditingController();
   String _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _onCamera(String raw) {
+    final code = productCodeOf(raw);
+    final known = widget.library.byCode(code);
+    if (known != null) return Navigator.pop(context, known);
+    _search.text = code;
+    setState(() => _query = code);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -83,10 +105,15 @@ class _LibrarySearchState extends State<_LibrarySearch> {
           children: [
             TextField(
               key: const Key('library-search'),
+              controller: _search,
               autofocus: true,
               decoration: InputDecoration(
                 labelText: l.librarySearch,
                 prefixIcon: const Icon(Icons.search),
+                suffixIcon: ScanButton.suffix(
+                  key: const Key('library-camera'),
+                  onCode: _onCamera,
+                ),
               ),
               onChanged: (v) => setState(() => _query = v),
               onSubmitted: (_) {

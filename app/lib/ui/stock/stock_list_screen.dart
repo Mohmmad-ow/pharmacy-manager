@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/catalogue/catalogue.dart';
+import '../../domain/catalogue/gs1.dart';
 import '../common/common.dart';
+import '../scan/code_scanner.dart';
 import '../services_scope.dart';
 import '../theme/app_theme.dart';
 import 'medicine_detail_screen.dart';
@@ -101,7 +103,13 @@ class _StockListScreenState extends State<StockListScreen> {
                       prefixIcon: const Icon(Icons.search),
                       hintText: l.searchMedicines,
                       suffixIcon: _search.text.isEmpty
-                          ? null
+                          ? ScanButton.suffix(
+                              key: const Key('stock-camera'),
+                              onCode: (v) {
+                                _search.text = productCodeOf(v);
+                                _refresh();
+                              },
+                            )
                           : IconButton(
                               icon: const Icon(Icons.clear),
                               onPressed: () {

@@ -10,12 +10,28 @@ A running log of what was built, what was decided along the way and what was lea
 | Design prototype | Done | [#54](https://github.com/Mohmmad-ow/pharmacy-manager/pull/54), merged |
 | M0 · Foundations | Done | [#55](https://github.com/Mohmmad-ow/pharmacy-manager/pull/55), merged |
 | M1 · Catalogue & stock | Done | [#56](https://github.com/Mohmmad-ow/pharmacy-manager/pull/56), merged |
-| M2 · Sales counter | Done; camera scanning and USB/Bluetooth printers left | [#57](https://github.com/Mohmmad-ow/pharmacy-manager/pull/57), merged |
+| M2 · Sales counter | Done; camera scanning to try on a real tablet, USB/Bluetooth printers to try (#58, #59) | [#57](https://github.com/Mohmmad-ow/pharmacy-manager/pull/57), merged |
 | M3 · Suppliers, customers & close | Done; pack codes to check with real packs and a scanner | [#67](https://github.com/Mohmmad-ow/pharmacy-manager/pull/67), merged |
 | M4 · Security & backup | Built; real plug-pull runs left (#29); production keys before release | [#68](https://github.com/Mohmmad-ow/pharmacy-manager/pull/68), merged |
 | M5 · Library, labels & demo | Built with a made-up sample; the real medicine list waits for #51 | [#69](https://github.com/Mohmmad-ow/pharmacy-manager/pull/69), merged |
 
 ---
+
+## 2026-12-22 · Camera scanning on Android
+
+Branch `feature/M2-camera-scan`. Covers the camera part of #14.
+
+- **Where:** a camera button in the code fields of the counter, receiving, the stock list, quick add, the medicine form and the library search, and on the activation page, which reads the QR code and activates in one step. It shows on Android only; Windows PCs use USB or Bluetooth scanners.
+- **How:** `flutter_zxing` 4.2, on the device only (D24). A scan gives the same text a USB scanner would type, so it goes through the same code as before.
+- **2D codes at the counter:** the counter now also understands a pack's GS1 DataMatrix (product only); before, only receiving did. This helps USB scanners too.
+- **Permissions:** camera only, asked for on the first scan. The camera plugin also asks for the microphone and storage; the manifest removes both. Tablets without a camera can still install the app.
+- **Fixed in passing:** the strength was shown as "mg 500" in Arabic in the cart, receipts, returns, repricing and the expiry list; the unit menu on the receiving screen was too narrow.
+- **Checked:** barcodes, a DataMatrix and a QR code drawn and read back by the real engine in tests. On the Android emulator, the live camera read a sample EAN-13 from a virtual wall: unknown code, link to a medicine, then a second scan added a second box. Refusing the camera shows what to do.
+
+### Still to do
+
+- Try it on a real tablet with real packs: small and shiny DataMatrix codes, poor light, and the light button.
+- Search speed on 20,000 items (the last part of #14).
 
 ## 2026-12-22 · Printing: per-device printer and the Windows print queue
 
@@ -78,7 +94,7 @@ Branch `feature/M4-security-backup`. Covers #24–#29.
 - Replace the dev public keys in `app/lib/security/public_keys.dart` with production keys made on the owner's machine.
 - Real plug-pull runs (#29), and one manual pass through activation and setup in the Windows and Android builds.
 - Print the logo and test page on a real thermal printer (#52).
-- Scanning the activation code with the camera waits for camera scanning (left over from M2); for now it is pasted.
+- ~~Scanning the activation code with the camera~~: done on 2026-12-22 on Android.
 
 ---
 

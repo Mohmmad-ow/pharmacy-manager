@@ -18,6 +18,7 @@ import '../common/common.dart';
 import '../common/pharmacy_logo.dart';
 import '../l10n/app_localizations.dart';
 import '../printing/printer_settings_card.dart';
+import '../scan/code_scanner.dart';
 import '../services_scope.dart';
 import '../theme/app_theme.dart';
 import '../theme/prefs_store.dart';
@@ -269,6 +270,14 @@ class _ActivationScreenState extends State<ActivationScreen> {
           decoration: InputDecoration(
             labelText: l.activationCode,
             helperText: l.activationCodeHint,
+            suffixIcon: ScanButton.suffix(
+              key: const Key('activation-camera'),
+              target: ScanTarget.activation,
+              onCode: (v) {
+                _code.text = v;
+                if (!_busy) _activate();
+              },
+            ),
           ),
         ),
         ErrorLine(_error),

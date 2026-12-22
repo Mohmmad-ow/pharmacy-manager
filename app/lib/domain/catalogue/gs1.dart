@@ -158,6 +158,14 @@ bool gtinCheckDigitOk(String gtin) {
   return (10 - sum % 10) % 10 == gtin.codeUnitAt(gtin.length - 1) - 48;
 }
 
+/// The product code in a scan: the GTIN of a GS1 code, written as the EAN-13
+/// printed on the pack when it is one, or the scan itself.
+String productCodeOf(String raw) {
+  final gtin = parseGs1(raw)?.gtin;
+  if (gtin == null) return raw.trim();
+  return gtin.startsWith('0') ? gtin.substring(1) : gtin;
+}
+
 /// Whether two scanned codes are the same product: equal text, or the same
 /// GTIN written with a different number of leading zeros (EAN-13 inside a
 /// GTIN-14, for example).

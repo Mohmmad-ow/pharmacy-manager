@@ -8,6 +8,7 @@ import '../../domain/repositories.dart';
 import '../common/common.dart';
 import '../format/format.dart';
 import '../library/add_from_library.dart';
+import '../scan/code_scanner.dart';
 import '../services_scope.dart';
 import '../stock/quick_add.dart';
 import '../theme/app_theme.dart';
@@ -147,6 +148,13 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
       context.toast(l.scanFilled);
     }
     _scanFocus.requestFocus();
+  }
+
+  Future<void> _onCamera(String code) async {
+    await _onScan(code);
+    // The scan field is focused for a USB scanner's next code; after the
+    // camera that would only open the keyboard.
+    if (mounted) _scanFocus.unfocus();
   }
 
   Future<void> _addSupplier() async {
@@ -293,6 +301,10 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
           decoration: InputDecoration(
             prefixIcon: const Icon(Icons.qr_code_scanner),
             hintText: l.scanHint,
+            suffixIcon: ScanButton.suffix(
+              key: const Key('receive-camera'),
+              onCode: _onCamera,
+            ),
           ),
           onSubmitted: _onScan,
         ),
@@ -506,6 +518,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                   child: DropdownButtonFormField<String>(
                     key: ValueKey('unit-${line.medicine?.id}-$index'),
                     initialValue: line.unitId,
+                    isExpanded: true,
                     decoration: InputDecoration(labelText: l.unit),
                     items: [
                       for (final u in line.units)

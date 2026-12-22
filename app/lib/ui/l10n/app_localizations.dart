@@ -3229,6 +3229,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Windows could not send this to the printer. Print again, or restart the printer.'**
   String get printerRefused;
+
+  /// No description provided for @scanWithCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with the camera'**
+  String get scanWithCamera;
+
+  /// No description provided for @scanLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get scanLight;
+
+  /// No description provided for @scanAimPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the barcode on the pack inside the frame'**
+  String get scanAimPack;
+
+  /// No description provided for @scanAimQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the activation QR code inside the frame'**
+  String get scanAimQr;
+
+  /// No description provided for @cameraDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is not allowed for this app. Allow it in the device\'s settings, then try again.'**
+  String get cameraDenied;
+
+  /// No description provided for @cameraInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Another app is using the camera. Close it, then try again.'**
+  String get cameraInUse;
+
+  /// No description provided for @cameraMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera was found on this device. Type the code instead.'**
+  String get cameraMissing;
+
+  /// No description provided for @cameraFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera stopped working. Try again, or type the code instead.'**
+  String get cameraFailed;
+
+  /// No description provided for @scanRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get scanRetry;
 }
 
 class _AppLocalizationsDelegate

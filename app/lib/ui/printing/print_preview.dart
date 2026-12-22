@@ -290,7 +290,8 @@ class ReceiptView extends StatelessWidget {
         rule,
         for (final x in r.lines) ...[
           Text(
-            '${medicineName(context, x.nameAr, x.nameEn)} ${x.strength}'.trim(),
+            '${medicineName(context, x.nameAr, x.nameEn)} \u2066${x.strength}\u2069'
+                .trim(),
             style: bold,
           ),
           row(

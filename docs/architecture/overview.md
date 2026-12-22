@@ -34,6 +34,7 @@ flowchart TB
 | Signatures | Ed25519 | Small keys and signatures for activation codes and library files |
 | Key wrapping | X25519 sealed box for the master copy; Argon2id + AES-GCM for the owner copy | See [Encryption](../security/encryption.md) |
 | Printing | Render receipt and label to an image, send as ESC/POS raster | Arabic shaping is unreliable in printer fonts |
+| Camera scanning | `flutter_zxing` (zxing-cpp) on Android | Reads barcodes, GS1 DataMatrix and QR on the device, with no Google service (D24) |
 | Cloud backend (later) | Go API with PostgreSQL | Matches the existing Go stack; see [Cloud plan](../cloud/plan.md) |
 
 Package names and versions are pinned in `pubspec.yaml` once the app code starts; this page records the decisions, not the versions.

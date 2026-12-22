@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/catalogue/catalogue.dart';
+import '../../domain/catalogue/gs1.dart';
 import '../../domain/money/money.dart';
 import '../../domain/repositories.dart';
 import '../../domain/sales/sale.dart';
@@ -8,6 +9,7 @@ import '../common/common.dart';
 import '../format/format.dart';
 import '../l10n/app_localizations.dart';
 import '../printing/print_preview.dart';
+import '../scan/code_scanner.dart';
 import '../services_scope.dart';
 import '../stock/quick_add.dart';
 import '../theme/app_theme.dart';
@@ -92,7 +94,9 @@ class _SellScreenState extends State<SellScreen> {
   /// the code and press Enter) or the only result is added to the cart.
   Future<void> _onSubmit(String v) async {
     final s = context.services;
-    final code = v.trim();
+    // A pack's 2D code also holds the batch and expiry; only the product
+    // matters here.
+    final code = productCodeOf(v);
     if (code.isEmpty) return;
     final byCode = await s.sales.findByBarcode(code, today: s.today);
     if (!mounted) return;
@@ -110,6 +114,18 @@ class _SellScreenState extends State<SellScreen> {
         await _add(m);
       }
     }
+  }
+
+  /// A code read by the camera. It stays in the search box when nothing
+  /// matches, so the empty result explains itself.
+  Future<void> _onCamera(String raw) async {
+    final code = productCodeOf(raw);
+    _search.text = code;
+    _onQuery(code);
+    await _onSubmit(code);
+    // Adding to the cart focuses the search box for the next USB scan; with
+    // the camera that would only open the keyboard over the cart.
+    if (mounted) _searchFocus.unfocus();
   }
 
   Future<void> _add(MedicineSummary m) async {
@@ -351,6 +367,7 @@ class _SellScreenState extends State<SellScreen> {
       onSubmitted: _onSubmit,
       onPick: _add,
       onClear: _clearSearch,
+      onCamera: _onCamera,
     );
     final cart = _CartPane(
       entries: _entries,
@@ -413,6 +430,7 @@ class _SearchPane extends StatelessWidget {
     required this.onSubmitted,
     required this.onPick,
     required this.onClear,
+    required this.onCamera,
   });
 
   final TextEditingController controller;
@@ -423,6 +441,7 @@ class _SearchPane extends StatelessWidget {
   final ValueChanged<String> onSubmitted;
   final ValueChanged<MedicineSummary> onPick;
   final VoidCallback onClear;
+  final ValueChanged<String> onCamera;
 
   Widget header(BuildContext context) => Padding(
     padding: const EdgeInsets.all(16),
@@ -436,7 +455,7 @@ class _SearchPane extends StatelessWidget {
         prefixIcon: const Icon(Icons.qr_code_scanner),
         hintText: context.l10n.sellSearchHint,
         suffixIcon: query.isEmpty
-            ? null
+            ? ScanButton.suffix(key: const Key('sell-camera'), onCode: onCamera)
             : IconButton(icon: const Icon(Icons.close), onPressed: onClear),
       ),
       onChanged: onChanged,
@@ -497,7 +516,7 @@ class _ResultTile extends StatelessWidget {
                 text: medicineName(context, m.tradeNameAr, m.tradeNameEn),
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
-              TextSpan(text: '  ${m.strength}'),
+              TextSpan(text: '  \u2066${m.strength}\u2069'),
             ],
           ),
         ),
@@ -776,7 +795,7 @@ class _CartTile extends StatelessWidget {
                           text: medicineName(context, line.nameAr, line.nameEn),
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
-                        TextSpan(text: '  ${line.strength}'),
+                        TextSpan(text: '  \u2066${line.strength}\u2069'),
                       ],
                     ),
                   ),
@@ -926,7 +945,7 @@ class _AlternativesDialog extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
-                      '${medicine.scientificName} · ${medicine.strength} · '
+                      '${medicine.scientificName} · \u2066${medicine.strength}\u2069 · '
                       '${medicine.form}',
                       style: TextStyle(color: t.text2),
                     ),
