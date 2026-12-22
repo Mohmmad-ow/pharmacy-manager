@@ -17,6 +17,15 @@ A running log of what was built, what was decided along the way and what was lea
 
 ---
 
+## 2026-12-22 · The counter on a phone
+
+Branch `feature/M2-phone-counter`. The keyboard used to open with the screen and leave no room for the cart.
+
+- **Keyboard:** on a phone it opens only when the search box is tapped, and stays closed after a sale. Tablets and PCs still keep the search box ready for a scanner. So does a phone with a Bluetooth scanner, once the box has been tapped.
+- **Room for the cart:** when there is little height, the discount and payment method scroll under the cart lines, and only the total and "Complete sale" stay in place. This covers small phones with the keyboard closed too.
+- **Fixed in passing:** the cart heading and price line overflowed with large text on narrow screens, and cart text touched the card's edge in Arabic.
+- **Checked:** widget tests for a phone, a small phone and a phone on its side, with the text at 150% in Arabic, and a full sale on the Android emulator. Not tried with a real phone or a Bluetooth scanner.
+
 ## 2026-12-22 · Camera scanning on Android
 
 Branch `feature/M2-camera-scan`. Covers the camera part of #14.

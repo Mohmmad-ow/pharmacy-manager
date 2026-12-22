@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/catalogue/catalogue.dart';
@@ -44,6 +45,14 @@ class _Entry {
   }
 }
 
+/// Phones show an on-screen keyboard that covers half the counter, so the
+/// search box is focused there only when the user taps it. Tablets and PCs
+/// keep it focused, ready for a USB scanner.
+bool _isPhone(BuildContext context) =>
+    (defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS) &&
+    MediaQuery.sizeOf(context).shortestSide < 600;
+
 /// The sales counter (F03, F04, F05): search or scan, build the cart, take
 /// payment, save, then print.
 class SellScreen extends StatefulWidget {
@@ -53,7 +62,7 @@ class SellScreen extends StatefulWidget {
   State<SellScreen> createState() => _SellScreenState();
 }
 
-class _SellScreenState extends State<SellScreen> {
+class _SellScreenState extends State<SellScreen> with WidgetsBindingObserver {
   final _search = TextEditingController();
   final _searchFocus = FocusNode();
   final _discount = TextEditingController();
@@ -64,8 +73,24 @@ class _SellScreenState extends State<SellScreen> {
   CustomerRef? _customer;
   bool _saving = false;
 
+  /// The on-screen keyboard was used during this sale. It stays closed while a
+  /// Bluetooth scanner is connected.
+  bool _keyboardUsed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeMetrics() {
+    if (mounted && View.of(context).viewInsets.bottom > 0) _keyboardUsed = true;
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _search.dispose();
     _searchFocus.dispose();
     _discount.dispose();
@@ -87,12 +112,20 @@ class _SellScreenState extends State<SellScreen> {
   void _clearSearch() {
     _search.clear();
     _onQuery('');
-    _searchFocus.requestFocus();
+    if (!_isPhone(context)) _searchFocus.requestFocus();
   }
 
   /// Enter in the search box: an exact barcode (keyboard-wedge scanners type
   /// the code and press Enter) or the only result is added to the cart.
   Future<void> _onSubmit(String v) async {
+    await _submit(v);
+    // Enter takes the focus away; the next scan or search needs it back.
+    if (mounted && _query.isEmpty && v.trim().isNotEmpty) {
+      _searchFocus.requestFocus();
+    }
+  }
+
+  Future<void> _submit(String v) async {
     final s = context.services;
     // A pack's 2D code also holds the batch and expiry; only the product
     // matters here.
@@ -122,7 +155,7 @@ class _SellScreenState extends State<SellScreen> {
     final code = productCodeOf(raw);
     _search.text = code;
     _onQuery(code);
-    await _onSubmit(code);
+    await _submit(code);
     // Adding to the cart focuses the search box for the next USB scan; with
     // the camera that would only open the keyboard over the cart.
     if (mounted) _searchFocus.unfocus();
@@ -322,6 +355,13 @@ class _SellScreenState extends State<SellScreen> {
       }
     }
     setState(() => _saving = true);
+    // Closing the receipt gives the focus back to the field that had it, which
+    // would reopen a phone's keyboard, even one closed with Back. With a
+    // scanner the focus is kept for the next scan.
+    if (_isPhone(context) && _keyboardUsed) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      _keyboardUsed = false;
+    }
     try {
       final id = await s.sales.commit(d, userId: s.userId, today: s.today);
       if (!mounted) return;
@@ -335,7 +375,7 @@ class _SellScreenState extends State<SellScreen> {
       });
       context.toast(l.saleSaved(context.fmt.digits(receipt.receiptNo)));
       await showReceipt(context, id);
-      _searchFocus.requestFocus();
+      if (mounted && !_isPhone(context)) _searchFocus.requestFocus();
     } on InsufficientStock catch (e) {
       if (!mounted) return;
       final entry = _entries.firstWhere(
@@ -449,7 +489,7 @@ class _SearchPane extends StatelessWidget {
       key: const Key('sell-search'),
       controller: controller,
       focusNode: focus,
-      autofocus: true,
+      autofocus: !_isPhone(context),
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         prefixIcon: const Icon(Icons.qr_code_scanner),
@@ -556,7 +596,7 @@ class _ResultTile extends StatelessWidget {
 
 // ------------------------------------------------------------------ cart
 
-class _CartPane extends StatelessWidget {
+class _CartPane extends StatefulWidget {
   const _CartPane({
     required this.entries,
     required this.draft,
@@ -594,153 +634,268 @@ class _CartPane extends StatelessWidget {
   final VoidCallback onComplete;
 
   @override
-  Widget build(BuildContext context) {
+  State<_CartPane> createState() => _CartPaneState();
+}
+
+class _CartPaneState extends State<_CartPane> {
+  /// The payment details move between two places when the keyboard opens; the
+  /// key keeps the discount field, and its focus, alive through the move.
+  final _detailsKey = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+      final short = _isPhone(context) && box.maxHeight < 480 * scale;
+      return ColoredBox(
+        color: PmTheme.of(context).tokens.surface,
+        child: short ? _short(context, box.maxHeight) : _full(context),
+      );
+    },
+  );
+
+  /// Everything pinned under the cart lines.
+  Widget _full(BuildContext context) => Column(
+    children: [
+      _header(context),
+      Expanded(
+        child: widget.entries.isEmpty
+            ? _empty(context)
+            : ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                itemCount: widget.entries.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 6),
+                itemBuilder: (_, i) => _tile(i),
+              ),
+      ),
+      const Divider(height: 1),
+      Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _details(context),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    context.l10n.total,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                Text(
+                  context.fmt.money(widget.draft.total),
+                  key: const Key('sale-total'),
+                  style: Theme.of(context).textTheme.headlineSmall
+                      ?.copyWith(fontWeight: FontWeight.w800),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              key: const Key('complete-sale'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
+              onPressed: widget.saving || widget.entries.isEmpty
+                  ? null
+                  : widget.onComplete,
+              icon: const Icon(Icons.check_circle_outline),
+              label: Text(context.l10n.completeSale),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  /// A phone with the keyboard open, or a small one: the details scroll with
+  /// the cart lines, and only the total and the button stay in place.
+  Widget _short(BuildContext context, double height) => Column(
+    children: [
+      Expanded(
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _header(context),
+              if (widget.entries.isEmpty) _empty(context),
+              for (var i = 0; i < widget.entries.length; i++)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+                  child: _tile(i),
+                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                child: _details(context),
+              ),
+            ],
+          ),
+        ),
+      ),
+      if (height >= 160) ...[
+        const Divider(height: 1),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(context.l10n.total),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        context.fmt.money(widget.draft.total),
+                        key: const Key('sale-total'),
+                        style: Theme.of(context).textTheme.titleLarge
+                            ?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton(
+                  key: const Key('complete-sale'),
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                  onPressed: widget.saving || widget.entries.isEmpty
+                      ? null
+                      : widget.onComplete,
+                  child: Text(
+                    context.l10n.completeSale,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ],
+  );
+
+  Widget _empty(BuildContext context) => EmptyState(
+    icon: Icons.shopping_basket_outlined,
+    title: context.l10n.cartEmpty,
+  );
+
+  Widget _tile(int i) {
+    final e = widget.entries[i];
+    return _CartTile(
+      index: i,
+      entry: e,
+      onChanged: widget.onChanged,
+      onRemove: () => widget.onRemove(e),
+      onUnit: (u) => widget.onUnit(e, u),
+      onBatch: () => widget.onBatch(e),
+      onPrice: () => widget.onPrice(e),
+      onSwap: () => widget.onSwap(e),
+    );
+  }
+
+  Widget _header(BuildContext context) {
     final l = context.l10n;
     final f = context.fmt;
     final t = PmTheme.of(context).tokens;
-    return Container(
-      color: t.surface,
-      child: Column(
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 4),
+      child: Row(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
-            child: Row(
-              children: [
-                Text(
-                  l.cart,
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(width: 8),
-                if (entries.isNotEmpty)
-                  Text(
-                    f.digits(l.itemsCount(entries.length)),
-                    style: TextStyle(color: t.text2),
-                  ),
-                const Spacer(),
-                if (entries.isNotEmpty)
-                  TextButton.icon(
-                    onPressed: onClear,
-                    icon: const Icon(Icons.delete_sweep_outlined),
-                    label: Text(l.clearCart),
-                  ),
-              ],
-            ),
+          Text(
+            l.cart,
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
+          const SizedBox(width: 8),
           Expanded(
-            child: entries.isEmpty
-                ? EmptyState(
-                    icon: Icons.shopping_basket_outlined,
-                    title: l.cartEmpty,
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    itemCount: entries.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 6),
-                    itemBuilder: (c, i) => _CartTile(
-                      index: i,
-                      entry: entries[i],
-                      onChanged: onChanged,
-                      onRemove: () => onRemove(entries[i]),
-                      onUnit: (u) => onUnit(entries[i], u),
-                      onBatch: () => onBatch(entries[i]),
-                      onPrice: () => onPrice(entries[i]),
-                      onSwap: () => onSwap(entries[i]),
-                    ),
-                  ),
-          ),
-          const Divider(height: 1),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(child: Text(l.subtotal)),
-                    Text(f.money(draft.subtotal)),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(child: Text(l.discount)),
-                    SizedBox(
-                      width: 140,
-                      child: TextField(
-                        key: const Key('discount'),
-                        controller: discount,
-                        keyboardType: TextInputType.number,
-                        textAlign: TextAlign.end,
-                        decoration: const InputDecoration(isDense: true),
-                        onChanged: (_) => onChanged(),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                SegmentedButton<PaymentMethod>(
-                  segments: [
-                    ButtonSegment(
-                      value: PaymentMethod.cash,
-                      icon: const Icon(Icons.payments_outlined),
-                      label: Text(l.payCash),
-                    ),
-                    ButtonSegment(
-                      value: PaymentMethod.account,
-                      icon: const Icon(Icons.person_outline),
-                      label: Text(l.payAccount),
-                    ),
-                    ButtonSegment(
-                      value: PaymentMethod.card,
-                      icon: const Icon(Icons.credit_card),
-                      label: Text(l.payCard),
-                    ),
-                  ],
-                  selected: {payment},
-                  onSelectionChanged: (s) => onPayment(s.first),
-                ),
-                if (payment == PaymentMethod.account) ...[
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    key: const Key('pick-customer'),
-                    onPressed: onCustomer,
-                    icon: const Icon(Icons.person_search_outlined),
-                    label: Text(customer?.name ?? l.chooseCustomer),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l.total,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ),
-                    Text(
-                      f.money(draft.total),
-                      key: const Key('sale-total'),
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  key: const Key('complete-sale'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
-                  ),
-                  onPressed: saving || entries.isEmpty ? null : onComplete,
-                  icon: const Icon(Icons.check_circle_outline),
-                  label: Text(l.completeSale),
-                ),
-              ],
+            child: Text(
+              widget.entries.isEmpty
+                  ? ''
+                  : f.digits(l.itemsCount(widget.entries.length)),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: t.text2),
             ),
           ),
+          if (widget.entries.isNotEmpty)
+            TextButton.icon(
+              onPressed: widget.onClear,
+              icon: const Icon(Icons.delete_sweep_outlined),
+              label: Text(l.clearCart),
+            ),
         ],
       ),
+    );
+  }
+
+  /// Subtotal, discount, payment method and customer.
+  Widget _details(BuildContext context) {
+    final l = context.l10n;
+    final f = context.fmt;
+    return Column(
+      key: _detailsKey,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(l.subtotal)),
+            Text(f.money(widget.draft.subtotal)),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(child: Text(l.discount)),
+            SizedBox(
+              width: 140,
+              child: TextField(
+                key: const Key('discount'),
+                controller: widget.discount,
+                keyboardType: TextInputType.number,
+                textAlign: TextAlign.end,
+                decoration: const InputDecoration(isDense: true),
+                onChanged: (_) => widget.onChanged(),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        SegmentedButton<PaymentMethod>(
+          segments: [
+            ButtonSegment(
+              value: PaymentMethod.cash,
+              icon: const Icon(Icons.payments_outlined),
+              label: Text(l.payCash),
+            ),
+            ButtonSegment(
+              value: PaymentMethod.account,
+              icon: const Icon(Icons.person_outline),
+              label: Text(l.payAccount),
+            ),
+            ButtonSegment(
+              value: PaymentMethod.card,
+              icon: const Icon(Icons.credit_card),
+              label: Text(l.payCard),
+            ),
+          ],
+          selected: {widget.payment},
+          onSelectionChanged: (s) => widget.onPayment(s.first),
+        ),
+        if (widget.payment == PaymentMethod.account) ...[
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: const Key('pick-customer'),
+            onPressed: widget.onCustomer,
+            icon: const Icon(Icons.person_search_outlined),
+            label: Text(widget.customer?.name ?? l.chooseCustomer),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -781,7 +936,7 @@ class _CartTile extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 4, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -856,17 +1011,22 @@ class _CartTile extends StatelessWidget {
             ),
             Row(
               children: [
-                InkWell(
-                  key: Key('line-price-$index'),
-                  onTap: onPrice,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 2),
-                    child: Text(
-                      '${f.money(line.price)} / ${unitLabel(l, line.unit.name)}',
-                      style: TextStyle(
-                        color: t.text2,
-                        decoration: TextDecoration.underline,
-                        decorationStyle: TextDecorationStyle.dotted,
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: InkWell(
+                      key: Key('line-price-$index'),
+                      onTap: onPrice,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        child: Text(
+                          '${f.money(line.price)} / ${unitLabel(l, line.unit.name)}',
+                          style: TextStyle(
+                            color: t.text2,
+                            decoration: TextDecoration.underline,
+                            decorationStyle: TextDecorationStyle.dotted,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -875,7 +1035,6 @@ class _CartTile extends StatelessWidget {
                   const SizedBox(width: 8),
                   Icon(Icons.push_pin_outlined, size: 14, color: t.text3),
                 ],
-                const Spacer(),
                 Padding(
                   padding: const EdgeInsetsDirectional.only(end: 12),
                   child: Text(
