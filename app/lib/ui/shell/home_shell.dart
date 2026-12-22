@@ -308,19 +308,33 @@ class _HomeShellState extends State<HomeShell> {
     final l = context.l10n;
     return Column(
       children: [
-        MaterialBanner(
-          key: const Key('demo-banner'),
-          content: Text(l.demoBanner),
-          leading: const Icon(Icons.science_outlined),
-          actions: [
-            TextButton(
-              key: const Key('exit-demo'),
-              onPressed: () => GateScope.maybeOf(context)?.lock(),
-              child: Text(l.exitDemo),
+        // The banner is the top of the screen, so it makes room for the
+        // phone's status bar and the screen below it does not.
+        ColoredBox(
+          color: PmTheme.of(context).tokens.surface,
+          child: SafeArea(
+            bottom: false,
+            child: MaterialBanner(
+              key: const Key('demo-banner'),
+              content: Text(l.demoBanner),
+              leading: const Icon(Icons.science_outlined),
+              actions: [
+                TextButton(
+                  key: const Key('exit-demo'),
+                  onPressed: () => GateScope.maybeOf(context)?.lock(),
+                  child: Text(l.exitDemo),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
-        Expanded(child: child),
+        Expanded(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: child,
+          ),
+        ),
       ],
     );
   }
