@@ -115,6 +115,8 @@ class _PrintPreviewState extends State<_PrintPreview> {
       if (mounted) context.toast(l.printed);
     } on PrinterNotConfigured {
       if (mounted) context.toast(l.printerNotSet);
+    } on PrinterException catch (e) {
+      if (mounted) context.toast(printerProblemText(l, e.problem));
     } catch (e) {
       if (mounted) context.toast(l.printFailed('$e'));
     } finally {
@@ -187,6 +189,13 @@ class _PrintPreviewState extends State<_PrintPreview> {
     );
   }
 }
+
+String printerProblemText(AppLocalizations l, PrinterProblem p) => switch (p) {
+  PrinterProblem.offline => l.printerOffline,
+  PrinterProblem.paper => l.printerPaper,
+  PrinterProblem.notFound => l.printerGone,
+  PrinterProblem.refused => l.printerRefused,
+};
 
 /// Renders the widget under [key] at the paper's width and encodes it for an
 /// ESC/POS printer.

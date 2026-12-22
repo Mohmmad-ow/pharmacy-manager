@@ -10,6 +10,7 @@ import 'data/db/connection.dart';
 import 'data/dev/demo_seed.dart';
 import 'data/library/library_store.dart';
 import 'data/printing/receipt_printer.dart';
+import 'data/printing/windows_printers.dart';
 import 'data/repositories/drift_accounts_repository.dart';
 import 'data/repositories/drift_audit_log_repository.dart';
 import 'data/repositories/drift_catalogue_repository.dart';
@@ -72,6 +73,7 @@ class AppServices {
     Uint8List? dataKey,
     LibraryStore? library,
     AppLog? log,
+    ReceiptPrinter? printer,
     bool demo = false,
   }) {
     final movements = DriftMovementRepository(db, ctx);
@@ -103,7 +105,7 @@ class AppServices {
             : (c) => backups.create(reason: 'close', day: isoDate(c.day)),
       ),
       users: DriftUserRepository(db, ctx, settings, audit, hasher: hasher),
-      printer: ReceiptPrinter(settings),
+      printer: printer ?? ReceiptPrinter(legacy: settings),
       movements: movements,
       audit: audit,
       settings: settings,
@@ -202,6 +204,12 @@ Future<AppServices> openAppServices(Vault vault, Uint8List dataKey) async {
   final id = await vault.identity();
   final db = AppDatabase(openEncryptedDatabase(vault.databaseFile, dataKey));
   final ctx = DeviceContext(pharmacyId: id.pharmacyId, deviceId: id.deviceId);
+  final printer = devicePrinter(
+    vault.dir,
+    legacy: DriftSettingsRepository(db, ctx),
+  );
+  // Moves a choice saved before D18 out of the database on the first start.
+  await printer.load();
   return AppServices.fromDatabase(
     db,
     ctx,
@@ -209,10 +217,19 @@ Future<AppServices> openAppServices(Vault vault, Uint8List dataKey) async {
     backupSlots: () async => (await vault.keys()).forBackup,
     vault: vault,
     dataKey: dataKey,
+    printer: printer,
     log: AppLog(File(p.join(vault.dir.path, 'errors.log'))),
     library: LibraryStore(vault.dir, publicKey: hexBytes(signingPublicKeyHex)),
   );
 }
+
+/// This device's printer (D18), kept beside the database, not in it.
+ReceiptPrinter devicePrinter(Directory dir, {SettingsRepository? legacy}) =>
+    ReceiptPrinter(
+      file: File(p.join(dir.path, 'printer.json')),
+      legacy: legacy,
+      system: Platform.isWindows ? const WindowsPrintQueue() : null,
+    );
 
 /// The demo key. Not a secret: demo data is made up (D11) and the demo
 /// database is a separate file.
@@ -232,6 +249,10 @@ Future<AppServices> openDemoServices(Directory dir) async {
   final s = AppServices.fromDatabase(
     db,
     DeviceContext(pharmacyId: 'DEMO', deviceId: 'DEMO'),
+    // In memory: trying the demo does not change the pharmacy's printer.
+    printer: ReceiptPrinter(
+      system: Platform.isWindows ? const WindowsPrintQueue() : null,
+    ),
     demo: true,
   );
   await seedDemoData(

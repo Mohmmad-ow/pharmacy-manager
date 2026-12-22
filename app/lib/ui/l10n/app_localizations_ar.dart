@@ -732,7 +732,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get printerHelp =>
-      'الطابعات الشبكية (واي فاي أو سلك) تعمل الآن. طابعات البلوتوث و USB قريباً.';
+      'طابعات الشبكة (واي فاي أو سلك) تعمل الآن، وطابعات البلوتوث لاحقاً. هذا الاختيار يبقى على هذا الجهاز.';
 
   @override
   String get ratesTitle => 'سعر الدولار والأسعار';
@@ -1745,4 +1745,38 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notInLibraryHint => 'تبقى في قائمة مخزونك كما هي.';
+
+  @override
+  String get printerHelpWindows =>
+      '‏USB وبلوتوث: ثبّت الطابعة أو اقرنها في ويندوز أولاً، ثم اخترها هنا. هذا الاختيار يبقى على هذا الحاسوب.';
+
+  @override
+  String get printerInstalled => 'USB أو بلوتوث أو مشتركة';
+
+  @override
+  String get printerNetwork => 'شبكة (واي فاي أو سلك)';
+
+  @override
+  String get printerChoose => 'طابعة الوصولات في ويندوز';
+
+  @override
+  String get printerRefresh => 'البحث مجدداً';
+
+  @override
+  String get printerNoneInstalled => 'لا توجد طابعات مثبتة في ويندوز';
+
+  @override
+  String get printerOffline =>
+      'الطابعة مطفأة أو غير متصلة. تحقق منها ثم اطبع مجدداً.';
+
+  @override
+  String get printerPaper => 'تحقق من ورق الطابعة وغطائها ثم اطبع مجدداً.';
+
+  @override
+  String get printerGone =>
+      'هذه الطابعة لم تعد موجودة في ويندوز. اخترها مجدداً من الإعدادات.';
+
+  @override
+  String get printerRefused =>
+      'تعذّر على ويندوز الإرسال إلى الطابعة. اطبع مجدداً أو أعد تشغيلها.';
 }

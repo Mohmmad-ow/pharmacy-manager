@@ -108,6 +108,8 @@ void main() {
       userId: 'owner',
     );
     await s.savePharmacyLogo(Uint8List.fromList([1, 2, 3]));
+    // As in a backup from before the printer moved out of the database.
+    await s.settings.write('printer_host', '10.0.0.9');
     final st = await s.backups!.create();
     await s.database.close();
     final file = st.backup!.file;
@@ -133,6 +135,9 @@ void main() {
     final meds = await sb.catalogue.watchMedicines(today: sb.today).first;
     final audit = await sb.audit.list(action: AuditAction.backupRestored);
     final logo = await sb.pharmacyLogo();
+    // Device A's printer does not come along (D18).
+    expect((await sb.printer.load()).configured, isFalse);
+    expect(await sb.settings.read('printer_host'), '');
     await sb.database.close();
     expect(logo, [1, 2, 3]);
     expect(meds, hasLength(1));

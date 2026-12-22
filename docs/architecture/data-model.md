@@ -150,7 +150,7 @@ Movements are never updated or deleted. A mistake is corrected by a new movement
 | price_rules | Current exchange rate and margin per item group, used to suggest prices |
 | instruction_templates | Label text, times of day, food timing, duration; optional `medicine_id` default |
 | audit_log | Who did what and when: price changes, voided sales, restores, role changes |
-| settings | Pharmacy name, logo, printer, digits style, large-text flag |
+| settings | Pharmacy name and logo; device choices (printer, language, digits, theme) are in files beside the database |
 | license | The installed activation code and its decoded fields |
 | key_slots | The two wrapped copies of the data key. See [Encryption](../security/encryption.md) |
 | sync_state | Sync cursors per peer or server; empty in the offline edition, kept for [later sync](sync-ready.md) |

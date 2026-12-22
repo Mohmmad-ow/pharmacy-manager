@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pharmacy_manager/bootstrap.dart';
 import 'package:pharmacy_manager/data/library/library_store.dart';
+import 'package:pharmacy_manager/data/printing/receipt_printer.dart';
 import 'package:pharmacy_manager/domain/users/users.dart';
 import 'package:pharmacy_manager/ui/app.dart';
 import 'package:pharmacy_manager/ui/theme/app_theme.dart';
@@ -9,7 +10,11 @@ import 'package:pharmacy_manager/ui/theme/app_theme.dart';
 import 'test_db.dart';
 
 /// Services over an encrypted in-memory database with a fixed clock.
-AppServices testServices({LibraryStore? library, bool demo = false}) {
+AppServices testServices({
+  LibraryStore? library,
+  ReceiptPrinter? printer,
+  bool demo = false,
+}) {
   final clock = TestClock();
   return AppServices.fromDatabase(
     openTestDatabase(),
@@ -17,6 +22,7 @@ AppServices testServices({LibraryStore? library, bool demo = false}) {
     clock: () => clock.now,
     hasher: const PinHasher.fast(),
     library: library,
+    printer: printer,
     demo: demo,
   );
 }
