@@ -13,11 +13,16 @@ import '../../security/activation.dart';
 import '../../security/key_slots.dart';
 import '../../security/vault.dart';
 import '../app.dart';
+import '../common/appearance_controls.dart';
 import '../common/common.dart';
+import '../common/pharmacy_logo.dart';
 import '../l10n/app_localizations.dart';
+import '../printing/printer_settings_card.dart';
+import '../services_scope.dart';
 import '../theme/app_theme.dart';
 import '../theme/prefs_store.dart';
 import 'gate_widgets.dart';
+import 'recovery_sheet.dart';
 
 /// Lets screens inside the app lock it again or restart the start-up
 /// (after a restore).
@@ -146,6 +151,8 @@ class _AppGateState extends State<AppGate> {
           licence: _licence!,
           secureExisting: _stage == VaultStage.secureExisting,
           onDone: _open,
+          prefs: _prefs,
+          onPrefs: _setPrefs,
         ),
         VaultStage.locked => UnlockScreen(
           vault: widget.vault,
@@ -280,6 +287,8 @@ class SetupScreen extends StatefulWidget {
     required this.vault,
     required this.licence,
     required this.onDone,
+    required this.prefs,
+    required this.onPrefs,
     this.secureExisting = false,
   });
 
@@ -287,13 +296,15 @@ class SetupScreen extends StatefulWidget {
   final Licence licence;
   final bool secureExisting;
   final Future<void> Function(Uint8List key) onDone;
+  final ThemePrefs prefs;
+  final ValueChanged<ThemePrefs> onPrefs;
 
   @override
   State<SetupScreen> createState() => _SetupScreenState();
 }
 
 class _SetupScreenState extends State<SetupScreen> {
-  // 0: choose, 1: name and PIN, 2: backup password.
+  // 0: choose, 1: name, logo and PIN, 2: backup password, 3: printer.
   late int _step = widget.secureExisting ? 1 : 0;
   bool _restore = false;
   late final _name = TextEditingController(text: widget.licence.pharmacyName);
@@ -301,8 +312,13 @@ class _SetupScreenState extends State<SetupScreen> {
   final _pin2 = TextEditingController();
   final _pw = TextEditingController();
   final _pw2 = TextEditingController();
+  Uint8List? _logo;
   bool _wrote = false;
   bool _busy = false;
+
+  /// Open from the moment the keys exist until the app takes over.
+  AppServices? _services;
+  Uint8List? _key;
   String? _error;
 
   @override
@@ -310,6 +326,7 @@ class _SetupScreenState extends State<SetupScreen> {
     for (final c in [_name, _pin, _pin2, _pw, _pw2]) {
       c.dispose();
     }
+    _services?.database.close();
     super.dispose();
   }
 
@@ -348,9 +365,40 @@ class _SetupScreenState extends State<SetupScreen> {
     await v.createKeys(key, pin: _pin.text, backupPassword: _pw.text);
     final s = await openAppServices(v, key);
     await s.settings.write('pharmacy_name', _name.text.trim());
-    await s.database.close();
+    if (_logo != null) await s.savePharmacyLogo(_logo);
     if (await v.legacyKeyFile.exists()) await v.legacyKeyFile.delete();
-    await widget.onDone(key);
+    if (!mounted) {
+      await s.database.close();
+      return;
+    }
+    // Everything is saved by now; the printer step can be skipped.
+    setState(() {
+      _services = s;
+      _key = key;
+      _busy = false;
+      _step = 3;
+    });
+  }
+
+  Future<void> _openApp() async {
+    final s = _services;
+    if (s == null) return;
+    setState(() => _busy = true);
+    _services = null;
+    await s.database.close();
+    await widget.onDone(_key!);
+  }
+
+  Future<void> _saveSheet() async {
+    final l = context.l10n;
+    final code = (await widget.vault.identity()).code;
+    if (!mounted) return;
+    final ok = await saveRecoverySheet(
+      context,
+      pharmacyName: _name.text.trim(),
+      deviceCode: code,
+    );
+    if (ok && mounted) context.toast(l.saved);
   }
 
   @override
@@ -381,6 +429,8 @@ class _SetupScreenState extends State<SetupScreen> {
             icon: const Icon(Icons.restore),
             label: Text(l.setupRestore),
           ),
+          const Divider(height: 32),
+          AppearanceControls(prefs: widget.prefs, onChanged: widget.onPrefs),
         ],
       ),
       1 => GateFrame(
@@ -403,6 +453,8 @@ class _SetupScreenState extends State<SetupScreen> {
             decoration: InputDecoration(labelText: l.pharmacyName),
           ),
           const SizedBox(height: 12),
+          LogoField(logo: _logo, onChanged: (v) => setState(() => _logo = v)),
+          const SizedBox(height: 16),
           SecretField(
             key: const Key('setup-pin'),
             controller: _pin,
@@ -418,6 +470,7 @@ class _SetupScreenState extends State<SetupScreen> {
           ErrorLine(_error),
         ],
       ),
+      3 => PrinterStep(services: _services, busy: _busy, onOpen: _openApp),
       _ => GateFrame(
         title: l.backupPasswordTitle,
         icon: Icons.key_outlined,
@@ -444,6 +497,14 @@ class _SetupScreenState extends State<SetupScreen> {
             controller: _pw2,
             label: l.passwordAgain,
           ),
+          Hint(l.recoverySheetHint),
+          OutlinedButton.icon(
+            key: const Key('setup-sheet'),
+            onPressed: _busy ? null : _saveSheet,
+            icon: const Icon(Icons.description_outlined),
+            label: Text(l.recoverySheetSave),
+          ),
+          const SizedBox(height: 12),
           Hint(l.masterKeyNotice),
           CheckboxListTile(
             key: const Key('setup-wrote'),
@@ -457,6 +518,43 @@ class _SetupScreenState extends State<SetupScreen> {
         ],
       ),
     };
+  }
+}
+
+/// The last setup step: try the receipt printer, or skip it.
+class PrinterStep extends StatelessWidget {
+  const PrinterStep({
+    super.key,
+    required this.services,
+    required this.onOpen,
+    this.busy = false,
+  });
+
+  /// Null once the app is taking over.
+  final AppServices? services;
+  final VoidCallback onOpen;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final s = services;
+    return GateFrame(
+      title: l.setupPrinterTitle,
+      icon: Icons.print_outlined,
+      actions: [
+        FilledButton(
+          key: const Key('setup-open'),
+          onPressed: busy ? null : onOpen,
+          child: Text(busy ? l.working : l.openApp),
+        ),
+      ],
+      children: [
+        Hint(l.setupPrinterHint),
+        if (s != null)
+          ServicesScope(services: s, child: const PrinterSettingsCard()),
+      ],
+    );
   }
 }
 

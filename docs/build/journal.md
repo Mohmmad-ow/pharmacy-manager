@@ -28,10 +28,11 @@ Branch `feature/M4-security-backup`. Covers #24–#29.
 - **Activation (#25):** device code and QR, paste the code, clear errors (another device, bad signature, not a code), Arabic/English switch, and "Try the demo".
 - **Key slots and recovery (#27):** three slots in `keys.json` (D21, D22). Forgotten PIN: recovery request code → `license recover` → recovery key → new PIN and backup password → `PRAGMA rekey`.
 - **Setup (#26):** new pharmacy or restore; pharmacy name, owner PIN, backup password written on paper, and the notice that a recovery key exists. A database from before M4 (the dev `dev-data.key`) keeps its data and gets a PIN.
+- **Setup, second part (#26):** language, digits and theme on the first setup page; logo (shrunk to 384 px, stored as PNG in the settings table, printed on receipts); a recovery sheet to print, as an HTML file with a blank line for the password, never the password itself; and a printer test as the last step, which can be skipped. The name, logo and recovery sheet are also in Settings.
 - **Backup and restore (#28):** password and master slots in the header; restore into a temporary database, migrate, swap, keep the old one aside; "Save a copy" (Save as / share); the 7-day reminder on Today; lock and restore from Settings; demo banner.
 - **Power cut (#29):** a harness that kills the data layer during sales and checks the database after each kill; 10 rounds and 1,113 sales, nothing lost or broken. See [Power-cut test](../security/power-cut-test.md). The real plug-pull runs on the target hardware are still to do; #29 stays open.
 - **Checked:**
-    - 164 tests pass, including the gate widget test (activation, a code for another device, setup checks).
+    - 169 tests pass, including the gate widget test (activation, a code for another device, setup checks).
     - The start-up path ran on a copy of the real dev data: activation, then "protect your data" kept all 20 medicines; unlock with the new PIN, a backup, and `license recover --backup` on that backup all worked.
     - The Windows debug app showed the activation screen with the device code and QR. Typing the code into the real window could not be done from here (Flutter text fields do not take background input); worth one manual run.
 
@@ -45,7 +46,8 @@ Branch `feature/M4-security-backup`. Covers #24–#29.
 
 - Replace the dev public keys in `app/lib/security/public_keys.dart` with production keys made on the owner's machine.
 - Real plug-pull runs (#29), and one manual pass through activation and setup in the Windows and Android builds.
-- Logo and printer test in the setup wizard; the logo joins the backup when it exists.
+- Print the logo and test page on a real thermal printer (#52).
+- Scanning the activation code with the camera waits for camera scanning (left over from M2); for now it is pasted.
 
 ---
 

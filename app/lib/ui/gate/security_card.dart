@@ -10,6 +10,7 @@ import '../common/common.dart';
 import '../services_scope.dart';
 import 'app_gate.dart';
 import 'gate_widgets.dart';
+import 'recovery_sheet.dart';
 
 /// Setting key: when a backup copy last left the device (ISO time).
 const backupExportedKey = 'backup_exported_at';
@@ -73,6 +74,22 @@ class SecurityCard extends StatelessWidget {
             title: Text(l.changeBackupPassword),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _change(context, SlotKind.backupPassword),
+          ),
+          ListTile(
+            key: const Key('recovery-sheet'),
+            title: Text(l.recoverySheet),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () async {
+              final code = (await s.vault!.identity()).code;
+              final name = await s.pharmacyName();
+              if (!context.mounted) return;
+              final ok = await saveRecoverySheet(
+                context,
+                pharmacyName: name ?? l.pharmacyNameDefault,
+                deviceCode: code,
+              );
+              if (ok && context.mounted) context.toast(l.saved);
+            },
           ),
           ListTile(
             key: const Key('restore-backup'),

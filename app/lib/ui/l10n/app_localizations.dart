@@ -2695,6 +2695,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a logo'**
   String get chooseLogo;
+
+  /// No description provided for @westernDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Western digits (123)'**
+  String get westernDigits;
+
+  /// No description provided for @removeLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the logo'**
+  String get removeLogo;
+
+  /// No description provided for @logoUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture could not be read. Use a PNG or JPG file.'**
+  String get logoUnreadable;
+
+  /// No description provided for @recoverySheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery sheet'**
+  String get recoverySheet;
+
+  /// No description provided for @recoverySheetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the recovery sheet, print it, and write the password on it by hand. The file itself does not contain the password.'**
+  String get recoverySheetHint;
+
+  /// No description provided for @recoverySheetSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the recovery sheet'**
+  String get recoverySheetSave;
+
+  /// No description provided for @recoverySheetDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device code:'**
+  String get recoverySheetDevice;
+
+  /// No description provided for @recoverySheetKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this page in a safe place away from the device. Anyone with the password and a backup file can open the pharmacy\'s data.'**
+  String get recoverySheetKeep;
+
+  /// No description provided for @recoverySheetHow.
+  ///
+  /// In en, this message translates to:
+  /// **'If the device breaks or is lost'**
+  String get recoverySheetHow;
+
+  /// No description provided for @recoverySheetStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Install the app on the new device and send us its device code to get a new activation code.'**
+  String get recoverySheetStep1;
+
+  /// No description provided for @recoverySheetStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose \"Restore from a backup\" and pick the newest .phbk file.'**
+  String get recoverySheetStep2;
+
+  /// No description provided for @recoverySheetStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the backup password from this page.'**
+  String get recoverySheetStep3;
+
+  /// No description provided for @recoverySheetLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost the password? Contact the app maker, who can send a recovery key.'**
+  String get recoverySheetLost;
+
+  /// No description provided for @setupPrinterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt printer'**
+  String get setupPrinterTitle;
+
+  /// No description provided for @setupPrinterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is saved. Try the printer now, or set it up later in Settings.'**
+  String get setupPrinterHint;
+
+  /// No description provided for @openApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the app'**
+  String get openApp;
 }
 
 class _AppLocalizationsDelegate

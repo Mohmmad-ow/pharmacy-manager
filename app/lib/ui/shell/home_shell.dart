@@ -5,7 +5,9 @@ import '../close/backup_card.dart';
 import '../gate/app_gate.dart';
 import '../gate/security_card.dart';
 import '../close/close_screen.dart';
+import '../common/appearance_controls.dart';
 import '../common/common.dart';
+import '../common/pharmacy_logo.dart';
 import '../l10n/app_localizations.dart';
 import '../pricing/rates_screen.dart';
 import '../printing/printer_settings_card.dart';
@@ -342,37 +344,13 @@ class _SettingsPane extends StatelessWidget {
         ReadableWidth(
           maxWidth: 640,
           child: Card(
-            child: Column(
-              children: [
-                ListTile(
-                  title: Text(l.language),
-                  trailing: SegmentedButton<String>(
-                    segments: const [
-                      ButtonSegment(value: 'ar', label: Text('العربية')),
-                      ButtonSegment(value: 'en', label: Text('English')),
-                    ],
-                    selected: {prefs.locale.languageCode},
-                    onSelectionChanged: (s) =>
-                        onChanged(prefs.copyWith(locale: Locale(s.first))),
-                  ),
-                ),
-                SwitchListTile(
-                  title: Text(l.darkMode),
-                  value: prefs.mode == ThemeMode.dark,
-                  onChanged: (v) => onChanged(
-                    prefs.copyWith(mode: v ? ThemeMode.dark : ThemeMode.light),
-                  ),
-                ),
-                SwitchListTile(
-                  title: Text(l.largeText),
-                  value: prefs.textScale > 1,
-                  onChanged: (v) =>
-                      onChanged(prefs.copyWith(textScale: v ? 1.2 : 1)),
-                ),
-              ],
-            ),
+            child: AppearanceControls(prefs: prefs, onChanged: onChanged),
           ),
         ),
+        if (owner) ...[
+          const SizedBox(height: 12),
+          const ReadableWidth(maxWidth: 640, child: PharmacyCard()),
+        ],
         const SizedBox(height: 12),
         const ReadableWidth(maxWidth: 640, child: PrinterSettingsCard()),
         if (owner) ...[

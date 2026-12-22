@@ -1456,4 +1456,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chooseLogo => 'Choose a logo';
+
+  @override
+  String get westernDigits => 'Western digits (123)';
+
+  @override
+  String get removeLogo => 'Remove the logo';
+
+  @override
+  String get logoUnreadable =>
+      'This picture could not be read. Use a PNG or JPG file.';
+
+  @override
+  String get recoverySheet => 'Recovery sheet';
+
+  @override
+  String get recoverySheetHint =>
+      'Save the recovery sheet, print it, and write the password on it by hand. The file itself does not contain the password.';
+
+  @override
+  String get recoverySheetSave => 'Save the recovery sheet';
+
+  @override
+  String get recoverySheetDevice => 'Device code:';
+
+  @override
+  String get recoverySheetKeep =>
+      'Keep this page in a safe place away from the device. Anyone with the password and a backup file can open the pharmacy\'s data.';
+
+  @override
+  String get recoverySheetHow => 'If the device breaks or is lost';
+
+  @override
+  String get recoverySheetStep1 =>
+      'Install the app on the new device and send us its device code to get a new activation code.';
+
+  @override
+  String get recoverySheetStep2 =>
+      'Choose \"Restore from a backup\" and pick the newest .phbk file.';
+
+  @override
+  String get recoverySheetStep3 => 'Enter the backup password from this page.';
+
+  @override
+  String get recoverySheetLost =>
+      'Lost the password? Contact the app maker, who can send a recovery key.';
+
+  @override
+  String get setupPrinterTitle => 'Receipt printer';
+
+  @override
+  String get setupPrinterHint =>
+      'Everything is saved. Try the printer now, or set it up later in Settings.';
+
+  @override
+  String get openApp => 'Open the app';
 }

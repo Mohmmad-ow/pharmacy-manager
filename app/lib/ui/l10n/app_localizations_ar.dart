@@ -1469,4 +1469,60 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chooseLogo => 'اختر شعاراً';
+
+  @override
+  String get westernDigits => 'أرقام غربية (123)';
+
+  @override
+  String get removeLogo => 'إزالة الشعار';
+
+  @override
+  String get logoUnreadable =>
+      'تعذّرت قراءة هذه الصورة. استخدم ملف PNG أو JPG.';
+
+  @override
+  String get recoverySheet => 'ورقة الاسترداد';
+
+  @override
+  String get recoverySheetHint =>
+      'احفظ ورقة الاسترداد واطبعها واكتب كلمة السر عليها بخط يدك. الملف نفسه لا يحتوي على كلمة السر.';
+
+  @override
+  String get recoverySheetSave => 'حفظ ورقة الاسترداد';
+
+  @override
+  String get recoverySheetDevice => 'رمز الجهاز:';
+
+  @override
+  String get recoverySheetKeep =>
+      'احتفظ بهذه الورقة في مكان آمن بعيداً عن الجهاز. من يملك كلمة السر وملف نسخة احتياطية يستطيع فتح بيانات الصيدلية.';
+
+  @override
+  String get recoverySheetHow => 'إذا تعطّل الجهاز أو فُقد';
+
+  @override
+  String get recoverySheetStep1 =>
+      'ثبّت التطبيق على الجهاز الجديد وأرسل لنا رمز الجهاز لتحصل على رمز تفعيل جديد.';
+
+  @override
+  String get recoverySheetStep2 =>
+      'اختر «الاستعادة من نسخة احتياطية» ثم حدّد أحدث ملف ‎.phbk.';
+
+  @override
+  String get recoverySheetStep3 =>
+      'أدخل كلمة سر النسخ الاحتياطي المكتوبة في هذه الورقة.';
+
+  @override
+  String get recoverySheetLost =>
+      'فقدت كلمة السر؟ تواصل مع صانع التطبيق ليرسل لك مفتاح استرداد.';
+
+  @override
+  String get setupPrinterTitle => 'طابعة الوصولات';
+
+  @override
+  String get setupPrinterHint =>
+      'تم حفظ كل شيء. جرّب الطابعة الآن أو اضبطها لاحقاً من الإعدادات.';
+
+  @override
+  String get openApp => 'فتح التطبيق';
 }

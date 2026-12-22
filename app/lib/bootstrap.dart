@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -145,6 +146,23 @@ class AppServices {
   }
 
   Future<String?> pharmacyName() => settings.read('pharmacy_name');
+
+  static const _logoKey = 'pharmacy_logo';
+
+  /// The logo printed on receipts, as PNG. It is kept in the settings table,
+  /// so it is encrypted and travels in every backup.
+  Future<Uint8List?> pharmacyLogo() async {
+    final v = await settings.read(_logoKey);
+    if (v == null || v.isEmpty) return null;
+    try {
+      return base64Decode(v);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<void> savePharmacyLogo(Uint8List? png) =>
+      settings.write(_logoKey, png == null ? '' : base64Encode(png));
 }
 
 /// Opens the encrypted database with [dataKey] and builds the services.

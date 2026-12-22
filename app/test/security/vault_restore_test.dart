@@ -107,6 +107,7 @@ void main() {
       const QuickMedicine(name: 'Panadol', packPrice: Iqd(3000)),
       userId: 'owner',
     );
+    await s.savePharmacyLogo(Uint8List.fromList([1, 2, 3]));
     final st = await s.backups!.create();
     await s.database.close();
     final file = st.backup!.file;
@@ -131,7 +132,9 @@ void main() {
     final sb = await openAppServices(b, key);
     final meds = await sb.catalogue.watchMedicines(today: sb.today).first;
     final audit = await sb.audit.list(action: AuditAction.backupRestored);
+    final logo = await sb.pharmacyLogo();
     await sb.database.close();
+    expect(logo, [1, 2, 3]);
     expect(meds, hasLength(1));
     expect(audit, hasLength(1));
     // The backup password still works for the next backup's slot.

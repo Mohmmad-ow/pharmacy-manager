@@ -18,7 +18,7 @@ File name: `pharmacy-<YYYY-MM-DD>-<HHmm>.phbk`.
 - The body is a `VACUUM INTO` snapshot of the database. SQLCipher writes it encrypted with the same data key (AES-256 with an HMAC on every page), so it is not compressed and has no second encryption layer. The snapshot never reaches the disk unencrypted.
 - A file is written as `.part` and renamed only when complete. Two backups in the same minute get `-2`, `-3`.
 - The header's `key_slots` list holds the backup password slot and the master slot. The owner PIN slot is never in a backup.
-- Settings files, templates and the logo are not in the file yet; the logo joins when it can be chosen in Settings.
+- The pharmacy name, logo and printer settings are rows in the settings table, so they are in every backup. Language, digits and theme belong to the device (`prefs.json`) and are not.
 
 ### Restore as built (M4)
 
