@@ -1391,7 +1391,7 @@ abstract class AppLocalizations {
   /// No description provided for @printerHelp.
   ///
   /// In en, this message translates to:
-  /// **'Network printers (Wi-Fi or cable) work now. Bluetooth and USB printers come next.'**
+  /// **'Network printers (Wi-Fi or cable) work now. Bluetooth printers come next. This choice stays on this device.'**
   String get printerHelp;
 
   /// No description provided for @ratesTitle.
@@ -3169,6 +3169,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'They stay in your stock list as they are.'**
   String get notInLibraryHint;
+
+  /// No description provided for @printerHelpWindows.
+  ///
+  /// In en, this message translates to:
+  /// **'USB and Bluetooth: install or pair the printer in Windows first, then choose it here. This choice stays on this computer.'**
+  String get printerHelpWindows;
+
+  /// No description provided for @printerInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'USB, Bluetooth or shared'**
+  String get printerInstalled;
+
+  /// No description provided for @printerNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network (Wi-Fi or cable)'**
+  String get printerNetwork;
+
+  /// No description provided for @printerChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt printer in Windows'**
+  String get printerChoose;
+
+  /// No description provided for @printerRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Look again'**
+  String get printerRefresh;
+
+  /// No description provided for @printerNoneInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows has no printers installed'**
+  String get printerNoneInstalled;
+
+  /// No description provided for @printerOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'The printer is off or not connected. Check it, then print again.'**
+  String get printerOffline;
+
+  /// No description provided for @printerPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the printer\'s paper and cover, then print again.'**
+  String get printerPaper;
+
+  /// No description provided for @printerGone.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows no longer has this printer. Choose it again in Settings.'**
+  String get printerGone;
+
+  /// No description provided for @printerRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows could not send this to the printer. Print again, or restart the printer.'**
+  String get printerRefused;
 }
 
 class _AppLocalizationsDelegate

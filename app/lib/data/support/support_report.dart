@@ -46,7 +46,9 @@ Future<String> supportReport(AppServices s, {AppLog? log}) async {
     'latest backup': backups == null || backups.isEmpty
         ? null
         : backups.first.header.createdAt.toUtc().toIso8601String(),
-    'printer': printer.configured ? 'network, ${printer.paper.name}' : 'none',
+    'printer': printer.configured
+        ? '${printer.connection.name}, ${printer.paper.name}'
+        : 'none',
   };
   final errors = log?.read().trim() ?? '';
   return [

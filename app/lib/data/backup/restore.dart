@@ -11,6 +11,7 @@ import '../../security/public_keys.dart';
 import '../../security/vault.dart';
 import '../db/app_database.dart' hide KeySlot;
 import '../db/connection.dart';
+import '../printing/receipt_printer.dart';
 import '../repositories/drift_audit_log_repository.dart';
 import 'backup_service.dart';
 
@@ -109,6 +110,14 @@ class Restorer {
             'from_device': header.deviceId,
           }),
         );
+        // The printer belongs to the device that made the backup, not to this
+        // one (D18). Backups from before that rule still carry it.
+        for (final key in ReceiptPrinter.legacyKeys) {
+          await db.customStatement(
+            "UPDATE settings SET value = '' WHERE key = ?",
+            [key],
+          );
+        }
         // Fold the WAL into the file before it moves.
         await db.customStatement('PRAGMA wal_checkpoint(TRUNCATE)');
       } finally {

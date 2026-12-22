@@ -724,7 +724,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get printerHelp =>
-      'Network printers (Wi-Fi or cable) work now. Bluetooth and USB printers come next.';
+      'Network printers (Wi-Fi or cable) work now. Bluetooth printers come next. This choice stays on this device.';
 
   @override
   String get ratesTitle => 'Dollar rate and prices';
@@ -1731,4 +1731,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notInLibraryHint => 'They stay in your stock list as they are.';
+
+  @override
+  String get printerHelpWindows =>
+      'USB and Bluetooth: install or pair the printer in Windows first, then choose it here. This choice stays on this computer.';
+
+  @override
+  String get printerInstalled => 'USB, Bluetooth or shared';
+
+  @override
+  String get printerNetwork => 'Network (Wi-Fi or cable)';
+
+  @override
+  String get printerChoose => 'Receipt printer in Windows';
+
+  @override
+  String get printerRefresh => 'Look again';
+
+  @override
+  String get printerNoneInstalled => 'Windows has no printers installed';
+
+  @override
+  String get printerOffline =>
+      'The printer is off or not connected. Check it, then print again.';
+
+  @override
+  String get printerPaper =>
+      'Check the printer\'s paper and cover, then print again.';
+
+  @override
+  String get printerGone =>
+      'Windows no longer has this printer. Choose it again in Settings.';
+
+  @override
+  String get printerRefused =>
+      'Windows could not send this to the printer. Print again, or restart the printer.';
 }

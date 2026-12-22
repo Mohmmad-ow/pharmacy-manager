@@ -13,9 +13,21 @@ A running log of what was built, what was decided along the way and what was lea
 | M2 · Sales counter | Done; camera scanning and USB/Bluetooth printers left | [#57](https://github.com/Mohmmad-ow/pharmacy-manager/pull/57), merged |
 | M3 · Suppliers, customers & close | Done; pack codes to check with real packs and a scanner | [#67](https://github.com/Mohmmad-ow/pharmacy-manager/pull/67), merged |
 | M4 · Security & backup | Built; real plug-pull runs left (#29); production keys before release | [#68](https://github.com/Mohmmad-ow/pharmacy-manager/pull/68), merged |
-| M5 · Library, labels & demo | Built with a made-up sample; the real medicine list waits for #51 | Not open yet |
+| M5 · Library, labels & demo | Built with a made-up sample; the real medicine list waits for #51 | [#69](https://github.com/Mohmmad-ow/pharmacy-manager/pull/69), merged |
 
 ---
+
+## 2026-12-22 · Printing: per-device printer and the Windows print queue
+
+Branch `feature/M2-printing`. Covers #60 and the code of #58.
+
+- **Printer per device (#60):** the choice moved from the settings table to `printer.json`. An existing choice moves on the first start; restoring an older backup drops the printer it carries.
+- **Windows print queue (#58):** Settings lists the printers installed in Windows, which covers USB, paired Bluetooth and shared ones. Clear messages for a printer that is off, out of paper or no longer installed.
+- **Checked:** raw bytes sent through the real Windows queue to a file came out unchanged ("Microsoft Print to PDF", a v4 driver). No receipt printer was available, so #58 stays open until a USB and a Bluetooth printer have been tried.
+
+### Learned
+
+- Newer "v4" printer drivers swallow `RAW` data without an error. They need the data type `XPS_PASS` ([Microsoft's guidance](https://learn.microsoft.com/en-us/windows/win32/printdocs/sending-data-directly-to-an-xps-printer)).
 
 ## 2026-12-22 · M5 built: medicine library, labels, support file
 
