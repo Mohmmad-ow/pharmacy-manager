@@ -23,9 +23,9 @@ Each feature has an ID used in issues, commits and the [build plan](../build/pla
 | F15 | Receipts | Arabic receipts rendered as images for 58 mm and 80 mm thermal printers |
 | F16 | Backup and restore | One encrypted file; automatic at daily close; manual any time |
 | F17 | Audit log | Price changes, deleted or returned sales, restores, role and user changes |
-| F18 | Demo mode | Made-up pharmacy data; no activation needed; cannot be used for real sales |
+| F18 | Demo mode | Made-up pharmacy data; no activation needed; starts over every time and marks its prints, so it cannot be used for real sales |
 | F19 | Accessibility | Large-text mode; Arabic-Indic or Western digits |
-| F20 | Support file | Exports logs and app version, never customer or patient data |
+| F20 | Support file | Exports errors, versions and sizes, never customer or patient data |
 | F25 | Quick add | Add a medicine with name, price, pack size and barcode; a "needs details" list for the rest; unknown barcodes offer to add |
 | F26 | 2D codes when receiving | Scanning a pack's GS1 DataMatrix fills batch number and expiry on the invoice line |
 | F27 | Printer connections | Network, USB and Bluetooth printers on Windows and Android, found by discovery; printer choice stored per device |

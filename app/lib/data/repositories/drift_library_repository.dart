@@ -182,6 +182,13 @@ class DriftLibraryRepository implements LibraryRepository {
   }
 
   @override
+  Future<List<({String id, String nameAr, String nameEn})>> removed() async => [
+    for (final m in await _rows())
+      if (m.libraryRemoved)
+        (id: m.id, nameAr: m.tradeNameAr, nameEn: m.tradeNameEn),
+  ];
+
+  @override
   Future<void> resolve(
     List<LibraryDifference> differences, {
     required bool takeLibrary,

@@ -1511,4 +1511,224 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openApp => 'Open the app';
+
+  @override
+  String get medicineLibrary => 'Medicine library';
+
+  @override
+  String get noLibrary => 'No medicine library yet';
+
+  @override
+  String get noLibraryHint =>
+      'Load the library file you received, for example from a USB stick. Then new medicines come with their details filled in.';
+
+  @override
+  String libraryVersion(String version, String count) {
+    return 'Version $version · $count medicines';
+  }
+
+  @override
+  String get libraryLoadFile => 'Load from file';
+
+  @override
+  String get libraryCheckOnline => 'Check the internet';
+
+  @override
+  String get librarySupportEnded =>
+      'Support has ended, so internet updates are off. Everything else keeps working.';
+
+  @override
+  String get libraryUpToDate => 'You have the latest library';
+
+  @override
+  String libraryLoaded(String updated, String differences) {
+    return 'Library loaded. Medicines updated: $updated. To review: $differences.';
+  }
+
+  @override
+  String get libraryUnreadable =>
+      'This is not a library file, or it is damaged.';
+
+  @override
+  String get libraryBadSignature =>
+      'This file did not come from us, or it was changed. It was not loaded.';
+
+  @override
+  String get libraryNewerFormat =>
+      'This library needs a newer version of the app.';
+
+  @override
+  String get libraryOlder => 'This library is older than the one you have.';
+
+  @override
+  String get libraryOffline =>
+      'Could not check for updates. Try again when online, or load a file.';
+
+  @override
+  String differencesTitle(String count) {
+    return 'To review ($count)';
+  }
+
+  @override
+  String get differencesHint =>
+      'You edited these values and the library changed them too. Yours stay until you choose.';
+
+  @override
+  String get mineValue => 'Yours';
+
+  @override
+  String get libraryValue => 'Library';
+
+  @override
+  String get keepMine => 'Keep mine';
+
+  @override
+  String get takeLibrary => 'Take the library\'s';
+
+  @override
+  String get keepAllMine => 'Keep all mine';
+
+  @override
+  String get takeAllLibrary => 'Take all from the library';
+
+  @override
+  String resolveAllConfirm(String count) {
+    return 'This settles all $count differences at once.';
+  }
+
+  @override
+  String get officialPriceUnit => 'Official price (one unit)';
+
+  @override
+  String get addFromLibrary => 'Add from the library';
+
+  @override
+  String get librarySearch => 'Name, scientific name or barcode';
+
+  @override
+  String get notInLibraryQuickAdd => 'Not here: quick add';
+
+  @override
+  String get alreadyInStockList =>
+      'This medicine is already in your stock list';
+
+  @override
+  String get packPriceRequired => 'Enter the pack price';
+
+  @override
+  String get minPacksInvalid => 'Enter the minimum as a whole number of packs';
+
+  @override
+  String get minPacks => 'Minimum stock, in packs (optional)';
+
+  @override
+  String referencePrice(String price) {
+    return 'Reference price: $price';
+  }
+
+  @override
+  String get instructionLabel => 'Instruction label';
+
+  @override
+  String get quickTemplates => 'Quick templates';
+
+  @override
+  String get onceDaily => 'Once a day';
+
+  @override
+  String get twiceDailyAfterFood => 'Twice a day after food';
+
+  @override
+  String get threeTimesDaily => 'Three times a day';
+
+  @override
+  String get patientOptional => 'Patient name (optional)';
+
+  @override
+  String get dose => 'Dose';
+
+  @override
+  String get doseHint => 'As the pharmacist writes it';
+
+  @override
+  String get timeMorning => 'Morning';
+
+  @override
+  String get timeNoon => 'Noon';
+
+  @override
+  String get timeEvening => 'Evening';
+
+  @override
+  String get timeNight => 'Night';
+
+  @override
+  String get foodAny => 'Food: not stated';
+
+  @override
+  String get foodBefore => 'Before food';
+
+  @override
+  String get foodWith => 'With food';
+
+  @override
+  String get foodAfter => 'After food';
+
+  @override
+  String get durationDays => 'Number of days (optional)';
+
+  @override
+  String forDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'For $n days',
+      one: 'For 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get labelEmpty => 'Write a dose, a time or a note first';
+
+  @override
+  String get saveAsMedicineDefault => 'Save for this medicine';
+
+  @override
+  String get saveAsTemplate => 'Save as template';
+
+  @override
+  String get templateName => 'Template name';
+
+  @override
+  String deleteTemplateConfirm(String title) {
+    return 'Delete the template \"$title\"?';
+  }
+
+  @override
+  String get labelForWhich => 'Label for which medicine?';
+
+  @override
+  String get demoPrintMark => 'DEMO · not a real receipt';
+
+  @override
+  String get supportFile => 'Support file';
+
+  @override
+  String get supportFileHint =>
+      'This is everything in the file. It has versions and errors, but no customers, prices or sales. Send it only to the app maker.';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String notInLibraryTitle(String count) {
+    return 'No longer in the library ($count)';
+  }
+
+  @override
+  String get notInLibraryHint => 'They stay in your stock list as they are.';
 }

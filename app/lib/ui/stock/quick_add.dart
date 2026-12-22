@@ -4,6 +4,7 @@ import '../../domain/catalogue/catalogue.dart';
 import '../../domain/money/money.dart';
 import '../common/common.dart';
 import '../format/format.dart';
+import '../library/add_from_library.dart';
 import '../purchasing/receive_screen.dart' show pickMedicine;
 import '../services_scope.dart';
 import '../theme/app_theme.dart';
@@ -13,10 +14,11 @@ import '../theme/app_theme.dart';
 Future<MedicineSummary?> showQuickAdd(
   BuildContext context, {
   String? barcode,
+  String? name,
 }) async {
   final id = await showDialog<String>(
     context: context,
-    builder: (_) => _QuickAddDialog(barcode: barcode),
+    builder: (_) => _QuickAddDialog(barcode: barcode, name: name),
   );
   if (id == null || !context.mounted) return null;
   return medicineById(context, id);
@@ -36,6 +38,12 @@ Future<MedicineSummary?> resolveUnknownCode(
   BuildContext context,
   String code,
 ) async {
+  // The library may know it, even if the pharmacy does not yet.
+  final known = await libraryItemByCode(context, code);
+  if (!context.mounted) return null;
+  if (known != null) {
+    return addLibraryItem(context, known, scannedCode: code);
+  }
   final l = context.l10n;
   final choice = await showDialog<String>(
     context: context,
@@ -79,16 +87,17 @@ Future<MedicineSummary?> resolveUnknownCode(
 }
 
 class _QuickAddDialog extends StatefulWidget {
-  const _QuickAddDialog({this.barcode});
+  const _QuickAddDialog({this.barcode, this.name});
 
   final String? barcode;
+  final String? name;
 
   @override
   State<_QuickAddDialog> createState() => _QuickAddDialogState();
 }
 
 class _QuickAddDialogState extends State<_QuickAddDialog> {
-  final _name = TextEditingController();
+  late final _name = TextEditingController(text: widget.name ?? '');
   final _price = TextEditingController();
   final _size = TextEditingController(text: '1');
   late final _barcode = TextEditingController(text: widget.barcode ?? '');

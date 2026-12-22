@@ -11,6 +11,7 @@ import '../../domain/sales/sale.dart';
 import '../common/common.dart';
 import '../format/format.dart';
 import '../l10n/app_localizations.dart';
+import '../labels/label_screen.dart';
 import '../services_scope.dart';
 
 /// Logical width receipts are laid out at. Printing scales the picture to the
@@ -141,7 +142,27 @@ class _PrintPreviewState extends State<_PrintPreview> {
           ),
           child: RepaintBoundary(
             key: _key,
-            child: ReceiptPaper(child: widget.child),
+            child: ReceiptPaper(
+              child: ServicesScope.of(context).demo
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          l.demoPrintMark,
+                          key: const Key('demo-print-mark'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const Divider(color: Colors.black),
+                        widget.child,
+                      ],
+                    )
+                  : widget.child,
+            ),
           ),
         ),
       ),
@@ -326,6 +347,14 @@ Future<void> showReceipt(BuildContext context, String saleId) async {
   await showPrintPreview(
     context,
     title: '${context.l10n.receipt} ${context.fmt.digits(receipt.receiptNo)}',
+    extraActions: [
+      TextButton.icon(
+        key: const Key('sale-labels'),
+        onPressed: () => openSaleLabels(context, saleId),
+        icon: const Icon(Icons.label_outline),
+        label: Text(context.l10n.instructionLabel),
+      ),
+    ],
     child: ReceiptView(
       receipt: receipt,
       pharmacyName: name ?? context.l10n.pharmacyNameDefault,

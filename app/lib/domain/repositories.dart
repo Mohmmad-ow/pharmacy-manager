@@ -7,6 +7,7 @@ import 'accounts/accounts.dart';
 import 'audit/audit_entry.dart';
 import 'catalogue/catalogue.dart';
 import 'close/day_close.dart';
+import 'labels/instruction.dart';
 import 'library/library.dart';
 import 'money/money.dart';
 import 'purchasing/purchase.dart';
@@ -150,6 +151,9 @@ abstract interface class LibraryRepository {
   /// Values where the pharmacy's edit and the library's change differ.
   Future<List<LibraryDifference>> differences(List<LibraryItem> items);
 
+  /// Medicines the latest library no longer has; they stay in the pharmacy.
+  Future<List<({String id, String nameAr, String nameEn})>> removed();
+
   /// Settles [differences]: takes the library's values or keeps the
   /// pharmacy's. A kept value is not asked about again until the library
   /// changes it once more.
@@ -158,6 +162,19 @@ abstract interface class LibraryRepository {
     required bool takeLibrary,
     required String userId,
   });
+}
+
+/// Instruction label templates (F14).
+abstract interface class InstructionRepository {
+  /// Named templates, not tied to a medicine.
+  Future<List<Instruction>> templates();
+
+  /// The saved default of one medicine.
+  Future<Instruction?> forMedicine(String medicineId);
+
+  /// Saves a template, or a medicine's default (replacing the old one).
+  Future<String> save(Instruction instruction);
+  Future<void> delete(String id);
 }
 
 /// Receiving supplier invoices (F06).

@@ -1,13 +1,9 @@
 import 'dart:convert';
-import 'dart:io';
 
-import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../common/common.dart';
+import '../common/save_file.dart';
 import '../l10n/app_localizations.dart';
 
 /// The recovery sheet (F02): a page to print, with a blank line where the
@@ -60,7 +56,7 @@ Future<bool> saveRecoverySheet(
   BuildContext context, {
   required String pharmacyName,
   required String deviceCode,
-}) async {
+}) {
   final l = context.l10n;
   final html = recoverySheetHtml(
     l,
@@ -68,17 +64,5 @@ Future<bool> saveRecoverySheet(
     deviceCode: deviceCode,
     date: context.fmt.date(DateTime.now()),
   );
-  const name = 'recovery-sheet.html';
-  if (Platform.isAndroid || Platform.isIOS) {
-    final f = File(p.join((await getTemporaryDirectory()).path, name));
-    await f.writeAsString(html, flush: true);
-    final r = await SharePlus.instance.share(
-      ShareParams(files: [XFile(f.path, mimeType: 'text/html')]),
-    );
-    return r.status == ShareResultStatus.success;
-  }
-  final loc = await getSaveLocation(suggestedName: name);
-  if (loc == null) return false;
-  await File(loc.path).writeAsString(html, flush: true);
-  return true;
+  return saveTextFile('recovery-sheet.html', html, mimeType: 'text/html');
 }

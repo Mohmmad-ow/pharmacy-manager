@@ -14,6 +14,7 @@ import 'data/repositories/drift_accounts_repository.dart';
 import 'data/repositories/drift_audit_log_repository.dart';
 import 'data/repositories/drift_catalogue_repository.dart';
 import 'data/repositories/drift_day_close_repository.dart';
+import 'data/repositories/drift_instruction_repository.dart';
 import 'data/repositories/drift_library_repository.dart';
 import 'data/repositories/drift_movement_repository.dart';
 import 'data/repositories/drift_pricing_repository.dart';
@@ -22,6 +23,7 @@ import 'data/repositories/drift_sales_repository.dart';
 import 'data/repositories/drift_settings_repository.dart';
 import 'data/repositories/drift_stock_report_repository.dart';
 import 'data/repositories/drift_user_repository.dart';
+import 'data/support/app_log.dart';
 import 'domain/catalogue/catalogue.dart' show isoDate;
 import 'domain/device_context.dart';
 import 'domain/library/library.dart';
@@ -49,6 +51,8 @@ class AppServices {
     required this.audit,
     required this.settings,
     required this.libraryLinks,
+    required this.instructions,
+    this.log,
     this.library,
     this.backups,
     this.vault,
@@ -67,6 +71,7 @@ class AppServices {
     Vault? vault,
     Uint8List? dataKey,
     LibraryStore? library,
+    AppLog? log,
     bool demo = false,
   }) {
     final movements = DriftMovementRepository(db, ctx);
@@ -104,6 +109,8 @@ class AppServices {
       settings: settings,
       libraryLinks: DriftLibraryRepository(db, ctx, catalogue, audit),
       library: library,
+      instructions: DriftInstructionRepository(db, ctx),
+      log: log,
       backups: backups,
       vault: vault,
       dataKey: dataKey,
@@ -127,6 +134,10 @@ class AppServices {
   final AuditLogRepository audit;
   final SettingsRepository settings;
   final LibraryRepository libraryLinks;
+  final InstructionRepository instructions;
+
+  /// Errors on this device, for the support file (F20).
+  final AppLog? log;
 
   /// The installed medicine library (F13); null in demo mode and in tests
   /// that do not need it.
@@ -198,6 +209,7 @@ Future<AppServices> openAppServices(Vault vault, Uint8List dataKey) async {
     backupSlots: () async => (await vault.keys()).forBackup,
     vault: vault,
     dataKey: dataKey,
+    log: AppLog(File(p.join(vault.dir.path, 'errors.log'))),
     library: LibraryStore(vault.dir, publicKey: hexBytes(signingPublicKeyHex)),
   );
 }
@@ -207,11 +219,16 @@ Future<AppServices> openAppServices(Vault vault, Uint8List dataKey) async {
 final _demoKey = Uint8List.fromList(List.generate(32, (i) => 0xD0 ^ i));
 
 /// Demo mode (D11): a separate database with made-up data and no backups.
+/// It starts fresh every time and marks what it prints, so it cannot stand in
+/// for a real pharmacy.
 Future<AppServices> openDemoServices(Directory dir) async {
   await dir.create(recursive: true);
-  final db = AppDatabase(
-    openEncryptedDatabase(File(p.join(dir.path, 'demo.db')), _demoKey),
-  );
+  final file = File(p.join(dir.path, 'demo.db'));
+  for (final suffix in ['', '-wal', '-shm']) {
+    final f = File('${file.path}$suffix');
+    if (await f.exists()) await f.delete();
+  }
+  final db = AppDatabase(openEncryptedDatabase(file, _demoKey));
   final s = AppServices.fromDatabase(
     db,
     DeviceContext(pharmacyId: 'DEMO', deviceId: 'DEMO'),

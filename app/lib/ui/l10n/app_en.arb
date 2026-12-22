@@ -1176,5 +1176,185 @@
   "setupPrinterHint": "Everything is saved. Try the printer now, or set it up later in Settings.",
   "@setupPrinterHint": {},
   "openApp": "Open the app",
-  "@openApp": {}
+  "@openApp": {},
+  "medicineLibrary": "Medicine library",
+  "@medicineLibrary": {},
+  "noLibrary": "No medicine library yet",
+  "@noLibrary": {},
+  "noLibraryHint": "Load the library file you received, for example from a USB stick. Then new medicines come with their details filled in.",
+  "@noLibraryHint": {},
+  "libraryVersion": "Version {version} · {count} medicines",
+  "@libraryVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryLoadFile": "Load from file",
+  "@libraryLoadFile": {},
+  "libraryCheckOnline": "Check the internet",
+  "@libraryCheckOnline": {},
+  "librarySupportEnded": "Support has ended, so internet updates are off. Everything else keeps working.",
+  "@librarySupportEnded": {},
+  "libraryUpToDate": "You have the latest library",
+  "@libraryUpToDate": {},
+  "libraryLoaded": "Library loaded. Medicines updated: {updated}. To review: {differences}.",
+  "@libraryLoaded": {
+    "placeholders": {
+      "updated": {
+        "type": "String"
+      },
+      "differences": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryUnreadable": "This is not a library file, or it is damaged.",
+  "@libraryUnreadable": {},
+  "libraryBadSignature": "This file did not come from us, or it was changed. It was not loaded.",
+  "@libraryBadSignature": {},
+  "libraryNewerFormat": "This library needs a newer version of the app.",
+  "@libraryNewerFormat": {},
+  "libraryOlder": "This library is older than the one you have.",
+  "@libraryOlder": {},
+  "libraryOffline": "Could not check for updates. Try again when online, or load a file.",
+  "@libraryOffline": {},
+  "differencesTitle": "To review ({count})",
+  "@differencesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "differencesHint": "You edited these values and the library changed them too. Yours stay until you choose.",
+  "@differencesHint": {},
+  "mineValue": "Yours",
+  "@mineValue": {},
+  "libraryValue": "Library",
+  "@libraryValue": {},
+  "keepMine": "Keep mine",
+  "@keepMine": {},
+  "takeLibrary": "Take the library's",
+  "@takeLibrary": {},
+  "keepAllMine": "Keep all mine",
+  "@keepAllMine": {},
+  "takeAllLibrary": "Take all from the library",
+  "@takeAllLibrary": {},
+  "resolveAllConfirm": "This settles all {count} differences at once.",
+  "@resolveAllConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "officialPriceUnit": "Official price (one unit)",
+  "@officialPriceUnit": {},
+  "addFromLibrary": "Add from the library",
+  "@addFromLibrary": {},
+  "librarySearch": "Name, scientific name or barcode",
+  "@librarySearch": {},
+  "notInLibraryQuickAdd": "Not here: quick add",
+  "@notInLibraryQuickAdd": {},
+  "alreadyInStockList": "This medicine is already in your stock list",
+  "@alreadyInStockList": {},
+  "packPriceRequired": "Enter the pack price",
+  "@packPriceRequired": {},
+  "minPacksInvalid": "Enter the minimum as a whole number of packs",
+  "@minPacksInvalid": {},
+  "minPacks": "Minimum stock, in packs (optional)",
+  "@minPacks": {},
+  "referencePrice": "Reference price: {price}",
+  "@referencePrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "instructionLabel": "Instruction label",
+  "@instructionLabel": {},
+  "quickTemplates": "Quick templates",
+  "@quickTemplates": {},
+  "onceDaily": "Once a day",
+  "@onceDaily": {},
+  "twiceDailyAfterFood": "Twice a day after food",
+  "@twiceDailyAfterFood": {},
+  "threeTimesDaily": "Three times a day",
+  "@threeTimesDaily": {},
+  "patientOptional": "Patient name (optional)",
+  "@patientOptional": {},
+  "dose": "Dose",
+  "@dose": {},
+  "doseHint": "As the pharmacist writes it",
+  "@doseHint": {},
+  "timeMorning": "Morning",
+  "@timeMorning": {},
+  "timeNoon": "Noon",
+  "@timeNoon": {},
+  "timeEvening": "Evening",
+  "@timeEvening": {},
+  "timeNight": "Night",
+  "@timeNight": {},
+  "foodAny": "Food: not stated",
+  "@foodAny": {},
+  "foodBefore": "Before food",
+  "@foodBefore": {},
+  "foodWith": "With food",
+  "@foodWith": {},
+  "foodAfter": "After food",
+  "@foodAfter": {},
+  "durationDays": "Number of days (optional)",
+  "@durationDays": {},
+  "forDays": "{n, plural, one{For 1 day} other{For {n} days}}",
+  "@forDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "labelEmpty": "Write a dose, a time or a note first",
+  "@labelEmpty": {},
+  "saveAsMedicineDefault": "Save for this medicine",
+  "@saveAsMedicineDefault": {},
+  "saveAsTemplate": "Save as template",
+  "@saveAsTemplate": {},
+  "templateName": "Template name",
+  "@templateName": {},
+  "deleteTemplateConfirm": "Delete the template \"{title}\"?",
+  "@deleteTemplateConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "labelForWhich": "Label for which medicine?",
+  "@labelForWhich": {},
+  "demoPrintMark": "DEMO · not a real receipt",
+  "@demoPrintMark": {},
+  "supportFile": "Support file",
+  "@supportFile": {},
+  "supportFileHint": "This is everything in the file. It has versions and errors, but no customers, prices or sales. Send it only to the app maker.",
+  "@supportFileHint": {},
+  "yes": "Yes",
+  "@yes": {},
+  "no": "No",
+  "@no": {},
+  "notInLibraryTitle": "No longer in the library ({count})",
+  "@notInLibraryTitle": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "notInLibraryHint": "They stay in your stock list as they are.",
+  "@notInLibraryHint": {}
 }

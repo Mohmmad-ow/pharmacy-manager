@@ -35,7 +35,9 @@ Pharmacy name and logo, receipt number, date and time (Baghdad), clerk, lines (m
 
 ## Instruction labels
 
-The pharmacist fills a template; the app never suggests doses.
+The pharmacist fills a template; the app never suggests doses. The built-in quick templates only set how often and when, never how much.
+
+Open it from a sale (also when reprinting its receipt), from a medicine, or on its own from Settings. A label can be saved as the default for its medicine, or as a named template. The patient name is printed but never stored.
 
 | Field | Example |
 | --- | --- |

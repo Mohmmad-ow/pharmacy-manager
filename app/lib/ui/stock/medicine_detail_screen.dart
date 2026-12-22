@@ -4,6 +4,7 @@ import '../../domain/catalogue/catalogue.dart';
 import '../../domain/repositories.dart';
 import '../../domain/stock/quantity.dart';
 import '../common/common.dart';
+import '../labels/label_screen.dart';
 import '../purchasing/receive_screen.dart';
 import '../services_scope.dart';
 import '../theme/app_theme.dart';
@@ -89,6 +90,24 @@ class _MedicineDetailScreenState extends State<MedicineDetailScreen> {
                 '${medicineName(context, m.tradeNameAr, m.tradeNameEn)}  \u2066${m.strength}\u2069',
               ),
               actions: [
+                IconButton(
+                  key: const Key('open-label'),
+                  tooltip: l.instructionLabel,
+                  icon: const Icon(Icons.label_outline),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => LabelScreen(
+                        medicineId: widget.medicineId,
+                        medicine: labelMedicineName(
+                          context,
+                          m.tradeNameAr,
+                          m.tradeNameEn,
+                          m.strength,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 IconButton(
                   tooltip: l.editMedicine,
                   icon: const Icon(Icons.edit_outlined),

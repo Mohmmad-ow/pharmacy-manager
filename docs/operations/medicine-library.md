@@ -4,29 +4,44 @@ The app ships with a library of medicines and reference prices so a pharmacy doe
 
 ## Library file
 
+One file, `library-<YYYY-MM>.phlib`. The signature is inside it because Android's file picker hands the app a single file.
+
 | Part | Content |
 | --- | --- |
-| Format | A small SQLite file, `library-<YYYY-MM>.db` |
-| Tables | `medicines` (library ID, trade names, scientific name, strength, form, barcode, default units), `prices` (reference price, official price if known, date) |
-| Metadata | Library version, date, number of items, source notes |
-| Signature | Ed25519 signature over the file hash, made with the licensing tool |
+| Header | `PHLB`, then a 64-byte Ed25519 signature |
+| Body | A plain SQLite file |
+| Signed message | `pharmacy-manager/library/v1` and a newline, then the SHA-256 of the body |
 
-The app only loads a library whose signature matches the built-in public key.
+Tables in the SQLite file (format 1):
+
+| Table | Columns |
+| --- | --- |
+| `meta` | `format`, `version` (YYYY-MM), `released`, `items`, `source` |
+| `medicines` | Library ID, trade names, scientific name, strength, form, category, base unit, pack size, strip size, prescription only, chronic, keep cold |
+| `barcodes` | Code, medicine ID; a medicine can have several |
+| `prices` | Reference price and official price, both for a whole pack, and their date |
+
+A library ID never changes and is never reused: it is how the app recognises a medicine in the next version.
+
+The app checks the signature before it reads anything in the file, and again every time it opens the installed library. It refuses a library older than the installed one, and a format it does not know. The installed library is one file beside the database. It is not in backups, because it can always be loaded again.
 
 ## Updating
 
 | Route | How |
 | --- | --- |
-| Internet | When online, the app checks a small JSON manifest (latest version, file URL, hash). Downloads only if newer and support is active. |
-| File | Staff copy the library file to a USB stick; the owner chooses Settings → Library → Load from file. |
+| Internet | Settings → Medicine library → Check the internet. The app reads a small JSON manifest, `{"version": "2027-01", "url": "…"}`, over https, and downloads only a newer version while support is active. The button is hidden until an address is chosen; it is set at build time with `--dart-define=LIBRARY_MANIFEST_URL=…`. |
+| File | Staff copy the library file to a USB stick; the owner chooses Settings → Medicine library → Load from file. This works even after support ends. |
 
 ## Merge rules
 
-1. New medicines in the library are added.
-2. For existing medicines, library values replace the pharmacy's values **only** if the pharmacy never edited them (`price_source = 'library'`).
-3. If the pharmacy edited a value, the update shows it in a **differences list**: keep mine, take the library's, or decide later.
-4. Medicines removed from the library are never deleted from the pharmacy; they are marked "not in library".
-5. Every accepted change is written to the audit log.
+1. Loading a library **does not fill the stock list** (D23). It is a reference list to pick from; updates only touch medicines the pharmacy already has.
+2. The app remembers the library value it last gave each field. If the pharmacy's value still equals it, nobody edited it, and the new library value is taken.
+3. If the pharmacy edited a value and the library changed it too, it goes to the **differences list**: keep mine, take the library's, or leave it for later. After "keep mine" it is not asked again until the library changes that value once more.
+4. An empty value in the library never clears the pharmacy's value.
+5. Prices are compared per whole pack, and only when the pharmacy sells the same pack size. Updates never change pack sizes or units, because stock is counted in them.
+6. A quick-added medicine whose barcode is in the library is linked to it. Its empty details are filled in; its name and price stay.
+7. Medicines removed from the library are never deleted from the pharmacy; they are listed as "no longer in the library".
+8. Every accepted change is written to the audit log.
 
 ## Adding medicines
 
@@ -35,7 +50,7 @@ The library is the main way medicines get into a pharmacy (D19). It should cover
 | Route | What the user does |
 | --- | --- |
 | From the library | Search or scan, pick the medicine, enter the selling price and minimum stock. Everything else comes from the library. |
-| Unknown barcode | Scanning a barcode the app does not know (at the counter or when receiving) offers "Add new medicine" with the barcode filled in. |
+| Unknown barcode | Scanning a barcode that is in the library opens that medicine, ready for its price. For any other unknown barcode the app offers "Add new medicine" with the barcode filled in. |
 | Quick add | Name, price, pack size ("box of how many?", default sold whole) and optional barcode. The medicine is marked incomplete. Optionally, the packs already on the shelf with their expiry (and batch number and cost if known), so it can be sold straight away. Without a cost the pack price is used, so profit is never overstated. |
 | Needs details list | Lists incomplete medicines, like the expiry list. Incomplete medicines are sold normally but left out of alternatives until their scientific name, strength and form are filled. |
 | Supplier price list | Import a supplier's spreadsheet (F21). |
@@ -50,4 +65,4 @@ The source of names and prices is still to be decided; see [Decisions](../produc
 
 ## Building a library
 
-Scripts in `library/` turn the source spreadsheets into the library SQLite file, check it (duplicates, missing strengths, bad barcodes), and then call the licensing tool to sign it.
+`library/build.py` turns a CSV file into the SQLite file and checks it (duplicates, missing strengths, bad barcodes, items that vanished since the last version). The licensing tool then signs it. See [library/README.md](https://github.com/Mohmmad-ow/pharmacy-manager/blob/main/library/README.md).

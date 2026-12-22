@@ -5,6 +5,11 @@ site/
 *.key
 *.pem
 dev-keys/
+# built medicine libraries
+*.phlib
+library/*.db
+/library-*.db
+__pycache__/
 # flutter (later)
 app/.dart_tool/
 app/build/

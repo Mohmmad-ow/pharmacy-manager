@@ -1,9 +1,11 @@
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'data/support/app_log.dart';
 import 'security/vault.dart';
 import 'ui/gate/app_gate.dart';
 import 'ui/theme/prefs_store.dart';
@@ -12,6 +14,16 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
     final dir = await getApplicationSupportDirectory();
+    final log = AppLog(File(p.join(dir.path, 'errors.log')));
+    final show = FlutterError.onError;
+    FlutterError.onError = (d) {
+      log.record(d.exception, d.stack);
+      show?.call(d);
+    };
+    PlatformDispatcher.instance.onError = (e, stack) {
+      log.record(e, stack);
+      return false; // still printed as usual
+    };
     final prefs = PrefsStore(File(p.join(dir.path, 'prefs.json')));
     runApp(
       AppGate(

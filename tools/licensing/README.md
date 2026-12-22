@@ -15,7 +15,7 @@ go build -o license .     # license.exe on Windows
 license keygen                              # once; writes ~/.pharmacy-manager/dev-keys
 license issue --device 7KQ2-M9XA-4TPC-HW3D --pharmacy "صيدلية النور" --support-until 2027-12-31 --qr code.png
 license list --pharmacy النور
-license sign-library library-2027-01.db     # writes library-2027-01.db.sig
+license sign-library library-2027-01.db     # writes library-2027-01.phlib
 license recover --backup pharmacy-2027-01-05-2130.phbk
 license recover --slot <recovery request code shown by the app>
 ```
