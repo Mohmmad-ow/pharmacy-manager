@@ -11,9 +11,11 @@ import 'labels/instruction.dart';
 import 'library/library.dart';
 import 'money/money.dart';
 import 'purchasing/purchase.dart';
+import 'sales/quick_sale.dart';
 import 'sales/receipt.dart';
 import 'sales/sale.dart';
 import 'stock/movement.dart';
+import 'stock/orders.dart';
 import 'stock/quantity.dart';
 import 'stock/reports.dart';
 import 'users/users.dart';
@@ -91,6 +93,13 @@ abstract interface class CatalogueRepository {
     StockFilter filter = StockFilter.all,
     String? category,
     required DateTime today,
+  });
+
+  /// Sellable medicines for the counter's buttons: the most sold of the last
+  /// 90 days, filled up with everyday medicines while sales are few.
+  Future<List<CommonItem>> commonItems({
+    required DateTime today,
+    int limit = 12,
   });
 
   /// Batches of a medicine, earliest expiry first. With [inStockOnly] false,
@@ -177,6 +186,16 @@ abstract interface class InstructionRepository {
   Future<void> delete(String id);
 }
 
+/// Order templates (F08).
+abstract interface class OrderRepository {
+  /// By name, with the medicines' stock as it is now.
+  Future<List<OrderTemplate>> templates();
+
+  /// Creates or replaces a template; returns its ID.
+  Future<String> save(OrderTemplate template);
+  Future<void> delete(String id);
+}
+
 /// Receiving supplier invoices (F06).
 abstract interface class PurchaseRepository {
   /// Saves the invoice, creates or tops up batches, appends stock movements
@@ -194,6 +213,7 @@ abstract interface class StockReportRepository {
   /// Writes off what is left of a batch (movement kind `expire`).
   Future<void> writeOff(String batchId, {required String userId, String? note});
 
+  /// Medicines below their minimum, the closest to running out first.
   Future<List<ReorderItem>> reorder();
 }
 

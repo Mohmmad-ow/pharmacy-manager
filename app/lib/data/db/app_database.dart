@@ -23,6 +23,8 @@ part 'app_database.g.dart';
     Expenses,
     PriceRules,
     InstructionTemplates,
+    OrderTemplates,
+    OrderTemplateLines,
     AuditLog,
     Settings,
     License,
@@ -40,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
   int get schemaVersion => currentSchema;
 
   /// The schema this build writes; restore refuses newer backups.
-  static const currentSchema = 3;
+  static const currentSchema = 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -64,6 +66,11 @@ class AppDatabase extends _$AppDatabase {
       if (from < 3) {
         await m.addColumn(medicines, medicines.libraryBase);
         await m.addColumn(medicines, medicines.libraryRemoved);
+      }
+      // 3 → 4: order templates.
+      if (from < 4) {
+        await m.createTable(orderTemplates);
+        await m.createTable(orderTemplateLines);
       }
     },
     beforeOpen: (details) async {

@@ -16,6 +16,7 @@ import 'data/repositories/drift_audit_log_repository.dart';
 import 'data/repositories/drift_catalogue_repository.dart';
 import 'data/repositories/drift_day_close_repository.dart';
 import 'data/repositories/drift_instruction_repository.dart';
+import 'data/repositories/drift_order_repository.dart';
 import 'data/repositories/drift_library_repository.dart';
 import 'data/repositories/drift_movement_repository.dart';
 import 'data/repositories/drift_pricing_repository.dart';
@@ -53,6 +54,7 @@ class AppServices {
     required this.settings,
     required this.libraryLinks,
     required this.instructions,
+    required this.orders,
     this.log,
     this.library,
     this.backups,
@@ -112,6 +114,7 @@ class AppServices {
       libraryLinks: DriftLibraryRepository(db, ctx, catalogue, audit),
       library: library,
       instructions: DriftInstructionRepository(db, ctx),
+      orders: DriftOrderRepository(db, ctx),
       log: log,
       backups: backups,
       vault: vault,
@@ -137,6 +140,7 @@ class AppServices {
   final SettingsRepository settings;
   final LibraryRepository libraryLinks;
   final InstructionRepository instructions;
+  final OrderRepository orders;
 
   /// Errors on this device, for the support file (F20).
   final AppLog? log;

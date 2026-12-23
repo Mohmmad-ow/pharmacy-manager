@@ -1878,4 +1878,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saleStatus => 'Status';
+
+  @override
+  String get mostSold => 'Most sold';
+
+  @override
+  String get commonItems => 'Common items';
+
+  @override
+  String get cashReceived => 'Cash received';
+
+  @override
+  String get changeDue => 'Change to return';
+
+  @override
+  String get cashMissing => 'Still missing';
+
+  @override
+  String get newOrder => 'New order';
+
+  @override
+  String get orderTemplates => 'Order templates';
+
+  @override
+  String get orderTemplatesHint =>
+      'Save an order you write often and open it again whenever you need it.';
+
+  @override
+  String get addTemplate => 'Add template';
+
+  @override
+  String get customizeOrder => 'Customize';
+
+  @override
+  String get runningLow => 'Running low';
+
+  @override
+  String get addItems => 'Add items';
+
+  @override
+  String get itemsSearchHint => 'Search, or type anything';
+
+  @override
+  String get orderNoLines => 'No items in this order yet';
+
+  @override
+  String get orderEmptyHint =>
+      'Tick medicines from the list, or type anything that is not on it.';
+
+  @override
+  String get saveTemplateAction => 'Save template';
+
+  @override
+  String get templateNameNeeded => 'Give the template a name';
+
+  @override
+  String get orderTemplateSaved => 'Template saved';
+
+  @override
+  String get leaveOrderConfirm =>
+      'Leave without saving? The changes to this order will be lost.';
+
+  @override
+  String get leave => 'Leave';
+
+  @override
+  String addTyped(String text) {
+    return 'Add \"$text\" as written';
+  }
+
+  @override
+  String addSelected(int count) {
+    return 'Add ($count)';
+  }
+
+  @override
+  String lowInTemplate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count running low',
+      one: '1 running low',
+    );
+    return '$_temp0';
+  }
 }

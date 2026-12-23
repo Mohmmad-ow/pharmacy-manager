@@ -7,6 +7,7 @@ import '../../domain/device_context.dart';
 import '../../domain/ids/ulid.dart';
 import '../../domain/money/money.dart';
 import '../../domain/repositories.dart';
+import '../../domain/sales/quick_sale.dart';
 import '../../domain/stock/movement.dart';
 import '../../domain/stock/quantity.dart';
 import '../../domain/stock/reports.dart';
@@ -301,6 +302,84 @@ WHERE m.deleted_at IS NULL
       }
       return out;
     });
+  }
+
+  @override
+  Future<List<CommonItem>> commonItems({
+    required DateTime today,
+    int limit = 12,
+  }) async {
+    final since = today
+        .toUtc()
+        .subtract(const Duration(days: 90))
+        .millisecondsSinceEpoch;
+    final rows = await _db
+        .customSelect(
+          '''
+SELECT m.id, m.scientific_name, m.trade_name_en, COALESCE(sold.n, 0) AS sold
+FROM medicines m
+INNER JOIN (
+  SELECT DISTINCT b.medicine_id FROM batches b
+  INNER JOIN batch_stock bs ON bs.batch_id = b.id
+  WHERE b.deleted_at IS NULL AND bs.qty_base > 0 AND b.expiry_date >= ?
+) st ON st.medicine_id = m.id
+LEFT JOIN (
+  SELECT b.medicine_id, COUNT(DISTINCT l.sale_id) AS n
+  FROM sale_lines l
+  INNER JOIN sales s ON s.id = l.sale_id
+  INNER JOIN batches b ON b.id = l.batch_id
+  WHERE s.status = 'completed' AND s.deleted_at IS NULL AND s.created_at >= ?
+  GROUP BY b.medicine_id
+) sold ON sold.medicine_id = m.id
+WHERE m.deleted_at IS NULL
+''',
+          variables: [
+            Variable.withString(isoDate(today)),
+            Variable.withInt(since),
+          ],
+        )
+        .get();
+    final ranked =
+        [
+          for (final r in rows)
+            (
+              id: r.read<String>('id'),
+              sold: r.read<int>('sold'),
+              everyday: everydayRank(r.read<String>('scientific_name')),
+              name: r.read<String>('trade_name_en').toLowerCase(),
+            ),
+        ]..sort((a, b) {
+          if (a.sold != b.sold) return b.sold.compareTo(a.sold);
+          if (a.everyday != b.everyday) {
+            return a.everyday.compareTo(b.everyday);
+          }
+          return a.name.compareTo(b.name);
+        });
+    final top = ranked.take(limit).toList();
+    if (top.isEmpty) return const [];
+    final summaries = {
+      for (final r
+          in await _db
+              .customSelect(
+                '$_summarySelect AND m.id IN '
+                '(${List.filled(top.length, '?').join(', ')})',
+                variables: [for (final x in top) Variable.withString(x.id)],
+              )
+              .get())
+        r.read<String>('id'): _summary(_db.medicines.map(r.data), r),
+    };
+    final out = <CommonItem>[];
+    for (final x in top) {
+      final units = await this.units(x.id);
+      final m = summaries[x.id];
+      if (m == null || units.isEmpty) continue;
+      final unit = units.firstWhere(
+        (u) => u.draft.isDefaultSale,
+        orElse: () => units.last,
+      );
+      out.add(CommonItem(medicine: m, unit: unit.draft, timesSold: x.sold));
+    }
+    return out;
   }
 
   static MedicineSummary _summary(Medicine m, QueryRow r) {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +8,7 @@ import '../../domain/catalogue/catalogue.dart';
 import '../../domain/catalogue/gs1.dart';
 import '../../domain/money/money.dart';
 import '../../domain/repositories.dart';
+import '../../domain/sales/quick_sale.dart';
 import '../../domain/sales/sale.dart';
 import '../common/common.dart';
 import '../format/format.dart';
@@ -73,6 +76,10 @@ class _SellScreenState extends State<SellScreen> with WidgetsBindingObserver {
   final _search = TextEditingController();
   final _searchFocus = FocusNode();
   final _discount = TextEditingController();
+
+  /// Cash the customer handed over, to work out the change. Never stored.
+  final _received = TextEditingController();
+  List<CommonItem> _common = const [];
   final _entries = <_Entry>[];
   String _query = '';
   Stream<List<MedicineSummary>>? _results;
@@ -103,12 +110,19 @@ class _SellScreenState extends State<SellScreen> with WidgetsBindingObserver {
     super.didChangeDependencies();
     final active = TickerMode.valuesOf(context).enabled;
     final back = _active == false && active;
+    if (_active == null || back) _loadCommon();
     _active = active;
     if (!back || _isPhone(context)) return;
     // Ready for the scanner again after a look at another page.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _searchFocus.requestFocus();
     });
+  }
+
+  Future<void> _loadCommon() async {
+    final s = context.services;
+    final items = await s.catalogue.commonItems(today: s.today);
+    if (mounted) setState(() => _common = items);
   }
 
   /// PC shortcuts: F2 goes to the search box, F9 completes the sale.
@@ -145,6 +159,7 @@ class _SellScreenState extends State<SellScreen> with WidgetsBindingObserver {
     );
     _entries.clear();
     _discount.clear();
+    _received.clear();
   });
 
   void _restore() => setState(() {
@@ -168,6 +183,7 @@ class _SellScreenState extends State<SellScreen> with WidgetsBindingObserver {
     _search.dispose();
     _searchFocus.dispose();
     _discount.dispose();
+    _received.dispose();
     super.dispose();
   }
 
@@ -442,14 +458,22 @@ class _SellScreenState extends State<SellScreen> with WidgetsBindingObserver {
       if (!mounted) return;
       final receipt = await s.sales.receipt(id);
       if (!mounted) return;
+      final paid = Iqd(parseWhole(_received.text) ?? 0);
+      final change = d.payment == PaymentMethod.cash && paid > d.total
+          ? ' · ${l.changeDue}: ${context.fmt.money(paid - d.total)}'
+          : '';
       setState(() {
         _undo = null;
         _entries.clear();
         _discount.clear();
+        _received.clear();
         _payment = PaymentMethod.cash;
         _customer = null;
       });
-      context.toast(l.saleSaved(context.fmt.code(receipt.receiptNo)));
+      context.toast(
+        '${l.saleSaved(context.fmt.code(receipt.receiptNo))}$change',
+      );
+      unawaited(_loadCommon());
       await showReceipt(context, id);
       if (mounted && !_isPhone(context)) _searchFocus.requestFocus();
     } on InsufficientStock catch (e) {
@@ -484,11 +508,13 @@ class _SellScreenState extends State<SellScreen> with WidgetsBindingObserver {
       onPick: _add,
       onClear: _clearSearch,
       onCamera: _onCamera,
+      common: _common,
     );
     final cart = _CartPane(
       entries: _entries,
       draft: _draft,
       discount: _discount,
+      received: _received,
       payment: _payment,
       customer: _customer,
       saving: _saving,
@@ -517,6 +543,12 @@ class _SellScreenState extends State<SellScreen> with WidgetsBindingObserver {
     return Column(
       children: [
         search.header(context),
+        // Only where the cart still has room under it.
+        if (_query.isEmpty &&
+            _common.isNotEmpty &&
+            MediaQuery.viewInsetsOf(context).bottom == 0 &&
+            MediaQuery.sizeOf(context).height >= 600)
+          search.commonStrip(context),
         const Divider(height: 1),
         Expanded(child: _query.isEmpty ? cart : search.list(context)),
       ],
@@ -545,6 +577,7 @@ class _SearchPane extends StatelessWidget {
     required this.onPick,
     required this.onClear,
     required this.onCamera,
+    required this.common,
   });
 
   final TextEditingController controller;
@@ -556,6 +589,7 @@ class _SearchPane extends StatelessWidget {
   final ValueChanged<MedicineSummary> onPick;
   final VoidCallback onClear;
   final ValueChanged<String> onCamera;
+  final List<CommonItem> common;
 
   Widget header(BuildContext context) => Padding(
     padding: const EdgeInsets.all(16),
@@ -585,9 +619,112 @@ class _SearchPane extends StatelessWidget {
     ],
   );
 
+  /// "Most sold" once there are sales to go by.
+  String _commonTitle(BuildContext context) =>
+      common.any((x) => x.timesSold > 0)
+      ? context.l10n.mostSold
+      : context.l10n.commonItems;
+
+  /// One row of buttons, for screens with the cart under the search box.
+  Widget commonStrip(BuildContext context) => SizedBox(
+    height: 48 * (MediaQuery.textScalerOf(context).scale(16) / 16),
+    child: ListView.separated(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      itemCount: common.length,
+      separatorBuilder: (_, _) => const SizedBox(width: 8),
+      itemBuilder: (context, i) {
+        final m = common[i].medicine;
+        return ActionChip(
+          key: Key('common-${m.id}'),
+          label: Text(
+            '${medicineName(context, m.tradeNameAr, m.tradeNameEn)}  '
+            '\u2066${m.strength}\u2069',
+          ),
+          onPressed: () => onPick(m),
+        );
+      },
+    ),
+  );
+
+  /// Buttons in the space the results use while searching.
+  Widget _commonGrid(BuildContext context) {
+    final t = PmTheme.of(context).tokens;
+    final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          sliver: SliverToBoxAdapter(
+            child: Text(
+              _commonTitle(context),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          sliver: SliverGrid.builder(
+            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 210 * scale,
+              mainAxisExtent: 104 * scale,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+            ),
+            itemCount: common.length,
+            itemBuilder: (context, i) {
+              final x = common[i];
+              final m = x.medicine;
+              return Card(
+                margin: EdgeInsets.zero,
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  key: Key('common-${m.id}'),
+                  onTap: () => onPick(m),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          medicineName(context, m.tradeNameAr, m.tradeNameEn),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        Text(
+                          '\u2066${m.strength}\u2069',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: t.text2, fontSize: 13),
+                        ),
+                        const Spacer(),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            '${context.fmt.money(unitPrice(m.priceIqd, x.unit))}'
+                            ' / ${unitLabel(context.l10n, x.unit.kind.name)}',
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget list(BuildContext context) {
     final l = context.l10n;
-    return results == null
+    return results == null && common.isNotEmpty
+        ? _commonGrid(context)
+        : results == null
         ? EmptyState(icon: Icons.point_of_sale_outlined, title: l.cartEmpty)
         : StreamBuilder<List<MedicineSummary>>(
             stream: results,
@@ -675,6 +812,7 @@ class _CartPane extends StatefulWidget {
     required this.entries,
     required this.draft,
     required this.discount,
+    required this.received,
     required this.payment,
     required this.customer,
     required this.saving,
@@ -694,6 +832,7 @@ class _CartPane extends StatefulWidget {
   final List<_Entry> entries;
   final SaleDraft draft;
   final TextEditingController discount;
+  final TextEditingController received;
   final PaymentMethod payment;
   final CustomerRef? customer;
   final bool saving;
@@ -720,11 +859,16 @@ class _CartPaneState extends State<_CartPane> {
   /// key keeps the discount field, and its focus, alive through the move.
   final _detailsKey = GlobalKey();
 
+  bool get _calculates =>
+      widget.payment == PaymentMethod.cash && widget.entries.isNotEmpty;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
-      final short = _isPhone(context) && box.maxHeight < 480 * scale;
+      // The change calculator needs room too.
+      final needed = _calculates ? 660 : 480;
+      final short = _isPhone(context) && box.maxHeight < needed * scale;
       return ColoredBox(
         color: PmTheme.of(context).tokens.surface,
         child: short ? _short(context, box.maxHeight) : _full(context),
@@ -957,13 +1101,16 @@ class _CartPaneState extends State<_CartPane> {
       key: _detailsKey,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(child: Text(l.subtotal)),
-            Text(f.money(widget.draft.subtotal)),
-          ],
-        ),
-        const SizedBox(height: 8),
+        // The same as the total until there is a discount.
+        if (!widget.draft.discount.isZero) ...[
+          Row(
+            children: [
+              Expanded(child: Text(l.subtotal)),
+              Text(f.money(widget.draft.subtotal)),
+            ],
+          ),
+          const SizedBox(height: 8),
+        ],
         Row(
           children: [
             Expanded(child: Text(l.discount)),
@@ -1002,6 +1149,14 @@ class _CartPaneState extends State<_CartPane> {
           selected: {widget.payment},
           onSelectionChanged: (s) => widget.onPayment(s.first),
         ),
+        if (_calculates) ...[
+          const SizedBox(height: 10),
+          _ChangeCalculator(
+            total: widget.draft.total,
+            received: widget.received,
+            onChanged: widget.onChanged,
+          ),
+        ],
         if (widget.payment == PaymentMethod.account) ...[
           const SizedBox(height: 8),
           OutlinedButton.icon(
@@ -1012,6 +1167,121 @@ class _CartPaneState extends State<_CartPane> {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// What to give back when the customer hands over more than the price.
+class _ChangeCalculator extends StatelessWidget {
+  const _ChangeCalculator({
+    required this.total,
+    required this.received,
+    required this.onChanged,
+  });
+
+  final Iqd total;
+  final TextEditingController received;
+  final VoidCallback onChanged;
+
+  void _set(BuildContext context, int v) {
+    received.text = context.fmt.digits('$v');
+    onChanged();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final f = context.fmt;
+    final t = PmTheme.of(context).tokens;
+    final paid = parseWhole(received.text);
+    final diff = paid == null ? null : Iqd(paid) - total;
+    final short = diff != null && diff.isNegative;
+    final color = diff == null ? t.text2 : (short ? t.danger : t.success);
+    return Container(
+      key: const Key('change-calculator'),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: diff == null ? t.surface2 : color.withValues(alpha: .1),
+        borderRadius: BorderRadius.circular(PmTheme.of(context).rSm),
+        border: Border.all(
+          color: diff == null ? t.border : color.withValues(alpha: .5),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  key: const Key('cash-received'),
+                  controller: received,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    isDense: true,
+                    labelText: l.cashReceived,
+                    suffixIcon: received.text.isEmpty
+                        ? null
+                        : IconButton(
+                            icon: const Icon(Icons.close, size: 18),
+                            onPressed: () {
+                              received.clear();
+                              onChanged();
+                            },
+                          ),
+                  ),
+                  onChanged: (_) => onChanged(),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      short ? l.cashMissing : l.changeDue,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: color, fontSize: 13),
+                    ),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        diff == null
+                            ? '—'
+                            : f.money(short ? Iqd(-diff.value) : diff),
+                        key: const Key('change-due'),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          color: color,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final v in likelyCash(total))
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 6),
+                    child: ActionChip(
+                      key: Key('cash-${v.value}'),
+                      visualDensity: VisualDensity.compact,
+                      label: Text(f.number(v.value)),
+                      onPressed: () => _set(context, v.value),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

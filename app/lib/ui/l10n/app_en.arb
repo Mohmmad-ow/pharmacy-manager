@@ -1454,5 +1454,69 @@
     }
   },
   "saleStatus": "Status",
-  "@saleStatus": {}
+  "@saleStatus": {},
+  "mostSold": "Most sold",
+  "@mostSold": {},
+  "commonItems": "Common items",
+  "@commonItems": {},
+  "cashReceived": "Cash received",
+  "@cashReceived": {},
+  "changeDue": "Change to return",
+  "@changeDue": {},
+  "cashMissing": "Still missing",
+  "@cashMissing": {},
+  "newOrder": "New order",
+  "@newOrder": {},
+  "orderTemplates": "Order templates",
+  "@orderTemplates": {},
+  "orderTemplatesHint": "Save an order you write often and open it again whenever you need it.",
+  "@orderTemplatesHint": {},
+  "addTemplate": "Add template",
+  "@addTemplate": {},
+  "customizeOrder": "Customize",
+  "@customizeOrder": {},
+  "runningLow": "Running low",
+  "@runningLow": {},
+  "addItems": "Add items",
+  "@addItems": {},
+  "itemsSearchHint": "Search, or type anything",
+  "@itemsSearchHint": {},
+  "orderNoLines": "No items in this order yet",
+  "@orderNoLines": {},
+  "orderEmptyHint": "Tick medicines from the list, or type anything that is not on it.",
+  "@orderEmptyHint": {},
+  "saveTemplateAction": "Save template",
+  "@saveTemplateAction": {},
+  "templateNameNeeded": "Give the template a name",
+  "@templateNameNeeded": {},
+  "orderTemplateSaved": "Template saved",
+  "@orderTemplateSaved": {},
+  "leaveOrderConfirm": "Leave without saving? The changes to this order will be lost.",
+  "@leaveOrderConfirm": {},
+  "leave": "Leave",
+  "@leave": {},
+  "addTyped": "Add \"{text}\" as written",
+  "@addTyped": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "addSelected": "Add ({count})",
+  "@addSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lowInTemplate": "{count, plural, =1{1 running low} other{{count} running low}}",
+  "@lowInTemplate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
