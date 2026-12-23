@@ -24,7 +24,12 @@ extension UiContext on BuildContext {
   void toast(String message) => ScaffoldMessenger.of(this)
     ..hideCurrentSnackBar()
     ..showSnackBar(
-      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+        // A strip across a PC screen is hard to read.
+        width: MediaQuery.sizeOf(this).width >= 600 ? 440 : null,
+      ),
     );
 }
 
@@ -249,7 +254,7 @@ class ReadableWidth extends StatelessWidget {
     alignment: AlignmentDirectional.topStart,
     child: ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
-      child: child,
+      child: SizedBox(width: double.infinity, child: child),
     ),
   );
 }

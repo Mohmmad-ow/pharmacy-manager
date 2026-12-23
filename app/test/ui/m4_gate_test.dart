@@ -134,8 +134,12 @@ void main() {
 
     await t.enterText(find.byKey(const Key('activation-code')), good);
     await t.tap(find.byKey(const Key('activate')));
-    await idle(t, 40);
-    expect(find.text('Welcome, Al-Noor'), findsOneWidget);
+    // Real key and file work: how long it takes depends on the machine.
+    final welcome = find.text('Welcome, Al-Noor');
+    for (var i = 0; i < 10 && welcome.evaluate().isEmpty; i++) {
+      await idle(t, 40);
+    }
+    expect(welcome, findsOneWidget);
     expect(find.byKey(const Key('setup-new')), findsOneWidget);
     expect(find.byKey(const Key('setup-restore')), findsOneWidget);
 

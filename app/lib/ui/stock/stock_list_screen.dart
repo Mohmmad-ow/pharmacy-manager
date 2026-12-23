@@ -56,6 +56,40 @@ class _StockListScreenState extends State<StockListScreen> {
     super.dispose();
   }
 
+  /// The two ways to add a medicine, with what each one asks for.
+  Future<void> _chooseAdd() async {
+    final quick = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      builder: (c) => SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                key: const Key('add-quick'),
+                leading: const Icon(Icons.bolt),
+                title: Text(c.l10n.quickAdd),
+                subtitle: Text(c.l10n.quickAddChoice),
+                onTap: () => Navigator.pop(c, true),
+              ),
+              ListTile(
+                key: const Key('add-full'),
+                leading: const Icon(Icons.medication_outlined),
+                title: Text(c.l10n.addMedicine),
+                subtitle: Text(c.l10n.addMedicineChoice),
+                onTap: () => Navigator.pop(c, false),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (quick == null || !mounted) return;
+    quick ? await showAddMedicine(context) : await _add();
+  }
+
   Future<void> _add() async {
     await Navigator.of(
       context,
@@ -67,28 +101,33 @@ class _StockListScreenState extends State<StockListScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final pm = PmTheme.of(context);
-    return Scaffold(
-      floatingActionButton: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          FloatingActionButton.extended(
-            key: const Key('quick-add'),
-            heroTag: 'quick-add',
-            onPressed: () async {
-              await showAddMedicine(context);
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final categories = _categories.isEmpty
+        ? null
+        : DropdownButton<String?>(
+            value: _category,
+            underline: const SizedBox.shrink(),
+            items: [
+              DropdownMenuItem(value: null, child: Text(l.allCategories)),
+              for (final c in _categories)
+                DropdownMenuItem(value: c, child: Text(c)),
+            ],
+            onChanged: (v) {
+              _category = v;
+              _refresh();
             },
-            icon: const Icon(Icons.bolt),
-            label: Text(l.quickAdd),
-          ),
-          const SizedBox(width: 12),
-          FloatingActionButton.extended(
-            heroTag: 'add-medicine',
-            onPressed: _add,
-            icon: const Icon(Icons.add),
-            label: Text(l.addMedicine),
-          ),
-        ],
-      ),
+          );
+    return Scaffold(
+      // Buttons over the list hide its last rows, so a wide screen has them
+      // beside the search box and a phone has a single one.
+      floatingActionButton: wide
+          ? null
+          : FloatingActionButton.extended(
+              key: const Key('add'),
+              onPressed: _chooseAdd,
+              icon: const Icon(Icons.add),
+              label: Text(l.addMedicine),
+            ),
       body: Column(
         children: [
           Padding(
@@ -121,52 +160,58 @@ class _StockListScreenState extends State<StockListScreen> {
                     onChanged: (_) => _refresh(),
                   ),
                 ),
-                if (_categories.isNotEmpty) ...[
+                if (wide) ...[
                   const SizedBox(width: 12),
-                  DropdownButton<String?>(
-                    value: _category,
-                    underline: const SizedBox.shrink(),
-                    items: [
-                      DropdownMenuItem(
-                        value: null,
-                        child: Text(l.allCategories),
-                      ),
-                      for (final c in _categories)
-                        DropdownMenuItem(value: c, child: Text(c)),
-                    ],
-                    onChanged: (v) {
-                      _category = v;
-                      _refresh();
-                    },
+                  OutlinedButton.icon(
+                    key: const Key('quick-add'),
+                    onPressed: () => showAddMedicine(context),
+                    icon: const Icon(Icons.bolt),
+                    label: Text(l.quickAdd),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton.icon(
+                    onPressed: _add,
+                    icon: const Icon(Icons.add),
+                    label: Text(l.addMedicine),
                   ),
                 ],
               ],
             ),
           ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                for (final (f, label) in [
-                  (StockFilter.all, l.filterAll),
-                  (StockFilter.low, l.filterLow),
-                  (StockFilter.out, l.filterOut),
-                  (StockFilter.expiring, context.fmt.digits(l.filterExpiring)),
-                  (StockFilter.needsDetails, l.needsDetails),
-                ])
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 8),
-                    child: ChoiceChip(
-                      label: Text(label),
-                      selected: _filter == f,
-                      onSelected: (_) {
-                        _filter = f;
-                        _refresh();
-                      },
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  if (categories != null) ...[
+                    categories,
+                    const SizedBox(width: 12),
+                  ],
+                  for (final (f, label) in [
+                    (StockFilter.all, l.filterAll),
+                    (StockFilter.low, l.filterLow),
+                    (StockFilter.out, l.filterOut),
+                    (
+                      StockFilter.expiring,
+                      context.fmt.digits(l.filterExpiring),
                     ),
-                  ),
-              ],
+                    (StockFilter.needsDetails, l.needsDetails),
+                  ])
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: ChoiceChip(
+                        label: Text(label),
+                        selected: _filter == f,
+                        onSelected: (_) {
+                          _filter = f;
+                          _refresh();
+                        },
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 8),

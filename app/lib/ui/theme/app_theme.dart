@@ -84,6 +84,10 @@ ThemeData buildTheme(ThemePrefs prefs, Brightness brightness) {
   final primaryFont = prefs.isArabic ? PmTokens.fontArabic : PmTokens.fontLatin;
   final otherFont = prefs.isArabic ? PmTokens.fontLatin : PmTokens.fontArabic;
 
+  // A soft accent background and a text colour that is readable on it.
+  final tint = Color.alphaBlend(prefs.accent.withValues(alpha: .14), t.surface);
+  final onTint = Color.lerp(prefs.accent, t.text, .45)!;
+
   final scheme =
       ColorScheme.fromSeed(
         seedColor: prefs.accent,
@@ -92,6 +96,10 @@ ThemeData buildTheme(ThemePrefs prefs, Brightness brightness) {
       ).copyWith(
         primary: prefs.accent,
         onPrimary: Colors.white,
+        primaryContainer: prefs.accent,
+        onPrimaryContainer: Colors.white,
+        secondaryContainer: tint,
+        onSecondaryContainer: onTint,
         surface: t.surface,
         onSurface: t.text,
         onSurfaceVariant: t.text2,
@@ -139,7 +147,11 @@ ThemeData buildTheme(ThemePrefs prefs, Brightness brightness) {
       style: FilledButton.styleFrom(
         minimumSize: Size(0, controlHeight),
         shape: shape(r * .8),
-        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        // Keeps the app's font: a bare TextStyle would fall back to the
+        // platform's.
+        textStyle: base.textTheme.labelLarge?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -171,6 +183,45 @@ ThemeData buildTheme(ThemePrefs prefs, Brightness brightness) {
         borderSide: BorderSide(color: prefs.accent, width: 2),
       ),
       hintStyle: TextStyle(color: t.text3),
+    ),
+    // Off must not look disabled.
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.disabled)
+            ? null
+            : s.contains(WidgetState.selected)
+            ? Colors.white
+            : t.text2,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.disabled)
+            ? null
+            : s.contains(WidgetState.selected)
+            ? prefs.accent
+            : t.surface,
+      ),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? prefs.accent : t.text3,
+      ),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      height: 64,
+      backgroundColor: t.surface,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: tint,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (s) => IconThemeData(
+          color: s.contains(WidgetState.selected) ? onTint : t.text2,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (s) => base.textTheme.labelMedium?.copyWith(
+          color: s.contains(WidgetState.selected) ? onTint : t.text2,
+          fontWeight: s.contains(WidgetState.selected)
+              ? FontWeight.w700
+              : FontWeight.w500,
+        ),
+      ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: t.surface,

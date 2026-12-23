@@ -27,11 +27,11 @@ class PmTokens {
     borderStrong: Color(0xFFCDD4DE),
     text: Color(0xFF0F1728),
     text2: Color(0xFF475467),
-    text3: Color(0xFF8A94A6),
-    success: Color(0xFF12A150),
-    warning: Color(0xFFDC7C00),
-    danger: Color(0xFFE5383B),
-    info: Color(0xFF2E7CF6),
+    text3: Color(0xFF667085),
+    success: Color(0xFF0B7F3F),
+    warning: Color(0xFFB45309),
+    danger: Color(0xFFD92D20),
+    info: Color(0xFF1D63D8),
   );
 
   static const dark = PmTokens._(
@@ -43,7 +43,7 @@ class PmTokens {
     borderStrong: Color(0xFF334051),
     text: Color(0xFFE8EDF4),
     text2: Color(0xFFA7B1C0),
-    text3: Color(0xFF6C7889),
+    text3: Color(0xFF8693A5),
     success: Color(0xFF2FCA73),
     warning: Color(0xFFF5A524),
     danger: Color(0xFFFF5C5F),

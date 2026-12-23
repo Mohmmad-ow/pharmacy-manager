@@ -3283,6 +3283,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get scanRetry;
+
+  /// No description provided for @navSalesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get navSalesShort;
+
+  /// No description provided for @navStockShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get navStockShort;
+
+  /// No description provided for @navMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get navMore;
+
+  /// No description provided for @cartNone.
+  ///
+  /// In en, this message translates to:
+  /// **'The cart is empty'**
+  String get cartNone;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @cartCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cart cleared'**
+  String get cartCleared;
+
+  /// No description provided for @quickAddChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, price and pack size. Complete the rest later.'**
+  String get quickAddChoice;
+
+  /// No description provided for @addMedicineChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'All details: units, barcode, minimum stock.'**
+  String get addMedicineChoice;
+
+  /// No description provided for @needsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get needsAttention;
+
+  /// No description provided for @allGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs attention right now'**
+  String get allGood;
+
+  /// No description provided for @startSale.
+  ///
+  /// In en, this message translates to:
+  /// **'New sale'**
+  String get startSale;
+
+  /// No description provided for @chooseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get chooseDate;
+
+  /// No description provided for @dateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get dateTime;
+
+  /// No description provided for @lineRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {name}'**
+  String lineRemoved(String name);
+
+  /// No description provided for @attentionReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 medicine is low or out of stock} other{{count} medicines are low or out of stock}}'**
+  String attentionReorder(int count);
+
+  /// No description provided for @attentionExpiring.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 batch expires within 30 days} other{{count} batches expire within 30 days}}'**
+  String attentionExpiring(int count);
+
+  /// No description provided for @attentionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 expired batch is still in stock} other{{count} expired batches are still in stock}}'**
+  String attentionExpired(int count);
+
+  /// No description provided for @saleStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get saleStatus;
 }
 
 class _AppLocalizationsDelegate

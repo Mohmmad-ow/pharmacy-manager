@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/catalogue/catalogue.dart';
@@ -45,6 +46,12 @@ class _Entry {
   }
 }
 
+/// Names a shortcut key next to a label, on Windows only.
+String _withKey(String label, String key) =>
+    defaultTargetPlatform == TargetPlatform.windows
+    ? '$label  (\u2066$key\u2069)'
+    : label;
+
 /// Phones show an on-screen keyboard that covers half the counter, so the
 /// search box is focused there only when the user taps it. Tablets and PCs
 /// keep it focused, ready for a USB scanner.
@@ -77,11 +84,77 @@ class _SellScreenState extends State<SellScreen> with WidgetsBindingObserver {
   /// Bluetooth scanner is connected.
   bool _keyboardUsed = false;
 
+  /// The lines and discount before the last removal, for "Undo". Dropped when
+  /// the sale moves on.
+  ({List<_Entry> entries, String? discount, String text})? _undo;
+
+  /// False while another page is open; the cart is kept meanwhile.
+  bool? _active;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    HardwareKeyboard.instance.addHandler(_onKey);
   }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final active = TickerMode.valuesOf(context).enabled;
+    final back = _active == false && active;
+    _active = active;
+    if (!back || _isPhone(context)) return;
+    // Ready for the scanner again after a look at another page.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _searchFocus.requestFocus();
+    });
+  }
+
+  /// PC shortcuts: F2 goes to the search box, F9 completes the sale.
+  bool _onKey(KeyEvent e) {
+    if (e is! KeyDownEvent || _active != true) return false;
+    if (ModalRoute.of(context)?.isCurrent == false) return false;
+    if (e.logicalKey == LogicalKeyboardKey.f2) {
+      _searchFocus.requestFocus();
+      return true;
+    }
+    if (e.logicalKey == LogicalKeyboardKey.f9) {
+      if (!_saving && _entries.isNotEmpty) _complete();
+      return true;
+    }
+    return false;
+  }
+
+  void _remove(_Entry e) => setState(() {
+    _undo = (
+      entries: [..._entries],
+      discount: null,
+      text: context.l10n.lineRemoved(
+        medicineName(context, e.line.nameAr, e.line.nameEn),
+      ),
+    );
+    _entries.remove(e);
+  });
+
+  void _clearCart() => setState(() {
+    _undo = (
+      entries: [..._entries],
+      discount: _discount.text,
+      text: context.l10n.cartCleared,
+    );
+    _entries.clear();
+    _discount.clear();
+  });
+
+  void _restore() => setState(() {
+    final u = _undo!;
+    _undo = null;
+    _entries
+      ..clear()
+      ..addAll(u.entries);
+    if (u.discount != null) _discount.text = u.discount!;
+  });
 
   @override
   void didChangeMetrics() {
@@ -91,6 +164,7 @@ class _SellScreenState extends State<SellScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    HardwareKeyboard.instance.removeHandler(_onKey);
     _search.dispose();
     _searchFocus.dispose();
     _discount.dispose();
@@ -176,6 +250,7 @@ class _SellScreenState extends State<SellScreen> with WidgetsBindingObserver {
       orElse: () => units.last,
     );
     setState(() {
+      _undo = null;
       final same = _entries.where(
         (e) => e.line.medicineId == m.id && e.line.unitId == unit.id,
       );
@@ -269,7 +344,7 @@ class _SellScreenState extends State<SellScreen> with WidgetsBindingObserver {
                         ? Icons.radio_button_checked
                         : Icons.radio_button_off,
                   ),
-                  title: Text(c.fmt.digits(b.batchNo)),
+                  title: Text(c.fmt.code(b.batchNo)),
                   subtitle: Text(
                     '${expiryText(c, b.expiry, today)} · '
                     '${l.availableQty(c.fmt.number(b.stock.base))}',
@@ -368,12 +443,13 @@ class _SellScreenState extends State<SellScreen> with WidgetsBindingObserver {
       final receipt = await s.sales.receipt(id);
       if (!mounted) return;
       setState(() {
+        _undo = null;
         _entries.clear();
         _discount.clear();
         _payment = PaymentMethod.cash;
         _customer = null;
       });
-      context.toast(l.saleSaved(context.fmt.digits(receipt.receiptNo)));
+      context.toast(l.saleSaved(context.fmt.code(receipt.receiptNo)));
       await showReceipt(context, id);
       if (mounted && !_isPhone(context)) _searchFocus.requestFocus();
     } on InsufficientStock catch (e) {
@@ -417,17 +493,15 @@ class _SellScreenState extends State<SellScreen> with WidgetsBindingObserver {
       customer: _customer,
       saving: _saving,
       onChanged: () => setState(() {}),
-      onRemove: (e) => setState(() => _entries.remove(e)),
+      onRemove: _remove,
+      undo: _undo == null ? null : (text: _undo!.text, onUndo: _restore),
       onUnit: (e, u) => setState(() => e.setUnit(u)),
       onBatch: _pickBatch,
       onPrice: _editPrice,
       onSwap: _swap,
       onPayment: (p) => setState(() => _payment = p),
       onCustomer: _pickCustomer,
-      onClear: () => setState(() {
-        _entries.clear();
-        _discount.clear();
-      }),
+      onClear: _clearCart,
       onComplete: _complete,
     );
     if (wide) {
@@ -493,7 +567,7 @@ class _SearchPane extends StatelessWidget {
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         prefixIcon: const Icon(Icons.qr_code_scanner),
-        hintText: context.l10n.sellSearchHint,
+        hintText: _withKey(context.l10n.sellSearchHint, 'F2'),
         suffixIcon: query.isEmpty
             ? ScanButton.suffix(key: const Key('sell-camera'), onCode: onCamera)
             : IconButton(icon: const Icon(Icons.close), onPressed: onClear),
@@ -567,7 +641,7 @@ class _ResultTile extends StatelessWidget {
           children: [
             Text(
               l.pricePerBase(context.fmt.money(m.priceIqd), m.baseUnit),
-              style: const TextStyle(fontWeight: FontWeight.w600),
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 2),
             if (m.isOut)
@@ -585,7 +659,7 @@ class _ResultTile extends StatelessWidget {
             else
               Text(
                 stockText(context, m.stock, m.baseUnit, m.largestUnit),
-                style: TextStyle(color: t.text2, fontSize: 12),
+                style: TextStyle(color: t.text2, fontSize: 13),
               ),
           ],
         ),
@@ -606,6 +680,7 @@ class _CartPane extends StatefulWidget {
     required this.saving,
     required this.onChanged,
     required this.onRemove,
+    required this.undo,
     required this.onUnit,
     required this.onBatch,
     required this.onPrice,
@@ -624,6 +699,9 @@ class _CartPane extends StatefulWidget {
   final bool saving;
   final VoidCallback onChanged;
   final ValueChanged<_Entry> onRemove;
+
+  /// Shown above the lines after a removal.
+  final ({String text, VoidCallback onUndo})? undo;
   final void Function(_Entry, StoredUnit) onUnit;
   final ValueChanged<_Entry> onBatch;
   final ValueChanged<_Entry> onPrice;
@@ -658,6 +736,7 @@ class _CartPaneState extends State<_CartPane> {
   Widget _full(BuildContext context) => Column(
     children: [
       _header(context),
+      ?_undoRow(context),
       Expanded(
         child: widget.entries.isEmpty
             ? _empty(context)
@@ -702,7 +781,7 @@ class _CartPaneState extends State<_CartPane> {
                   ? null
                   : widget.onComplete,
               icon: const Icon(Icons.check_circle_outline),
-              label: Text(context.l10n.completeSale),
+              label: Text(_withKey(context.l10n.completeSale, 'F9')),
             ),
           ],
         ),
@@ -720,6 +799,7 @@ class _CartPaneState extends State<_CartPane> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _header(context),
+              ?_undoRow(context),
               if (widget.entries.isEmpty) _empty(context),
               for (var i = 0; i < widget.entries.length; i++)
                 Padding(
@@ -779,9 +859,45 @@ class _CartPaneState extends State<_CartPane> {
     ],
   );
 
+  Widget? _undoRow(BuildContext context) {
+    final u = widget.undo;
+    if (u == null) return null;
+    final t = PmTheme.of(context).tokens;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+      padding: const EdgeInsetsDirectional.only(start: 12),
+      decoration: BoxDecoration(
+        color: t.surface2,
+        borderRadius: BorderRadius.circular(PmTheme.of(context).rSm),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              u.text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: t.text2),
+            ),
+          ),
+          TextButton.icon(
+            key: const Key('cart-undo'),
+            onPressed: u.onUndo,
+            icon: const Icon(Icons.undo),
+            label: Text(context.l10n.undo),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _empty(BuildContext context) => EmptyState(
     icon: Icons.shopping_basket_outlined,
-    title: context.l10n.cartEmpty,
+    title: context.l10n.cartNone,
+    // On a wide screen the search side says this already.
+    hint: MediaQuery.sizeOf(context).width >= 1100
+        ? null
+        : context.l10n.cartEmpty,
   );
 
   Widget _tile(int i) {
@@ -933,6 +1049,15 @@ class _CartTile extends StatelessWidget {
       onChanged();
     }
 
+    // Thirty tablets are typed, not tapped thirty times.
+    Future<void> typeQty() async {
+      final v = await showDialog<int>(
+        context: context,
+        builder: (_) => _NumberDialog(title: l.quantity, initial: line.qty),
+      );
+      if (v != null) setQty(v);
+    }
+
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -990,15 +1115,37 @@ class _CartTile extends StatelessWidget {
                 IconButton(
                   key: Key('line-minus-$index'),
                   visualDensity: VisualDensity.compact,
-                  onPressed: line.qty > 1 ? () => setQty(line.qty - 1) : null,
-                  icon: const Icon(Icons.remove_circle_outline),
+                  // Taking away the last one removes the line; it can be
+                  // undone.
+                  tooltip: line.qty > 1 ? null : l.removeLine,
+                  onPressed: line.qty > 1
+                      ? () => setQty(line.qty - 1)
+                      : onRemove,
+                  icon: Icon(
+                    line.qty > 1
+                        ? Icons.remove_circle_outline
+                        : Icons.delete_outline,
+                  ),
                 ),
-                Text(
-                  f.number(line.qty),
-                  key: Key('line-qty-$index'),
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                InkWell(
+                  onTap: typeQty,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
+                    child: Text(
+                      f.number(line.qty),
+                      key: Key('line-qty-$index'),
+                      style: TextStyle(
+                        decoration: TextDecoration.underline,
+                        decorationStyle: TextDecorationStyle.dotted,
+                        decorationColor: t.text3,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
                 IconButton(
@@ -1150,7 +1297,12 @@ class _NumberDialog extends StatefulWidget {
 }
 
 class _NumberDialogState extends State<_NumberDialog> {
-  late final _c = TextEditingController(text: '${widget.initial}');
+  // Selected, so typing replaces it.
+  late final _c = TextEditingController(text: '${widget.initial}')
+    ..selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: '${widget.initial}'.length,
+    );
 
   @override
   void dispose() {

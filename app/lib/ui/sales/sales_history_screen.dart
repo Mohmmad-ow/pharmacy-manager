@@ -62,7 +62,37 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 itemCount: items.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 6),
-                itemBuilder: (c, i) => _SaleTile(sale: items[i]),
+                itemBuilder: (c, i) {
+                  final tile = _SaleTile(sale: items[i]);
+                  final day = receiptTime(
+                    context.fmt,
+                    items[i].at,
+                  ).split(' · ').first;
+                  if (i > 0 &&
+                      receiptTime(
+                            context.fmt,
+                            items[i - 1].at,
+                          ).split(' · ').first ==
+                          day) {
+                    return tile;
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6, bottom: 8),
+                        child: Text(
+                          day,
+                          style: TextStyle(
+                            color: PmTheme.of(context).tokens.text2,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      tile,
+                    ],
+                  );
+                },
               );
             },
           ),
@@ -95,7 +125,7 @@ class _SaleTile extends StatelessWidget {
         title: Row(
           children: [
             Text(
-              f.digits(sale.receiptNo),
+              f.code(sale.receiptNo),
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(width: 8),
@@ -105,7 +135,8 @@ class _SaleTile extends StatelessWidget {
         ),
         subtitle: Text(
           [
-            receiptTime(f, sale.at),
+            // The day is the heading above.
+            receiptTime(f, sale.at).split(' · ').last,
             f.digits(l.itemsCount(sale.lineCount)),
             paymentText(l, sale.payment),
             ?sale.customerName,
@@ -167,9 +198,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          d == null
-              ? l.receipt
-              : '${l.receipt} ${f.digits(d.record.receiptNo)}',
+          d == null ? l.receipt : '${l.receipt} ${f.code(d.record.receiptNo)}',
         ),
         actions: [
           if (d != null)
@@ -211,7 +240,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
                           ),
                           if (d.record.status != 'completed')
                             Kpi(
-                              label: '',
+                              label: l.saleStatus,
                               value: statusText(l, d.record.status),
                               color: t.warning,
                             ),
@@ -220,7 +249,10 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
                               label: l.customer,
                               value: d.record.customerName!,
                             ),
-                          Kpi(label: '', value: receiptTime(f, d.record.at)),
+                          Kpi(
+                            label: l.dateTime,
+                            value: receiptTime(f, d.record.at),
+                          ),
                         ],
                       ),
                     ),
@@ -240,7 +272,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
                             ),
                             subtitle: Text(
                               [
-                                '${l.batchNo} ${f.digits(x.batchNo)}',
+                                '${l.batchNo} ${f.code(x.batchNo)}',
                                 if (x.returnedUnits > 0)
                                   f.digits(
                                     l.returnedOf(
@@ -257,12 +289,19 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
                               '${f.number(x.qty)} '
                               '${unitLabel(l, x.unit.name)} × '
                               '${f.money(x.unitPrice)}',
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         if (!d.discount.isZero)
                           ListTile(
                             title: Text(l.discount),
-                            trailing: Text('-${f.money(d.discount)}'),
+                            trailing: Text(
+                              '-${f.money(d.discount)}',
+                              style: const TextStyle(fontSize: 14),
+                            ),
                           ),
                       ],
                     ),

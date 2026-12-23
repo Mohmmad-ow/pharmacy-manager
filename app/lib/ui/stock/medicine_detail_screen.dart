@@ -239,7 +239,7 @@ class _Overview extends StatelessWidget {
                       row(l.tradeNameAr, m.tradeNameAr),
                       row(l.tradeNameEn, m.tradeNameEn),
                       row(l.scientificName, m.scientificName),
-                      row(l.strength, m.strength),
+                      row(l.strength, '\u2066${m.strength}\u2069'),
                       row(l.dosageForm, m.form),
                       row(l.category, m.category ?? '—'),
                       row(l.barcode, m.barcode ?? '—'),
@@ -308,7 +308,7 @@ class _Batches extends StatelessWidget {
                   for (final b in shown)
                     DataRow(
                       cells: [
-                        DataCell(Text(b.batchNo)),
+                        DataCell(Text(f.code(b.batchNo))),
                         DataCell(
                           Column(
                             mainAxisAlignment: MainAxisAlignment.center,

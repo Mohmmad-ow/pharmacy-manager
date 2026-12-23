@@ -46,6 +46,11 @@ class Formats {
     return out.toString();
   }
 
+  /// A code or phone number: receipt A-V-00005, batch AX-2310. Isolated in
+  /// Arabic text, which would otherwise show its parts in reverse.
+  String code(String s) =>
+      languageCode == 'ar' ? '\u2066${digits(s)}\u2069' : digits(s);
+
   static final _grouped = NumberFormat('#,##0', 'en');
 
   String number(int n) => digits(_grouped.format(n));

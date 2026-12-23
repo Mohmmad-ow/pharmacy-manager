@@ -1394,5 +1394,65 @@
   "cameraFailed": "The camera stopped working. Try again, or type the code instead.",
   "@cameraFailed": {},
   "scanRetry": "Try again",
-  "@scanRetry": {}
+  "@scanRetry": {},
+  "navSalesShort": "Sales",
+  "@navSalesShort": {},
+  "navStockShort": "Stock",
+  "@navStockShort": {},
+  "navMore": "More",
+  "@navMore": {},
+  "cartNone": "The cart is empty",
+  "@cartNone": {},
+  "undo": "Undo",
+  "@undo": {},
+  "cartCleared": "Cart cleared",
+  "@cartCleared": {},
+  "quickAddChoice": "Name, price and pack size. Complete the rest later.",
+  "@quickAddChoice": {},
+  "addMedicineChoice": "All details: units, barcode, minimum stock.",
+  "@addMedicineChoice": {},
+  "needsAttention": "Needs attention",
+  "@needsAttention": {},
+  "allGood": "Nothing needs attention right now",
+  "@allGood": {},
+  "startSale": "New sale",
+  "@startSale": {},
+  "chooseDate": "Choose a date",
+  "@chooseDate": {},
+  "dateTime": "Date",
+  "@dateTime": {},
+  "lineRemoved": "Removed {name}",
+  "@lineRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "attentionReorder": "{count, plural, =1{1 medicine is low or out of stock} other{{count} medicines are low or out of stock}}",
+  "@attentionReorder": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attentionExpiring": "{count, plural, =1{1 batch expires within 30 days} other{{count} batches expire within 30 days}}",
+  "@attentionExpiring": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attentionExpired": "{count, plural, =1{1 expired batch is still in stock} other{{count} expired batches are still in stock}}",
+  "@attentionExpired": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saleStatus": "Status",
+  "@saleStatus": {}
 }

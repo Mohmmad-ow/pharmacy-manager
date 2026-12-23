@@ -68,12 +68,26 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   List<String> _problems = const [];
   bool _saving = false;
   bool _started = false;
+  bool? _active;
+  final _scroll = ScrollController();
+
+  bool get _untouched =>
+      _invoiceNo.text.isEmpty && _lines.every((x) => x.medicine == null);
   final _scan = TextEditingController();
   final _scanFocus = FocusNode();
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // The page stays alive behind the others, so what can change there is
+    // read again when it comes back.
+    final active = TickerMode.valuesOf(context).enabled;
+    final back = _active == false && active;
+    _active = active;
+    if (back) {
+      _loadSuppliers();
+      if (_untouched) _date = context.services.today;
+    }
     if (_started) return;
     _started = true;
     _date = context.services.today;
@@ -84,7 +98,12 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
 
   Future<void> _loadSuppliers() async {
     final s = await context.services.catalogue.suppliers();
-    if (mounted) setState(() => _suppliers = s);
+    if (!mounted) return;
+    setState(() {
+      _suppliers = s;
+      // Same supplier, possibly renamed on another page.
+      _supplier = s.where((x) => x.id == _supplier?.id).firstOrNull;
+    });
   }
 
   Future<void> _preselect(String id) async {
@@ -100,6 +119,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
     _invoiceNo.dispose();
     _rate.dispose();
     _scan.dispose();
+    _scroll.dispose();
     _scanFocus.dispose();
     for (final l in _lines) {
       l.dispose();
@@ -220,7 +240,17 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
         purchaseProblemText(l, p),
     ];
     setState(() => _problems = problems);
-    if (problems.isNotEmpty) return;
+    if (problems.isNotEmpty) {
+      // The list of problems is at the top.
+      if (_scroll.hasClients) {
+        await _scroll.animateTo(
+          0,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        );
+      }
+      return;
+    }
     setState(() => _saving = true);
     try {
       final s = context.services;
@@ -241,6 +271,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
 
   void _reset() {
     _invoiceNo.clear();
+    _date = context.services.today;
     for (final line in _lines) {
       line.dispose();
     }
@@ -270,6 +301,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
     final l = context.l10n;
     final wide = MediaQuery.sizeOf(context).width >= 1100;
     final form = ListView(
+      controller: _scroll,
       padding: const EdgeInsets.all(16),
       children: [
         if (_problems.isNotEmpty) ...[
@@ -322,7 +354,6 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
             label: Text(l.addLine),
           ),
         ),
-        if (!wide) ...[const SizedBox(height: 16), _summary()],
         const SizedBox(height: 32),
       ],
     );
@@ -341,99 +372,173 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
             ],
           )
         : form;
-    if (widget.embedded) return Scaffold(body: body);
     return Scaffold(
-      appBar: AppBar(title: Text(l.navReceive)),
+      appBar: widget.embedded ? null : AppBar(title: Text(l.navReceive)),
       body: body,
+      bottomNavigationBar: wide ? null : _saveBar(),
     );
   }
 
-  Widget _header() {
+  /// The total and the save button, always in reach on a phone.
+  Widget _saveBar() {
     final l = context.l10n;
     final f = context.fmt;
+    final draft = _draft();
+    final priced = _currency == Currency.iqd || draft.rate != null;
+    final t = PmTheme.of(context).tokens;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: t.surface,
+        border: Border(top: BorderSide(color: t.border)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.invoiceTotal, style: TextStyle(color: t.text2)),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        priced ? f.money(draft.totalIqd) : '—',
+                        style: Theme.of(context).textTheme.titleLarge
+                            ?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton(
+                  key: const Key('save-invoice'),
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                  onPressed: _saving ? null : _save,
+                  child: Text(l.saveInvoice, textAlign: TextAlign.center),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// A field's width: [wide] where there is room, else half the card.
+  static double _fieldWidth(BoxConstraints box, double wide) =>
+      box.maxWidth < 480 ? ((box.maxWidth - 12) / 2).floorToDouble() : wide;
+
+  /// Date text that shrinks rather than wraps in a narrow field.
+  Widget _dateText(DateTime? d) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: Text(
+      d == null ? context.l10n.chooseDate : context.fmt.date(d),
+      style: d == null
+          ? TextStyle(color: PmTheme.of(context).tokens.text3)
+          : null,
+    ),
+  );
+
+  Widget _header() {
+    final l = context.l10n;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          crossAxisAlignment: WrapCrossAlignment.end,
-          children: [
-            SizedBox(
-              width: 280,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: DropdownButtonFormField<String>(
-                      key: const Key('supplier-picker'),
-                      initialValue: _supplier?.id,
-                      isExpanded: true,
-                      decoration: InputDecoration(labelText: l.supplier),
-                      items: [
-                        for (final s in _suppliers)
-                          DropdownMenuItem(value: s.id, child: Text(s.name)),
-                      ],
-                      onChanged: (id) => setState(
-                        () => _supplier = _suppliers.firstWhere(
-                          (s) => s.id == id,
+        child: LayoutBuilder(
+          builder: (context, box) => Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            children: [
+              SizedBox(
+                width: box.maxWidth < 480 ? box.maxWidth : 280,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        key: const Key('supplier-picker'),
+                        initialValue: _supplier?.id,
+                        isExpanded: true,
+                        decoration: InputDecoration(labelText: l.supplier),
+                        items: [
+                          for (final s in _suppliers)
+                            DropdownMenuItem(value: s.id, child: Text(s.name)),
+                        ],
+                        onChanged: (id) => setState(
+                          () => _supplier = _suppliers.firstWhere(
+                            (s) => s.id == id,
+                          ),
                         ),
                       ),
                     ),
+                    IconButton(
+                      tooltip: l.addSupplier,
+                      icon: const Icon(Icons.person_add_alt),
+                      onPressed: _addSupplier,
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                width: _fieldWidth(box, 180),
+                child: TextField(
+                  key: const Key('invoice-no'),
+                  controller: _invoiceNo,
+                  textDirection: TextDirection.ltr,
+                  decoration: InputDecoration(labelText: l.invoiceNo),
+                ),
+              ),
+              SizedBox(
+                width: _fieldWidth(box, 180),
+                child: InkWell(
+                  onTap: () => _pickDate(
+                    initial: _date,
+                    onPicked: (d) => setState(() => _date = d),
                   ),
-                  IconButton(
-                    tooltip: l.addSupplier,
-                    icon: const Icon(Icons.person_add_alt),
-                    onPressed: _addSupplier,
+                  child: InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: l.invoiceDate,
+                      suffixIcon: const Icon(Icons.event),
+                    ),
+                    child: _dateText(_date),
+                  ),
+                ),
+              ),
+              SegmentedButton<Currency>(
+                segments: [
+                  ButtonSegment(
+                    value: Currency.iqd,
+                    label: Text(l.currencyIqd),
+                  ),
+                  ButtonSegment(
+                    value: Currency.usd,
+                    label: Text(l.currencyUsd),
                   ),
                 ],
+                selected: {_currency},
+                onSelectionChanged: (s) => setState(() => _currency = s.first),
               ),
-            ),
-            SizedBox(
-              width: 180,
-              child: TextField(
-                key: const Key('invoice-no'),
-                controller: _invoiceNo,
-                textDirection: TextDirection.ltr,
-                decoration: InputDecoration(labelText: l.invoiceNo),
-              ),
-            ),
-            SizedBox(
-              width: 180,
-              child: InkWell(
-                onTap: () => _pickDate(
-                  initial: _date,
-                  onPicked: (d) => setState(() => _date = d),
-                ),
-                child: InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: l.invoiceDate,
-                    suffixIcon: const Icon(Icons.event),
+              if (_currency == Currency.usd)
+                SizedBox(
+                  width: _fieldWidth(box, 180),
+                  child: TextField(
+                    controller: _rate,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: InputDecoration(labelText: l.exchangeRate),
+                    onChanged: (_) => setState(() {}),
                   ),
-                  child: Text(f.date(_date)),
                 ),
-              ),
-            ),
-            SegmentedButton<Currency>(
-              segments: [
-                ButtonSegment(value: Currency.iqd, label: Text(l.currencyIqd)),
-                ButtonSegment(value: Currency.usd, label: Text(l.currencyUsd)),
-              ],
-              selected: {_currency},
-              onSelectionChanged: (s) => setState(() => _currency = s.first),
-            ),
-            if (_currency == Currency.usd)
-              SizedBox(
-                width: 180,
-                child: TextField(
-                  controller: _rate,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(labelText: l.exchangeRate),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -508,70 +613,82 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
               ],
             ),
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              crossAxisAlignment: WrapCrossAlignment.end,
-              children: [
-                SizedBox(
-                  width: 130,
-                  child: DropdownButtonFormField<String>(
-                    key: ValueKey('unit-${line.medicine?.id}-$index'),
-                    initialValue: line.unitId,
-                    isExpanded: true,
-                    decoration: InputDecoration(labelText: l.unit),
-                    items: [
-                      for (final u in line.units)
-                        DropdownMenuItem(
-                          value: u.id,
-                          child: Text(unitLabel(l, u.draft.kind.name)),
+            LayoutBuilder(
+              builder: (context, box) => Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                crossAxisAlignment: WrapCrossAlignment.end,
+                children: [
+                  SizedBox(
+                    width: _fieldWidth(box, 130),
+                    child: DropdownButtonFormField<String>(
+                      key: ValueKey('unit-${line.medicine?.id}-$index'),
+                      initialValue: line.unitId,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l.unit),
+                      items: [
+                        for (final u in line.units)
+                          DropdownMenuItem(
+                            value: u.id,
+                            child: Text(unitLabel(l, u.draft.kind.name)),
+                          ),
+                      ],
+                      onChanged: (v) => setState(() => line.unitId = v),
+                    ),
+                  ),
+                  num(
+                    line.qty,
+                    l.qty,
+                    width: _fieldWidth(box, 90),
+                    key: Key('qty-$index'),
+                  ),
+                  num(
+                    line.bonus,
+                    l.bonus,
+                    width: _fieldWidth(box, 90),
+                    key: Key('bonus-$index'),
+                  ),
+                  num(
+                    line.cost,
+                    _currency == Currency.iqd ? l.unitCostIqd : l.unitCostUsd,
+                    width: _fieldWidth(box, 150),
+                    decimal: _currency == Currency.usd,
+                    key: Key('cost-$index'),
+                  ),
+                  SizedBox(
+                    width: _fieldWidth(box, 140),
+                    child: TextField(
+                      key: Key('batch-$index'),
+                      controller: line.batch,
+                      textDirection: TextDirection.ltr,
+                      decoration: InputDecoration(labelText: l.batchNo),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                  SizedBox(
+                    width: _fieldWidth(box, 170),
+                    child: InkWell(
+                      key: Key('expiry-$index'),
+                      onTap: () => _pickDate(
+                        initial:
+                            line.expiry ??
+                            context.services.today.add(
+                              const Duration(days: 365),
+                            ),
+                        first: context.services.today,
+                        onPicked: (d) => setState(() => line.expiry = d),
+                      ),
+                      child: InputDecorator(
+                        decoration: InputDecoration(
+                          labelText: l.expiry,
+                          suffixIcon: const Icon(Icons.event),
                         ),
-                    ],
-                    onChanged: (v) => setState(() => line.unitId = v),
-                  ),
-                ),
-                num(line.qty, l.qty, width: 90, key: Key('qty-$index')),
-                num(line.bonus, l.bonus, width: 90, key: Key('bonus-$index')),
-                num(
-                  line.cost,
-                  _currency == Currency.iqd ? l.unitCostIqd : l.unitCostUsd,
-                  width: 150,
-                  decimal: _currency == Currency.usd,
-                  key: Key('cost-$index'),
-                ),
-                SizedBox(
-                  width: 140,
-                  child: TextField(
-                    key: Key('batch-$index'),
-                    controller: line.batch,
-                    textDirection: TextDirection.ltr,
-                    decoration: InputDecoration(labelText: l.batchNo),
-                    onChanged: (_) => setState(() {}),
-                  ),
-                ),
-                SizedBox(
-                  width: 170,
-                  child: InkWell(
-                    key: Key('expiry-$index'),
-                    onTap: () => _pickDate(
-                      initial:
-                          line.expiry ??
-                          context.services.today.add(const Duration(days: 365)),
-                      first: context.services.today,
-                      onPicked: (d) => setState(() => line.expiry = d),
-                    ),
-                    child: InputDecorator(
-                      decoration: InputDecoration(
-                        labelText: l.expiry,
-                        suffixIcon: const Icon(Icons.event),
-                      ),
-                      child: Text(
-                        line.expiry == null ? '—' : f.date(line.expiry!),
+                        child: _dateText(line.expiry),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             if (canPrice) ...[
               const SizedBox(height: 10),
