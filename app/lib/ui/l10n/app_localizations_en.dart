@@ -1797,4 +1797,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanRetry => 'Try again';
+
+  @override
+  String get navSalesShort => 'Sales';
+
+  @override
+  String get navStockShort => 'Stock';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get cartNone => 'The cart is empty';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get cartCleared => 'Cart cleared';
+
+  @override
+  String get quickAddChoice =>
+      'Name, price and pack size. Complete the rest later.';
+
+  @override
+  String get addMedicineChoice => 'All details: units, barcode, minimum stock.';
+
+  @override
+  String get needsAttention => 'Needs attention';
+
+  @override
+  String get allGood => 'Nothing needs attention right now';
+
+  @override
+  String get startSale => 'New sale';
+
+  @override
+  String get chooseDate => 'Choose a date';
+
+  @override
+  String get dateTime => 'Date';
+
+  @override
+  String lineRemoved(String name) {
+    return 'Removed $name';
+  }
+
+  @override
+  String attentionReorder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count medicines are low or out of stock',
+      one: '1 medicine is low or out of stock',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String attentionExpiring(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count batches expire within 30 days',
+      one: '1 batch expires within 30 days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String attentionExpired(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expired batches are still in stock',
+      one: '1 expired batch is still in stock',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saleStatus => 'Status';
 }

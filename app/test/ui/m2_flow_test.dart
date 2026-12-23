@@ -21,6 +21,7 @@ Future<String> stock(
   String sci = 'Amoxicillin',
   String? barcode,
   int boxes = 5,
+  int minStock = 0,
 }) async {
   late String id;
   await t.runAsync(() async {
@@ -35,6 +36,7 @@ Future<String> stock(
         priceIqd: const Iqd(250),
         officialPriceIqd: const Iqd(250),
         barcode: barcode,
+        minStockBase: minStock,
         units: const [
           UnitDraft(kind: UnitKind.box, basePerUnit: 20, isDefaultSale: true),
           UnitDraft(kind: UnitKind.strip, basePerUnit: 10),

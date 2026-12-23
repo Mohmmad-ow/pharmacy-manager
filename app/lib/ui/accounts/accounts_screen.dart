@@ -12,13 +12,16 @@ import '../theme/app_theme.dart';
 
 /// Suppliers and customers with their balances (F09, F10).
 class AccountsScreen extends StatelessWidget {
-  const AccountsScreen({super.key});
+  const AccountsScreen({super.key, this.initialType = PartyType.supplier});
+
+  final PartyType initialType;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     return DefaultTabController(
       length: 2,
+      initialIndex: initialType == PartyType.customer ? 1 : 0,
       child: Column(
         children: [
           TabBar(
@@ -145,15 +148,22 @@ class _PartyListState extends State<_PartyList>
               for (final p in items)
                 ReadableWidth(
                   child: Card(
+                    margin: const EdgeInsets.only(bottom: 8),
                     child: ListTile(
                       key: Key('party-${p.id}'),
                       leading: CircleAvatar(
+                        backgroundColor: Theme.of(context)
+                            .colorScheme
+                            .secondaryContainer,
+                        foregroundColor: Theme.of(context)
+                            .colorScheme
+                            .onSecondaryContainer,
                         child: Text(p.name.characters.first),
                       ),
                       title: Text(p.name),
                       subtitle: Text(
                         [
-                          if (p.phone != null) context.fmt.digits(p.phone!),
+                          if (p.phone != null) context.fmt.code(p.phone!),
                           p.lastPaymentAt == null
                               ? l.noPayments
                               : l.lastPaymentOn(
@@ -172,6 +182,7 @@ class _PartyListState extends State<_PartyList>
                               return Text(
                                 b.text,
                                 style: TextStyle(
+                                  fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                   color: b.color,
                                 ),
@@ -354,7 +365,7 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
                               color: p.overLimit ? t.danger : null,
                             ),
                           if (p.phone != null)
-                            Kpi(label: l.phone, value: f.digits(p.phone!)),
+                            Kpi(label: l.phone, value: f.code(p.phone!)),
                           if (!supplier && p.balance.value > 0)
                             FilledButton.tonalIcon(
                               key: const Key('whatsapp-reminder'),

@@ -28,17 +28,17 @@
   --border-strong: #cdd4de;
   --text: #0f1728;
   --text-2: #475467;
-  --text-3: #8a94a6;
+  --text-3: #667085;
   --overlay: rgba(15, 23, 40, .45);
   --shadow-1: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
   --shadow-2: 0 4px 8px -2px rgba(16, 24, 40, .08), 0 2px 4px -2px rgba(16, 24, 40, .05);
   --shadow-3: 0 20px 40px -12px rgba(16, 24, 40, .25);
 
   /* ---- Status ---- */
-  --success: #12a150;
-  --warning: #dc7c00;
-  --danger: #e5383b;
-  --info: #2e7cf6;
+  --success: #0b7f3f;
+  --warning: #b45309;
+  --danger: #d92d20;
+  --info: #1d63d8;
   --success-soft: color-mix(in oklab, var(--success) 13%, var(--surface));
   --warning-soft: color-mix(in oklab, var(--warning) 14%, var(--surface));
   --danger-soft: color-mix(in oklab, var(--danger) 12%, var(--surface));
@@ -92,7 +92,7 @@
   --border-strong: #334051;
   --text: #e8edf4;
   --text-2: #a7b1c0;
-  --text-3: #6c7889;
+  --text-3: #8693a5;
   --overlay: rgba(0, 0, 0, .6);
   --shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
   --shadow-2: 0 4px 12px rgba(0, 0, 0, .35);

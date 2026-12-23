@@ -17,6 +17,19 @@ A running log of what was built, what was decided along the way and what was lea
 
 ---
 
+## 2026-12-23 · Easier to use, screen by screen
+
+Branch `feature/ui-polish`, on top of the phone counter. Every screen was pictured on a PC and a phone, before and after, and the rough edges were ranked and fixed.
+
+- **Work is kept:** the cart and a half-typed invoice survive a look at another page. They used to be lost.
+- **Phones:** a bottom bar opens Sell, Stock, Sales and Today with one tap; "More" opens the full menu. When receiving, the total and "Save invoice" stay in view and the fields line up in two columns. The stock list has one add button that offers both ways to add.
+- **Today:** shows expired and expiring batches, medicines to reorder and whether the day is closed. Each row and number opens its page.
+- **Selling:** removing a line or clearing the cart can be undone, the quantity can be typed, and on Windows F2 goes to the search box and F9 completes the sale.
+- **Lists:** sales are grouped by day; amounts are larger; filters start at the reading edge; the add buttons on a PC no longer cover the list.
+- **Reading:** darker greys and status colours on white, buttons that keep the app's font, and switches that no longer look disabled when off. Receipt, batch and phone numbers keep their order inside Arabic text.
+- **Checked:** new widget tests (`test/ui/ux_test.dart`) and pictures in Arabic, English and dark mode. Not tried on a real device or in the running Windows app.
+- **Left for later:** section titles in Settings, and the price of a full box in the search results.
+
 ## 2026-12-22 · The counter on a phone
 
 Branch `feature/M2-phone-counter`. The keyboard used to open with the screen and leave no room for the cart.

@@ -42,7 +42,8 @@ class _ReorderScreenState extends State<ReorderScreen> {
 
   TextEditingController _controller(ReorderItem r) => _qty.putIfAbsent(
     r.medicineId,
-    () => TextEditingController(text: '${r.suggestedUnits}'),
+    () =>
+        TextEditingController(text: context.fmt.digits('${r.suggestedUnits}')),
   );
 
   String _message(String? supplier, List<ReorderItem> items) {
@@ -134,22 +135,33 @@ class _ReorderScreenState extends State<ReorderScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Row(
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 12,
+                              runSpacing: 8,
                               children: [
-                                Icon(
-                                  Icons.local_shipping_outlined,
-                                  color: pm.tokens.text2,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    entry.value.first.supplierName ??
-                                        l.noSupplier,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.copyWith(fontWeight: FontWeight.w600),
-                                  ),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.local_shipping_outlined,
+                                      color: pm.tokens.text2,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Text(
+                                        entry.value.first.supplierName ??
+                                            l.noSupplier,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                                 FilledButton.icon(
                                   onPressed: () => _send(

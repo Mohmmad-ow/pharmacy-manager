@@ -10,14 +10,16 @@ import '../theme/app_theme.dart';
 /// Expiry list (F07): batches with stock expiring within 30, 60 or 90 days,
 /// and expired batches that can be written off.
 class ExpiryScreen extends StatefulWidget {
-  const ExpiryScreen({super.key});
+  const ExpiryScreen({super.key, this.initialWindow = ExpiryWindow.days30});
+
+  final ExpiryWindow initialWindow;
 
   @override
   State<ExpiryScreen> createState() => _ExpiryScreenState();
 }
 
 class _ExpiryScreenState extends State<ExpiryScreen> {
-  ExpiryWindow _window = ExpiryWindow.days30;
+  late ExpiryWindow _window = widget.initialWindow;
   Future<List<ExpiryItem>>? _future;
 
   @override
@@ -73,7 +75,7 @@ class _ExpiryScreenState extends State<ExpiryScreen> {
     for (final e in items) {
       b.writeln(
         '• ${medicineName(context, e.medicineNameAr, e.medicineNameEn)} \u2066${e.strength}\u2069 — '
-        '${l.batchNo} ${e.batchNo} — ${f.date(e.expiry)} — '
+        '${l.batchNo} ${context.fmt.code(e.batchNo)} — ${f.date(e.expiry)} — '
         '${stockText(context, e.stock, e.baseUnit, null)}'
         '${e.supplierName == null ? '' : ' — ${e.supplierName}'}',
       );
@@ -102,6 +104,8 @@ class _ExpiryScreenState extends State<ExpiryScreen> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   SegmentedButton<ExpiryWindow>(
+                    // The tick would wrap the label on a phone.
+                    showSelectedIcon: false,
                     segments: [
                       for (final w in ExpiryWindow.values)
                         ButtonSegment(value: w, label: Text(_label(w))),
@@ -162,7 +166,7 @@ class _ExpiryScreenState extends State<ExpiryScreen> {
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                           subtitle: Text(
-                            '${l.batchNo} ${e.batchNo} · ${f.date(e.expiry)} · ${e.supplierName ?? l.noSupplier}',
+                            '${l.batchNo} ${context.fmt.code(e.batchNo)} · ${f.date(e.expiry)} · ${e.supplierName ?? l.noSupplier}',
                           ),
                           trailing: Wrap(
                             spacing: 12,
@@ -179,11 +183,15 @@ class _ExpiryScreenState extends State<ExpiryScreen> {
                                       e.baseUnit,
                                       null,
                                     ),
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                   Text(
                                     expiryText(context, e.expiry, today),
                                     style: TextStyle(
-                                      fontSize: 12,
+                                      fontSize: 13,
                                       color: expiryColor(
                                         context,
                                         e.expiry,

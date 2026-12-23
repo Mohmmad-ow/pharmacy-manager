@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../accounts/accounts_screen.dart';
 import '../close/backup_card.dart';
+import '../../domain/stock/movement.dart';
+import '../../domain/stock/reports.dart';
 import '../gate/app_gate.dart';
 import '../gate/security_card.dart';
 import '../close/close_screen.dart';
@@ -65,7 +67,38 @@ class _HomeShellState extends State<HomeShell> {
   /// Null until read; single-user mode never locks.
   bool? _rolesOn;
   bool _locked = false;
-  static const _closeIndex = 8;
+  static const _today = 0, _sell = 1, _sales = 2, _stock = 3, _receive = 4;
+  static const _expiry = 5, _reorder = 6, _accounts = 7, _close = 8;
+
+  /// A cart or a half-typed invoice survives a look at another page.
+  static const _kept = {_sell, _receive};
+  late final _opened = <int>{widget.initialIndex};
+
+  /// What a page opened from Today starts on.
+  ExpiryWindow _expiryWindow = ExpiryWindow.days30;
+  PartyType _party = PartyType.supplier;
+
+  void _select(
+    int index, {
+    ExpiryWindow expiry = ExpiryWindow.days30,
+    PartyType party = PartyType.supplier,
+  }) => setState(() {
+    _index = index;
+    _opened.add(index);
+    _expiryWindow = expiry;
+    _party = party;
+  });
+
+  void _openFromToday(TodayLink link) => switch (link) {
+    TodayLink.sell => _select(_sell),
+    TodayLink.sales => _select(_sales),
+    TodayLink.receive => _select(_receive),
+    TodayLink.expiring => _select(_expiry),
+    TodayLink.expired => _select(_expiry, expiry: ExpiryWindow.expired),
+    TodayLink.reorder => _select(_reorder),
+    TodayLink.customers => _select(_accounts, party: PartyType.customer),
+    TodayLink.close => _select(_close),
+  };
 
   @override
   void initState() {
@@ -91,8 +124,7 @@ class _HomeShellState extends State<HomeShell> {
       Icons.today_outlined,
       Icons.today,
       (l) => l.navToday,
-      () =>
-          TodayScreen(onOpenClose: () => setState(() => _index = _closeIndex)),
+      () => TodayScreen(onOpen: _openFromToday),
     ),
     _Destination(
       Icons.point_of_sale_outlined,
@@ -123,7 +155,7 @@ class _HomeShellState extends State<HomeShell> {
       Icons.event_busy_outlined,
       Icons.event_busy,
       (l) => l.navExpiry,
-      () => const ExpiryScreen(),
+      () => ExpiryScreen(initialWindow: _expiryWindow),
     ),
     _Destination(
       Icons.playlist_add_check_outlined,
@@ -135,7 +167,7 @@ class _HomeShellState extends State<HomeShell> {
       Icons.account_balance_wallet_outlined,
       Icons.account_balance_wallet,
       (l) => l.navAccounts,
-      () => const AccountsScreen(),
+      () => AccountsScreen(initialType: _party),
       group: (l) => l.navAccounts,
     ),
     _Destination(
@@ -206,7 +238,7 @@ class _HomeShellState extends State<HomeShell> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   onTap: () {
-                    setState(() => _index = i);
+                    _select(i);
                     if (closeOnTap) Navigator.of(context).pop();
                   },
                 ),
@@ -255,7 +287,8 @@ class _HomeShellState extends State<HomeShell> {
           drawer: Drawer(
             child: Builder(builder: (c) => _drawer(c, closeOnTap: true)),
           ),
-          body: KeyedSubtree(key: ValueKey(_index), child: d.build()),
+          body: _pages(),
+          bottomNavigationBar: _bottomBar(context),
         ),
       );
     }
@@ -287,17 +320,59 @@ class _HomeShellState extends State<HomeShell> {
                     ),
                   ),
                   const Divider(height: 1),
-                  Expanded(
-                    child: KeyedSubtree(
-                      key: ValueKey(_index),
-                      child: d.build(),
-                    ),
-                  ),
+                  Expanded(child: _pages()),
                 ],
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// The open page, with the kept ones alive but hidden behind it.
+  Widget _pages() => Stack(
+    fit: StackFit.expand,
+    children: [
+      for (final (i, d) in _destinations.indexed)
+        if (i == _index || (_kept.contains(i) && _opened.contains(i)))
+          Offstage(
+            key: ValueKey('page-$i'),
+            offstage: i != _index,
+            // Hidden pages neither animate nor receive a scanner's keys.
+            child: TickerMode(
+              enabled: i == _index,
+              child: ExcludeFocus(excluding: i != _index, child: d.build()),
+            ),
+          ),
+    ],
+  );
+
+  /// The four pages used all day, one tap away on a phone. "More" opens the
+  /// full menu. Left out on a phone on its side, where height is short.
+  Widget? _bottomBar(BuildContext context) {
+    if (MediaQuery.sizeOf(context).height < 500) return null;
+    final l = context.l10n;
+    final d = _destinations;
+    const tabs = [_sell, _stock, _sales, _today];
+    final labels = [l.navSell, l.navStockShort, l.navSalesShort, l.navToday];
+    final at = tabs.indexOf(_index);
+    return Builder(
+      builder: (context) => NavigationBar(
+        key: const Key('bottom-bar'),
+        selectedIndex: at < 0 ? tabs.length : at,
+        onDestinationSelected: (i) => i == tabs.length
+            ? Scaffold.of(context).openDrawer()
+            : _select(tabs[i]),
+        destinations: [
+          for (final (i, x) in tabs.indexed)
+            NavigationDestination(
+              icon: Icon(d[x].icon),
+              selectedIcon: Icon(d[x].selectedIcon),
+              label: labels[i],
+            ),
+          NavigationDestination(icon: const Icon(Icons.menu), label: l.navMore),
+        ],
       ),
     );
   }

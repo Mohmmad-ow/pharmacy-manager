@@ -1809,4 +1809,94 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get scanRetry => 'حاول مجدداً';
+
+  @override
+  String get navSalesShort => 'المبيعات';
+
+  @override
+  String get navStockShort => 'المخزون';
+
+  @override
+  String get navMore => 'المزيد';
+
+  @override
+  String get cartNone => 'السلة فارغة';
+
+  @override
+  String get undo => 'تراجع';
+
+  @override
+  String get cartCleared => 'تم تفريغ السلة';
+
+  @override
+  String get quickAddChoice => 'الاسم والسعر وحجم العلبة فقط، والباقي لاحقاً.';
+
+  @override
+  String get addMedicineChoice =>
+      'كل التفاصيل: الوحدات والباركود والحد الأدنى.';
+
+  @override
+  String get needsAttention => 'يحتاج انتباهك';
+
+  @override
+  String get allGood => 'لا شيء يحتاج انتباهك الآن';
+
+  @override
+  String get startSale => 'بيع جديد';
+
+  @override
+  String get chooseDate => 'اختر التاريخ';
+
+  @override
+  String get dateTime => 'التاريخ';
+
+  @override
+  String lineRemoved(String name) {
+    return 'تم حذف $name';
+  }
+
+  @override
+  String attentionReorder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دواء منخفض أو نافد',
+      many: '$count دواءً منخفضاً أو نافداً',
+      few: '$count أدوية منخفضة أو نافدة',
+      two: 'دواءان منخفضان أو نافدان',
+      one: 'دواء واحد منخفض أو نافد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String attentionExpiring(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دفعة تنتهي خلال 30 يوماً',
+      many: '$count دفعة تنتهي خلال 30 يوماً',
+      few: '$count دفعات تنتهي خلال 30 يوماً',
+      two: 'دفعتان تنتهيان خلال 30 يوماً',
+      one: 'دفعة واحدة تنتهي خلال 30 يوماً',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String attentionExpired(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دفعة منتهية ما زالت في المخزون',
+      many: '$count دفعة منتهية ما زالت في المخزون',
+      few: '$count دفعات منتهية ما زالت في المخزون',
+      two: 'دفعتان منتهيتان ما زالتا في المخزون',
+      one: 'دفعة منتهية ما زالت في المخزون',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saleStatus => 'الحالة';
 }

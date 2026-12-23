@@ -275,7 +275,7 @@ class ReceiptView extends StatelessWidget {
       children: [
         ReceiptHeader(name: pharmacyName, logo: logo),
         const SizedBox(height: 6),
-        row(l.receiptNo, f.digits(r.receiptNo)),
+        row(l.receiptNo, f.code(r.receiptNo)),
         row('', receiptTime(f, r.at)),
         row(l.clerk, clerkName(l, r.clerk)),
         if (r.status != 'completed')
@@ -356,7 +356,7 @@ Future<void> showReceipt(BuildContext context, String saleId) async {
   if (!context.mounted) return;
   await showPrintPreview(
     context,
-    title: '${context.l10n.receipt} ${context.fmt.digits(receipt.receiptNo)}',
+    title: '${context.l10n.receipt} ${context.fmt.code(receipt.receiptNo)}',
     extraActions: [
       TextButton.icon(
         key: const Key('sale-labels'),
