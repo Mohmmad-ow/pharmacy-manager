@@ -17,6 +17,17 @@ A running log of what was built, what was decided along the way and what was lea
 
 ---
 
+## 2026-12-23 · Common items, change calculator and order templates
+
+Branch `feature/quick-sell-and-orders`, on top of the UI work.
+
+- **Common items at the counter:** up to 12 medicines, one tap each: a grid on a PC, a row above the cart on phones and tablets. Ranked by the number of sales in the last 90 days. Everyday medicines (a fixed list of scientific names in `quick_sale.dart`) fill the free places, so a new pharmacy with a filled database starts with useful buttons. Only what can be sold today is offered.
+- **Change calculator:** under a cash payment, type the amount received or tap a likely note; the change shows in green, a missing amount in red. It is not stored and does not block the sale. The message after the sale repeats the change.
+- **Reorder list:** the closest to running out comes first, by the share of its minimum that is left. "Customize" opens a supplier's list to add, remove or change items.
+- **Order templates:** made from the reorder list. Medicines are ticked from a list, those running out first, and anything else can be typed. A template can be sent as it is or changed for one order without saving.
+- **Schema 4:** `order_templates` and `order_template_lines`; the migration only adds tables.
+- **Checked:** `test/data/orders_test.dart`, `test/ui/quick_sell_orders_test.dart` on PC and phone sizes, the migration from schema 1, and pictures in Arabic. Not tried on a real device.
+
 ## 2026-12-23 · Easier to use, screen by screen
 
 Branch `feature/ui-polish`, on top of the phone counter. Every screen was pictured on a PC and a phone, before and after, and the rough edges were ranked and fixed.

@@ -5,6 +5,7 @@ import '../../domain/catalogue/catalogue.dart';
 import '../../domain/money/money.dart';
 import '../../domain/repositories.dart';
 import '../../domain/stock/movement.dart';
+import '../../domain/stock/orders.dart';
 import '../../domain/stock/quantity.dart';
 import '../../domain/stock/reports.dart';
 import '../db/app_database.dart';
@@ -107,7 +108,6 @@ LEFT JOIN suppliers sup ON sup.id = (
   ORDER BY b.created_at DESC LIMIT 1)
 WHERE m.deleted_at IS NULL AND m.min_stock_base > 0
   AND COALESCE(st.qty_base, 0) < m.min_stock_base
-ORDER BY sup.name, m.trade_name_en
 ''',
           readsFrom: {
             _db.medicines,
@@ -118,7 +118,17 @@ ORDER BY sup.name, m.trade_name_en
           },
         )
         .get();
-    return [for (final r in rows) _reorderItem(r)];
+    final items = [for (final r in rows) _reorderItem(r)];
+    items.sort((a, b) {
+      final urgency = compareUrgency(
+        a.stock.base,
+        a.minStockBase,
+        b.stock.base,
+        b.minStockBase,
+      );
+      return urgency != 0 ? urgency : a.nameEn.compareTo(b.nameEn);
+    });
+    return items;
   }
 
   ReorderItem _reorderItem(QueryRow r) {

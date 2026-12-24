@@ -68,12 +68,12 @@ void main() {
     await t.tap(find.byKey(const Key('sell-camera')));
     await settle(t);
     expect(find.byKey(const Key('complete-sale')), findsOneWidget);
-    expect(find.textContaining('Amoxil'), findsNothing);
+    expect(find.byKey(const Key('line-qty-0')), findsNothing);
 
     camera.next = '010${gtin}17281231';
     await t.tap(find.byKey(const Key('sell-camera')));
     await settle(t);
-    expect(find.textContaining('Amoxil'), findsWidgets);
+    expect(find.byKey(const Key('line-qty-0')), findsOne);
     final box = t.widget<TextField>(find.byKey(const Key('sell-search')));
     expect(box.controller!.text, isEmpty);
     // The keyboard stays closed.

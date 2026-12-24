@@ -25,7 +25,7 @@ void main() {
   setUp(() => dir = Directory.systemTemp.createTempSync('pm_mig_'));
   tearDown(() => dir.deleteSync(recursive: true));
 
-  test('schema 1 → 3 keeps data and adds the M3 and M5 parts', () async {
+  test('schema 1 → 4 keeps data and adds what came later', () async {
     final f = File('${dir.path}/pharmacy.db');
 
     // Create the current schema, then strip what schema 2 added so the file
@@ -33,6 +33,8 @@ void main() {
     var db = open(f);
     await db.customStatement('SELECT 1');
     for (final sql in const [
+      'DROP TABLE order_template_lines',
+      'DROP TABLE order_templates',
       'DROP TABLE medicine_barcodes',
       'DROP TABLE payments',
       'DROP TABLE day_closes',
@@ -62,7 +64,7 @@ void main() {
     db = open(f);
     addTearDown(db.close);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.first, 3);
+    expect(version.data.values.first, 4);
 
     final m = await db.select(db.medicines).getSingle();
     expect(m.tradeNameEn, 'Amoxil');
@@ -72,7 +74,13 @@ void main() {
     final e = await db.select(db.expenses).getSingle();
     expect(e.fromCash, isTrue);
     expect(e.userId, 'owner');
-    for (final t in ['medicine_barcodes', 'payments', 'day_closes']) {
+    for (final t in [
+      'medicine_barcodes',
+      'payments',
+      'day_closes',
+      'order_templates',
+      'order_template_lines',
+    ]) {
       final rows = await db
           .customSelect(
             "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",

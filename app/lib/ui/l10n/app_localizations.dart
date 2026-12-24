@@ -3391,6 +3391,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Status'**
   String get saleStatus;
+
+  /// No description provided for @mostSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Most sold'**
+  String get mostSold;
+
+  /// No description provided for @commonItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Common items'**
+  String get commonItems;
+
+  /// No description provided for @cashReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received'**
+  String get cashReceived;
+
+  /// No description provided for @changeDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Change to return'**
+  String get changeDue;
+
+  /// No description provided for @cashMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Still missing'**
+  String get cashMissing;
+
+  /// No description provided for @newOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'New order'**
+  String get newOrder;
+
+  /// No description provided for @orderTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Order templates'**
+  String get orderTemplates;
+
+  /// No description provided for @orderTemplatesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save an order you write often and open it again whenever you need it.'**
+  String get orderTemplatesHint;
+
+  /// No description provided for @addTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add template'**
+  String get addTemplate;
+
+  /// No description provided for @customizeOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize'**
+  String get customizeOrder;
+
+  /// No description provided for @runningLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Running low'**
+  String get runningLow;
+
+  /// No description provided for @addItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Add items'**
+  String get addItems;
+
+  /// No description provided for @itemsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search, or type anything'**
+  String get itemsSearchHint;
+
+  /// No description provided for @orderNoLines.
+  ///
+  /// In en, this message translates to:
+  /// **'No items in this order yet'**
+  String get orderNoLines;
+
+  /// No description provided for @orderEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick medicines from the list, or type anything that is not on it.'**
+  String get orderEmptyHint;
+
+  /// No description provided for @saveTemplateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save template'**
+  String get saveTemplateAction;
+
+  /// No description provided for @templateNameNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the template a name'**
+  String get templateNameNeeded;
+
+  /// No description provided for @orderTemplateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Template saved'**
+  String get orderTemplateSaved;
+
+  /// No description provided for @leaveOrderConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving? The changes to this order will be lost.'**
+  String get leaveOrderConfirm;
+
+  /// No description provided for @leave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leave;
+
+  /// No description provided for @addTyped.
+  ///
+  /// In en, this message translates to:
+  /// **'Add \"{text}\" as written'**
+  String addTyped(String text);
+
+  /// No description provided for @addSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Add ({count})'**
+  String addSelected(int count);
+
+  /// No description provided for @lowInTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 running low} other{{count} running low}}'**
+  String lowInTemplate(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -274,6 +274,27 @@ class InstructionTemplates extends Table with SyncColumns, EditableColumns {
   TextColumn get note => text().nullable()();
 }
 
+/// An order the pharmacy writes again and again (F08).
+@DataClassName('OrderTemplateRow')
+class OrderTemplates extends Table with SyncColumns, EditableColumns {
+  TextColumn get name => text()();
+  TextColumn get supplierId => text().nullable().references(Suppliers, #id)();
+}
+
+@DataClassName('OrderTemplateLineRow')
+class OrderTemplateLines extends Table with SyncColumns, EditableColumns {
+  TextColumn get templateId => text().references(OrderTemplates, #id)();
+
+  /// Null when the line was typed by hand; then [itemText] holds it.
+  TextColumn get medicineId => text().nullable().references(Medicines, #id)();
+  TextColumn get itemText => text().nullable()();
+  IntColumn get qty => integer()();
+
+  /// `box`, `strip` or `unit`.
+  TextColumn get unit => text()();
+  IntColumn get position => integer()();
+}
+
 /// Who did what and when. Append-only, like movements.
 class AuditLog extends Table with SyncColumns {
   TextColumn get userId => text()();

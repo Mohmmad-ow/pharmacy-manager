@@ -13,7 +13,7 @@ Each feature has an ID used in issues, commits and the [build plan](../build/pla
 | F05 | Pricing | Cost in USD or IQD, selling price, optional official price; exchange-rate change suggests new prices; warning when selling above the official price |
 | F06 | Stock in by batch | Supplier invoice with batch, expiry, quantity and bonus units; real cost per unit after bonus |
 | F07 | Expiry list | Items expiring within 30, 60 and 90 days, with their supplier |
-| F08 | Reorder list | Items below their minimum, grouped by supplier; send by WhatsApp or print |
+| F08 | Reorder list | Items below their minimum, the closest to running out first, grouped by supplier; order templates with medicines or typed items; send by WhatsApp or print |
 | F09 | Supplier balances | Purchases, payments, balance owed per مذخر |
 | F10 | Customer accounts | Balances, payments, one-tap WhatsApp reminder |
 | F11 | Daily close | Sales, expected cash, expenses, profit; triggers the daily backup |

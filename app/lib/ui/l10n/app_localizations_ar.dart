@@ -1899,4 +1899,90 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get saleStatus => 'الحالة';
+
+  @override
+  String get mostSold => 'الأكثر مبيعاً';
+
+  @override
+  String get commonItems => 'أدوية شائعة';
+
+  @override
+  String get cashReceived => 'المبلغ المستلم';
+
+  @override
+  String get changeDue => 'الباقي للزبون';
+
+  @override
+  String get cashMissing => 'ينقص';
+
+  @override
+  String get newOrder => 'طلبية جديدة';
+
+  @override
+  String get orderTemplates => 'قوالب الطلبيات';
+
+  @override
+  String get orderTemplatesHint =>
+      'احفظ الطلبية التي تكررها وافتحها متى احتجتها.';
+
+  @override
+  String get addTemplate => 'إضافة قالب';
+
+  @override
+  String get customizeOrder => 'تخصيص';
+
+  @override
+  String get runningLow => 'على وشك النفاد';
+
+  @override
+  String get addItems => 'إضافة مواد';
+
+  @override
+  String get itemsSearchHint => 'ابحث أو اكتب أي شيء';
+
+  @override
+  String get orderNoLines => 'لا مواد في هذه الطلبية بعد';
+
+  @override
+  String get orderEmptyHint =>
+      'حدد الأدوية من القائمة، أو اكتب أي شيء غير موجود فيها.';
+
+  @override
+  String get saveTemplateAction => 'حفظ القالب';
+
+  @override
+  String get templateNameNeeded => 'اكتب اسماً للقالب';
+
+  @override
+  String get orderTemplateSaved => 'تم حفظ القالب';
+
+  @override
+  String get leaveOrderConfirm =>
+      'الخروج دون حفظ؟ ستفقد التغييرات على هذه الطلبية.';
+
+  @override
+  String get leave => 'خروج';
+
+  @override
+  String addTyped(String text) {
+    return 'إضافة \"$text\" كما كُتبت';
+  }
+
+  @override
+  String addSelected(int count) {
+    return 'إضافة ($count)';
+  }
+
+  @override
+  String lowInTemplate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مادة منخفضة',
+      few: '$count مواد منخفضة',
+      two: 'مادتان منخفضتان',
+      one: 'مادة واحدة منخفضة',
+    );
+    return '$_temp0';
+  }
 }

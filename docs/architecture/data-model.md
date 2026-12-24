@@ -149,6 +149,7 @@ Movements are never updated or deleted. A mistake is corrected by a new movement
 | day_closes | One per day and device: expected and counted cash, the day's totals frozen as JSON |
 | price_rules | Current exchange rate and margin per item group, used to suggest prices |
 | instruction_templates | Label text, times of day, food timing, duration; optional `medicine_id` default |
+| order_templates, order_template_lines | Orders the pharmacy writes again and again (F08); a line holds a `medicine_id` or typed text, a quantity and a unit |
 | audit_log | Who did what and when: price changes, voided sales, restores, role changes |
 | settings | Pharmacy name and logo; device choices (printer, language, digits, theme) are in files beside the database |
 | license | The installed activation code and its decoded fields |

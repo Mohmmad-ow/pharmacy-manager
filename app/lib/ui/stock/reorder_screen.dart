@@ -1,15 +1,17 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:share_plus/share_plus.dart';
 
+import '../../domain/stock/orders.dart';
 import '../../domain/stock/reports.dart';
 import '../common/common.dart';
 import '../format/format.dart';
 import '../services_scope.dart';
 import '../theme/app_theme.dart';
+import 'order_editor.dart';
+import 'order_message.dart';
 
 /// Reorder list (F08): items below minimum, grouped by the supplier they last
-/// came from, with an editable order to send by WhatsApp.
+/// came from, the closest to running out first, with an editable order to send
+/// by WhatsApp. Order templates are at the top.
 class ReorderScreen extends StatefulWidget {
   const ReorderScreen({super.key});
 
@@ -20,16 +22,14 @@ class ReorderScreen extends StatefulWidget {
 class _ReorderScreenState extends State<ReorderScreen> {
   Future<List<ReorderItem>>? _future;
   final Map<String, TextEditingController> _qty = {};
-  String _pharmacy = '';
+  List<OrderTemplate> _templates = const [];
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_future != null) return;
     _future = context.services.reports.reorder();
-    context.services.pharmacyName().then((n) {
-      if (mounted) setState(() => _pharmacy = n ?? '');
-    });
+    _loadTemplates();
   }
 
   @override
@@ -46,54 +46,31 @@ class _ReorderScreenState extends State<ReorderScreen> {
         TextEditingController(text: context.fmt.digits('${r.suggestedUnits}')),
   );
 
-  String _message(String? supplier, List<ReorderItem> items) {
-    final l = context.l10n;
-    return reorderMessage(
-      pharmacyName: _pharmacy.isEmpty ? l.pharmacyNameDefault : _pharmacy,
-      supplierName: supplier,
-      arabic: context.isArabic,
-      lines: [
-        for (final r in items)
-          if ((parseWhole(_controller(r).text) ?? 0) > 0)
-            (
-              name: r.nameEn.isNotEmpty ? r.nameEn : r.nameAr,
-              strength: r.strength,
-              qty: parseWhole(_controller(r).text)!,
-              unit: unitLabel(l, r.orderUnit.name),
-            ),
-      ],
-    );
-  }
+  OrderLine _line(ReorderItem r) => OrderLine(
+    medicineId: r.medicineId,
+    nameAr: r.nameAr,
+    nameEn: r.nameEn,
+    strength: r.strength,
+    baseUnit: r.baseUnit,
+    stock: r.stock,
+    minStockBase: r.minStockBase,
+    qty: parseWhole(_controller(r).text) ?? 0,
+    unit: r.orderUnit.name,
+  );
 
-  Future<void> _send(String? supplier, List<ReorderItem> items) async {
-    final l = context.l10n;
-    final text = _message(supplier, items);
-    await showDialog<void>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(l.orderMessage),
-        content: SizedBox(width: 440, child: SelectableText(text)),
-        actions: [
-          TextButton(
-            onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: text));
-              if (c.mounted) Navigator.pop(c);
-              if (mounted) context.toast(l.copied);
-            },
-            child: Text(l.copy),
-          ),
-          FilledButton.icon(
-            onPressed: () async {
-              Navigator.pop(c);
-              // The share sheet offers WhatsApp on phones and tablets.
-              await SharePlus.instance.share(ShareParams(text: text));
-            },
-            icon: const Icon(Icons.share_outlined),
-            label: Text(l.sendOrder),
-          ),
-        ],
+  Future<void> _open({OrderTemplate? initial, bool asTemplate = false}) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            OrderEditorScreen(initial: initial, asTemplate: asTemplate),
       ),
     );
+    if (mounted) await _loadTemplates();
+  }
+
+  Future<void> _loadTemplates() async {
+    final t = await context.services.orders.templates();
+    if (mounted) setState(() => _templates = t);
   }
 
   @override
@@ -112,12 +89,6 @@ class _ReorderScreenState extends State<ReorderScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           final items = snap.data!;
-          if (items.isEmpty) {
-            return EmptyState(
-              icon: Icons.check_circle_outline,
-              title: l.noReorder,
-            );
-          }
           final groups = <String?, List<ReorderItem>>{};
           for (final r in items) {
             groups.putIfAbsent(r.supplierId, () => []).add(r);
@@ -125,6 +96,15 @@ class _ReorderScreenState extends State<ReorderScreen> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              _templatesSection(context),
+              const SizedBox(height: 20),
+              if (items.isEmpty)
+                EmptyState(icon: Icons.check_circle_outline, title: l.noReorder)
+              else
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(l.runningLow, style: _heading(context)),
+                ),
               for (final entry in groups.entries)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
@@ -163,13 +143,36 @@ class _ReorderScreenState extends State<ReorderScreen> {
                                     ),
                                   ],
                                 ),
-                                FilledButton.icon(
-                                  onPressed: () => _send(
-                                    entry.value.first.supplierName,
-                                    entry.value,
-                                  ),
-                                  icon: const Icon(Icons.send_outlined),
-                                  label: Text(l.sendOrder),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    OutlinedButton.icon(
+                                      key: Key('customize-${entry.key}'),
+                                      onPressed: () => _open(
+                                        initial: OrderTemplate(
+                                          name: '',
+                                          supplierId: entry.key,
+                                          lines: entry.value
+                                              .map(_line)
+                                              .toList(),
+                                        ),
+                                      ),
+                                      icon: const Icon(Icons.tune),
+                                      label: Text(l.customizeOrder),
+                                    ),
+
+                                    FilledButton.icon(
+                                      onPressed: () => showOrderMessage(
+                                        context,
+                                        supplierName:
+                                            entry.value.first.supplierName,
+                                        lines: entry.value.map(_line).toList(),
+                                      ),
+                                      icon: const Icon(Icons.send_outlined),
+                                      label: Text(l.sendOrder),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),
@@ -242,6 +245,85 @@ class _ReorderScreenState extends State<ReorderScreen> {
             ],
           );
         },
+      ),
+    );
+  }
+
+  TextStyle? _heading(BuildContext context) =>
+      Theme.of(context).textTheme.titleMedium
+          ?.copyWith(fontWeight: FontWeight.w700);
+
+  Widget _templatesSection(BuildContext context) {
+    final l = context.l10n;
+    final f = context.fmt;
+    final t = PmTheme.of(context).tokens;
+    return ReadableWidth(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              Text(l.orderTemplates, style: _heading(context)),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    key: const Key('add-template'),
+                    onPressed: () => _open(asTemplate: true),
+                    icon: const Icon(Icons.bookmark_add_outlined),
+                    label: Text(l.addTemplate),
+                  ),
+                  FilledButton.icon(
+                    key: const Key('new-order'),
+                    onPressed: _open,
+                    icon: const Icon(Icons.edit_note),
+                    label: Text(l.newOrder),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (_templates.isEmpty)
+            Text(l.orderTemplatesHint, style: TextStyle(color: t.text2))
+          else
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  for (final x in _templates)
+                    ListTile(
+                      key: Key('template-${x.id}'),
+                      leading: Icon(Icons.bookmark_outline, color: t.text2),
+                      title: Text(x.name),
+                      subtitle: Text(
+                        [
+                          ?x.supplierName,
+                          f.digits(l.itemsCount(x.lines.length)),
+                        ].join(' · '),
+                        style: TextStyle(color: t.text2),
+                      ),
+                      trailing: x.lines.any((y) => y.isLow)
+                          ? StatusBadge(
+                              f.digits(
+                                l.lowInTemplate(
+                                  x.lines.where((y) => y.isLow).length,
+                                ),
+                              ),
+                              color: t.warning,
+                            )
+                          : const Icon(Icons.chevron_right),
+                      onTap: () => _open(initial: x),
+                    ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }
