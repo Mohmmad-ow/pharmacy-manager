@@ -162,6 +162,50 @@ void main() {
       },
     );
 
+    test('search follows every change to the catalogue', () async {
+      Future<List<String>> find(String q, {int? limit}) async => [
+        for (final m
+            in await catalogue
+                .watchMedicines(query: q, limit: limit, today: today)
+                .first)
+          m.tradeNameEn,
+      ];
+      expect(await find('panadol'), isEmpty);
+      final id = await catalogue.saveMedicine(panadol(), userId: 'U1');
+      expect(await find('panadol'), ['Panadol']);
+
+      await catalogue.linkBarcode(id, '6291100000999', userId: 'U1');
+      expect(await find('6291100000999'), ['Panadol']);
+      // The same code as a case label writes it.
+      expect(await find('06291100000999'), ['Panadol']);
+
+      await catalogue.quickAdd(
+        const QuickMedicine(
+          name: 'Extra Panadol',
+          packPrice: Iqd(1000),
+          packSize: 10,
+          baseUnit: 'tablet',
+        ),
+        userId: 'U1',
+      );
+      // By name, but the best match when only some are asked for.
+      expect(await find('panadol'), ['Extra Panadol', 'Panadol']);
+      expect(await find('panadol', limit: 1), ['Panadol']);
+
+      await catalogue.deleteMedicine(id, userId: 'U1');
+      expect(await find('panadol'), ['Extra Panadol']);
+      expect(await find('6291100000999'), isEmpty);
+    });
+
+    test('an open search follows changes', () async {
+      final lengths = catalogue
+          .watchMedicines(query: 'panadol', today: today)
+          .map((m) => m.length);
+      final seen = expectLater(lengths, emitsThrough(1));
+      await catalogue.saveMedicine(panadol(), userId: 'U1');
+      await seen;
+    });
+
     test('filters low, out of stock and expiring', () async {
       final m = await addPanadol();
       Future<List<String>> names(StockFilter f) async => [

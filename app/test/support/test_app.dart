@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pharmacy_manager/bootstrap.dart';
+import 'package:pharmacy_manager/data/db/app_database.dart';
 import 'package:pharmacy_manager/data/library/library_store.dart';
 import 'package:pharmacy_manager/data/printing/receipt_printer.dart';
 import 'package:pharmacy_manager/domain/users/users.dart';
@@ -14,10 +15,11 @@ AppServices testServices({
   LibraryStore? library,
   ReceiptPrinter? printer,
   bool demo = false,
+  AppDatabase? db,
 }) {
   final clock = TestClock();
   return AppServices.fromDatabase(
-    openTestDatabase(),
+    db ?? openTestDatabase(),
     testContext(clock),
     clock: () => clock.now,
     hasher: const PinHasher.fast(),

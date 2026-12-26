@@ -50,16 +50,24 @@ class DriftSalesRepository implements SalesRepository {
     final sci = key(m.scientificName);
     final strength = key(m.strength);
     final form = key(m.form);
-    final all = await _catalogue.watchMedicines(today: today).first;
+    final others = await _db
+        .customSelect(
+          'SELECT id, scientific_name, strength, form FROM medicines '
+          'WHERE deleted_at IS NULL AND incomplete = 0 AND id <> ? '
+          'ORDER BY trade_name_en COLLATE NOCASE, trade_name_ar',
+          variables: [Variable.withString(medicineId)],
+        )
+        .get();
+    final same = [
+      for (final r in others)
+        if (key(r.read<String>('scientific_name')) == sci &&
+            key(r.read<String>('strength')) == strength &&
+            key(r.read<String>('form')) == form)
+          r.read<String>('id'),
+    ];
     return [
-      for (final x in all)
-        if (x.id != medicineId &&
-            !x.isOut &&
-            !x.incomplete &&
-            key(x.scientificName) == sci &&
-            key(x.strength) == strength &&
-            key(x.form) == form)
-          x,
+      for (final x in await _catalogue.medicinesById(same))
+        if (!x.isOut) x,
     ];
   }
 
@@ -172,9 +180,10 @@ class DriftSalesRepository implements SalesRepository {
     final rows = await _db
         .customSelect(
           '''
-SELECT b.id, b.expiry_date, COALESCE(bs.qty_base, 0) AS stock_base
+SELECT b.id, b.expiry_date,
+  (SELECT COALESCE(SUM(v.qty_base), 0) FROM movements v
+     WHERE v.batch_id = b.id) AS stock_base
 FROM batches b
-LEFT JOIN batch_stock bs ON bs.batch_id = b.id
 WHERE b.medicine_id = ? AND b.deleted_at IS NULL
 ''',
           variables: [Variable.withString(medicineId)],

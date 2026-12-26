@@ -17,6 +17,20 @@ A running log of what was built, what was decided along the way and what was lea
 
 ---
 
+## 2026-12-26 · Search on 20,000 medicines
+
+Branch `feature/search-speed-and-font`. The last part of #14.
+
+- **The problem:** every key typed worked out the stock of every medicine, and `units` had no index on its medicine. A first search took 4.4 s with 2,000 medicines and did not finish in a minute with 20,000.
+- **Now:** names and codes are kept in memory (`MedicineIndex`), read again only after a medicine or barcode changes, and stock is worked out only for the medicines found. The counter shows the best 100 matches, with names that start with the search first.
+- **Schema 5:** five indexes, on `units`, `medicine_barcodes`, `sales` and `sale_lines`. The migration only adds them.
+- **Measured on the development PC** (encrypted file, 20,000 medicines, 120,000 movements, middle of five runs): 18 to 91 ms at the counter, 8 ms for a barcode, 270 to 493 ms for broad searches on the stock page, about 540 ms for the whole stock list.
+- **Checked:** `test/data/search_speed_test.dart` runs with the other tests, with a wide bound for slow build servers.
+
+### Still to do
+
+- Measure on a real tablet, which is slower than the PC.
+
 ## 2026-12-23 · Common items, change calculator and order templates
 
 Branch `feature/quick-sell-and-orders`, on top of the UI work.
