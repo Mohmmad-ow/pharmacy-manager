@@ -45,4 +45,16 @@ hooks:
 
 flutter:
   uses-material-design: true
+  assets:
+    # Shown on the licenses page.
+    - assets/fonts/OFL.txt
+  # Bundled so that Arabic looks the same on every device (issue #7).
+  fonts:
+    - family: IBM Plex Sans Arabic
+      fonts:
+        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+        - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+          weight: 700
   generate: true

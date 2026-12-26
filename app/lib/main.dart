@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -12,6 +14,11 @@ import 'ui/theme/prefs_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(const [
+      'IBM Plex Sans Arabic',
+    ], await rootBundle.loadString('assets/fonts/OFL.txt'));
+  });
   try {
     final dir = await getApplicationSupportDirectory();
     final log = AppLog(File(p.join(dir.path, 'errors.log')));

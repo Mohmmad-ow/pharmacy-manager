@@ -107,10 +107,8 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
   }
 
   Future<void> _preselect(String id) async {
-    final all = await context.services.catalogue
-        .watchMedicines(today: context.services.today)
-        .first;
-    final m = all.where((x) => x.id == id).firstOrNull;
+    final found = await context.services.catalogue.medicinesById([id]);
+    final m = found.firstOrNull;
     if (m != null && mounted) await _setMedicine(_lines.first, m);
   }
 
@@ -813,7 +811,11 @@ class _MedicinePickerState extends State<_MedicinePicker> {
             const SizedBox(height: 8),
             Expanded(
               child: StreamBuilder<List<MedicineSummary>>(
-                stream: s.catalogue.watchMedicines(query: _q, today: s.today),
+                stream: s.catalogue.watchMedicines(
+                  query: _q,
+                  limit: _q.trim().isEmpty ? null : 100,
+                  today: s.today,
+                ),
                 builder: (context, snap) {
                   final items = snap.data ?? const [];
                   if (snap.hasData && items.isEmpty) {

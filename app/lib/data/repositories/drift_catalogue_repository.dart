@@ -12,6 +12,7 @@ import '../../domain/stock/movement.dart';
 import '../../domain/stock/quantity.dart';
 import '../../domain/stock/reports.dart';
 import '../db/app_database.dart';
+import 'medicine_index.dart';
 
 class DriftCatalogueRepository implements CatalogueRepository {
   DriftCatalogueRepository(
@@ -29,6 +30,7 @@ class DriftCatalogueRepository implements CatalogueRepository {
   /// Needed only for quick add with packs on hand.
   final MovementRepository? _movements;
   final UlidGenerator _ids;
+  late final _index = MedicineIndex(_db);
 
   @override
   Future<String> saveMedicine(MedicineDraft d, {required String userId}) {
@@ -246,10 +248,12 @@ class DriftCatalogueRepository implements CatalogueRepository {
 
   static const _summarySelect = '''
 SELECT m.*,
-  COALESCE(s.qty_base, 0) AS stock_base,
+  (SELECT COALESCE(SUM(v.qty_base), 0) FROM batches b
+     INNER JOIN movements v ON v.batch_id = b.id
+     WHERE b.medicine_id = m.id) AS stock_base,
   (SELECT MIN(b.expiry_date) FROM batches b
-     INNER JOIN batch_stock bs ON bs.batch_id = b.id
-     WHERE b.medicine_id = m.id AND b.deleted_at IS NULL AND bs.qty_base > 0) AS nearest_expiry,
+     WHERE b.medicine_id = m.id AND b.deleted_at IS NULL
+       AND (SELECT SUM(v.qty_base) FROM movements v WHERE v.batch_id = b.id) > 0) AS nearest_expiry,
   (SELECT u.name FROM units u WHERE u.medicine_id = m.id AND u.deleted_at IS NULL
      ORDER BY u.base_per_unit DESC LIMIT 1) AS big_unit,
   (SELECT u.base_per_unit FROM units u WHERE u.medicine_id = m.id AND u.deleted_at IS NULL
@@ -257,7 +261,6 @@ SELECT m.*,
   (SELECT group_concat(x.code, char(31)) FROM medicine_barcodes x
      WHERE x.medicine_id = m.id AND x.deleted_at IS NULL) AS extra_codes
 FROM medicines m
-LEFT JOIN medicine_stock s ON s.medicine_id = m.id
 WHERE m.deleted_at IS NULL
 ''';
 
@@ -277,18 +280,13 @@ WHERE m.deleted_at IS NULL
     String query = '',
     StockFilter filter = StockFilter.all,
     String? category,
+    int? limit,
     required DateTime today,
   }) {
-    final q = normalizeSearch(query);
-    return _db.customSelect(_summarySql, readsFrom: _summaryReads).watch().map((
-      rows,
-    ) {
+    List<MedicineSummary> keep(Iterable<MedicineSummary> all) {
       final out = <MedicineSummary>[];
-      for (final r in rows) {
-        final m = _db.medicines.map(r.data);
-        final summary = _summary(m, r);
+      for (final summary in all) {
         if (category != null && summary.category != category) continue;
-        if (q.isNotEmpty && !_matches(summary, q)) continue;
         final keep = switch (filter) {
           StockFilter.all => true,
           StockFilter.low => summary.isLow,
@@ -299,9 +297,66 @@ WHERE m.deleted_at IS NULL
           StockFilter.needsDetails => summary.incomplete,
         };
         if (keep) out.add(summary);
+        if (out.length == limit) break;
       }
       return out;
-    });
+    }
+
+    if (normalizeSearch(query).isEmpty) {
+      return _db
+          .customSelect(_summarySql, readsFrom: _summaryReads)
+          .watch()
+          .map(
+            (rows) =>
+                keep(rows.map((r) => _summary(_db.medicines.map(r.data), r))),
+          );
+    }
+    // Names are matched in memory, and stock is worked out only for the
+    // medicines found: 20,000 of them would take far too long per keystroke.
+    final cut = filter == StockFilter.all && category == null ? limit : null;
+    return _db
+        .customSelect('SELECT 1', readsFrom: _summaryReads)
+        .watch()
+        .asyncMap((_) async {
+          final ids = await _index.search(
+            query,
+            codes: _codeVariants(query),
+            limit: cut,
+          );
+          return keep(await medicinesById(ids));
+        });
+  }
+
+  @override
+  Future<List<MedicineSummary>> medicinesById(List<String> ids) async {
+    final found = <String, MedicineSummary>{};
+    void add(QueryRow r) {
+      final m = _summary(_db.medicines.map(r.data), r);
+      found[m.id] = m;
+    }
+
+    // For very many, reading them all once is faster than asking by id.
+    if (ids.length > 2000) {
+      final wanted = ids.toSet();
+      for (final r in await _db.customSelect(_summarySelect).get()) {
+        if (wanted.contains(r.read<String>('id'))) add(r);
+      }
+      return [for (final id in ids) ?found[id]];
+    }
+    // SQLite allows a limited number of variables in one statement.
+    const chunk = 500;
+    for (var i = 0; i < ids.length; i += chunk) {
+      final part = ids.skip(i).take(chunk).toList();
+      final rows = await _db
+          .customSelect(
+            '$_summarySelect AND m.id IN '
+            '(${List.filled(part.length, '?').join(', ')})',
+            variables: [for (final id in part) Variable.withString(id)],
+          )
+          .get();
+      rows.forEach(add);
+    }
+    return [for (final id in ids) ?found[id]];
   }
 
   @override
@@ -358,15 +413,7 @@ WHERE m.deleted_at IS NULL
     final top = ranked.take(limit).toList();
     if (top.isEmpty) return const [];
     final summaries = {
-      for (final r
-          in await _db
-              .customSelect(
-                '$_summarySelect AND m.id IN '
-                '(${List.filled(top.length, '?').join(', ')})',
-                variables: [for (final x in top) Variable.withString(x.id)],
-              )
-              .get())
-        r.read<String>('id'): _summary(_db.medicines.map(r.data), r),
+      for (final m in await medicinesById([for (final x in top) x.id])) m.id: m,
     };
     final out = <CommonItem>[];
     for (final x in top) {
@@ -411,14 +458,6 @@ WHERE m.deleted_at IS NULL
     );
   }
 
-  static bool _matches(MedicineSummary m, String q) {
-    if (m.hasCode(q)) return true;
-    for (final field in [m.tradeNameAr, m.tradeNameEn, m.scientificName]) {
-      if (normalizeSearch(field).contains(q)) return true;
-    }
-    return false;
-  }
-
   @override
   Future<List<BatchSummary>> batches(
     String medicineId, {
@@ -427,9 +466,10 @@ WHERE m.deleted_at IS NULL
     final rows = await _db
         .customSelect(
           '''
-SELECT b.*, COALESCE(bs.qty_base, 0) AS stock_base, s.name AS supplier_name
+SELECT b.*, s.name AS supplier_name,
+  (SELECT COALESCE(SUM(v.qty_base), 0) FROM movements v
+     WHERE v.batch_id = b.id) AS stock_base
 FROM batches b
-LEFT JOIN batch_stock bs ON bs.batch_id = b.id
 LEFT JOIN suppliers s ON s.id = b.supplier_id
 WHERE b.medicine_id = ? AND b.deleted_at IS NULL
 ORDER BY b.expiry_date, b.created_at
@@ -692,15 +732,7 @@ ORDER BY b.expiry_date, b.created_at
     if (c.isEmpty) return null;
     final id = await _codeOwner(c);
     if (id == null) return null;
-    final rows = await _db
-        .customSelect(
-          '$_summarySelect AND m.id = ?',
-          variables: [Variable.withString(id)],
-          readsFrom: _summaryReads,
-        )
-        .get();
-    if (rows.isEmpty) return null;
-    return _summary(_db.medicines.map(rows.first.data), rows.first);
+    return (await medicinesById([id])).firstOrNull;
   }
 
   @override

@@ -29,8 +29,7 @@ Future<MedicineSummary?> showQuickAdd(
 /// The stock-list row of one medicine.
 Future<MedicineSummary?> medicineById(BuildContext context, String id) async {
   final s = context.services;
-  final all = await s.catalogue.watchMedicines(today: s.today).first;
-  return all.where((m) => m.id == id).firstOrNull;
+  return (await s.catalogue.medicinesById([id])).firstOrNull;
 }
 
 /// A scanned code that matches nothing (F25, D19): add it as a new

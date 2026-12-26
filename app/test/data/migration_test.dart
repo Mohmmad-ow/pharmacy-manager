@@ -25,7 +25,7 @@ void main() {
   setUp(() => dir = Directory.systemTemp.createTempSync('pm_mig_'));
   tearDown(() => dir.deleteSync(recursive: true));
 
-  test('schema 1 → 4 keeps data and adds what came later', () async {
+  test('schema 1 → 5 keeps data and adds what came later', () async {
     final f = File('${dir.path}/pharmacy.db');
 
     // Create the current schema, then strip what schema 2 added so the file
@@ -39,6 +39,10 @@ void main() {
       'DROP TABLE payments',
       'DROP TABLE day_closes',
       'DROP INDEX idx_movements_created',
+      'DROP INDEX idx_units_medicine',
+      'DROP INDEX idx_sales_created',
+      'DROP INDEX idx_sale_lines_sale',
+      'DROP INDEX idx_sale_lines_batch',
       'ALTER TABLE medicines DROP COLUMN incomplete',
       'ALTER TABLE medicines DROP COLUMN library_base',
       'ALTER TABLE medicines DROP COLUMN library_removed',
@@ -64,7 +68,7 @@ void main() {
     db = open(f);
     addTearDown(db.close);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.first, 4);
+    expect(version.data.values.first, 5);
 
     final m = await db.select(db.medicines).getSingle();
     expect(m.tradeNameEn, 'Amoxil');
@@ -89,5 +93,13 @@ void main() {
           .get();
       expect(rows, hasLength(1), reason: t);
     }
+    final indexes = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' AND name IN "
+          "('idx_units_medicine', 'idx_medicine_barcodes_medicine', "
+          "'idx_sales_created', 'idx_sale_lines_sale', 'idx_sale_lines_batch')",
+        )
+        .get();
+    expect(indexes, hasLength(5));
   });
 }

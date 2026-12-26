@@ -42,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
   int get schemaVersion => currentSchema;
 
   /// The schema this build writes; restore refuses newer backups.
-  static const currentSchema = 4;
+  static const currentSchema = 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -72,6 +72,12 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(orderTemplates);
         await m.createTable(orderTemplateLines);
       }
+      // 4 → 5: indexes that keep a large catalogue fast.
+      if (from < 5) {
+        for (final sql in _idxLargeCatalogue) {
+          await customStatement(sql);
+        }
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -84,6 +90,14 @@ class AppDatabase extends _$AppDatabase {
   static const _idxExtraBarcodes =
       'CREATE INDEX idx_medicine_barcodes_code ON medicine_barcodes (code)';
 
+  static const _idxLargeCatalogue = [
+    'CREATE INDEX idx_units_medicine ON units (medicine_id)',
+    'CREATE INDEX idx_medicine_barcodes_medicine ON medicine_barcodes (medicine_id)',
+    'CREATE INDEX idx_sales_created ON sales (created_at)',
+    'CREATE INDEX idx_sale_lines_sale ON sale_lines (sale_id)',
+    'CREATE INDEX idx_sale_lines_batch ON sale_lines (batch_id)',
+  ];
+
   Future<void> _createIndexes() async {
     for (final sql in const [
       'CREATE INDEX idx_movements_batch ON movements (batch_id)',
@@ -94,6 +108,7 @@ class AppDatabase extends _$AppDatabase {
       'CREATE INDEX idx_audit_log_created ON audit_log (created_at)',
       _idxMovementsCreated,
       _idxExtraBarcodes,
+      ..._idxLargeCatalogue,
     ]) {
       await customStatement(sql);
     }

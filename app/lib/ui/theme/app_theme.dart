@@ -81,8 +81,6 @@ class PmTheme extends ThemeExtension<PmTheme> {
 /// Builds ThemeData from tokens and preferences.
 ThemeData buildTheme(ThemePrefs prefs, Brightness brightness) {
   final t = brightness == Brightness.dark ? PmTokens.dark : PmTokens.light;
-  final primaryFont = prefs.isArabic ? PmTokens.fontArabic : PmTokens.fontLatin;
-  final otherFont = prefs.isArabic ? PmTokens.fontLatin : PmTokens.fontArabic;
 
   // A soft accent background and a text colour that is readable on it.
   final tint = Color.alphaBlend(prefs.accent.withValues(alpha: .14), t.surface);
@@ -122,8 +120,8 @@ ThemeData buildTheme(ThemePrefs prefs, Brightness brightness) {
     brightness: brightness,
     colorScheme: scheme,
     scaffoldBackgroundColor: t.bg,
-    fontFamily: primaryFont,
-    fontFamilyFallback: [otherFont, ...PmTokens.fallbackFonts],
+    fontFamily: PmTokens.font,
+    fontFamilyFallback: PmTokens.fallbackFonts,
     visualDensity: VisualDensity(
       horizontal: (prefs.density - 1) * 8,
       vertical: (prefs.density - 1) * 8,

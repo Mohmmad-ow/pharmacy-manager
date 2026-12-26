@@ -194,6 +194,7 @@ class _SellScreenState extends State<SellScreen> with WidgetsBindingObserver {
           ? null
           : context.services.catalogue.watchMedicines(
               query: _query,
+              limit: 100,
               today: context.services.today,
             );
     });
@@ -225,7 +226,7 @@ class _SellScreenState extends State<SellScreen> with WidgetsBindingObserver {
     if (!mounted) return;
     if (byCode != null) return _add(byCode);
     final results = await s.catalogue
-        .watchMedicines(query: code, today: s.today)
+        .watchMedicines(query: code, limit: 2, today: s.today)
         .first;
     if (!mounted) return;
     if (results.length == 1) return _add(results.single);
@@ -307,12 +308,8 @@ class _SellScreenState extends State<SellScreen> with WidgetsBindingObserver {
 
   Future<void> _swap(_Entry e) async {
     final s = context.services;
-    final summary =
-        (await s.catalogue
-                .watchMedicines(query: e.line.nameEn, today: s.today)
-                .first)
-            .where((x) => x.id == e.line.medicineId)
-            .firstOrNull;
+    final summary = (await s.catalogue.medicinesById([e.line.medicineId]))
+        .firstOrNull;
     final alts = await s.sales.alternatives(e.line.medicineId, today: s.today);
     if (!mounted || summary == null) return;
     final alt = await showDialog<MedicineSummary>(

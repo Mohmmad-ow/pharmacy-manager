@@ -88,12 +88,19 @@ abstract interface class CatalogueRepository {
 
   /// Medicines matching [query] (Arabic or English name, scientific name or
   /// barcode) and [filter], refreshed whenever stock or the catalogue changes.
+  /// With a [limit], a search gives the best matches: names starting with it
+  /// come first.
   Stream<List<MedicineSummary>> watchMedicines({
     String query = '',
     StockFilter filter = StockFilter.all,
     String? category,
+    int? limit,
     required DateTime today,
   });
+
+  /// The medicines with these [ids], in the same order. Missing and deleted
+  /// ones are left out.
+  Future<List<MedicineSummary>> medicinesById(List<String> ids);
 
   /// Sellable medicines for the counter's buttons: the most sold of the last
   /// 90 days, filled up with everyday medicines while sales are few.
