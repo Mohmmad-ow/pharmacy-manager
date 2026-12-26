@@ -13,6 +13,7 @@ import '../format/format.dart';
 import '../l10n/app_localizations.dart';
 import '../labels/label_screen.dart';
 import '../services_scope.dart';
+import '../theme/tokens.dart';
 
 /// Logical width receipts are laid out at. Printing scales the picture to the
 /// paper's dots, so 58 mm and 80 mm share one layout.
@@ -227,7 +228,13 @@ class ReceiptPaper extends StatelessWidget {
       color: Colors.white,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
       child: DefaultTextStyle(
-        style: const TextStyle(color: Colors.black, fontSize: 13, height: 1.35),
+        style: const TextStyle(
+          color: Colors.black,
+          fontSize: 13,
+          height: 1.35,
+          fontFamily: PmTokens.font,
+          fontFamilyFallback: PmTokens.fallbackFonts,
+        ),
         child: IconTheme(
           data: const IconThemeData(color: Colors.black),
           child: child,

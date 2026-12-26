@@ -85,7 +85,7 @@ class PmTokens {
       s8 = 32.0,
       s10 = 40.0;
 
-  static const fontLatin = 'Inter';
-  static const fontArabic = 'IBM Plex Sans Arabic';
+  /// Bundled with the app (pubspec.yaml); it has Arabic and Latin letters.
+  static const font = 'IBM Plex Sans Arabic';
   static const fallbackFonts = ['Segoe UI', 'Noto Sans Arabic', 'Tahoma'];
 }

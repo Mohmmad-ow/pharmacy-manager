@@ -17,6 +17,19 @@ A running log of what was built, what was decided along the way and what was lea
 
 ---
 
+## 2026-12-26 · The Arabic font travels with the app
+
+Same branch. The font part of #7.
+
+- **IBM Plex Sans Arabic** in three weights (regular, semi-bold, bold; 0.7 MB) from the Google Fonts repository, under the SIL Open Font License. It has Latin letters too, so English uses it as well. The license is on the app's list of licenses.
+- **Before:** the theme named this font without including it, so each device showed its own.
+- **Receipts and labels** set their own text style and had no font at all; they now use the same one.
+- **Checked:** `test/ui/font_test.dart`, every Arabic letter and digit present in the files, and pictures of the main screens in Arabic and English.
+
+### Still to do
+
+- Look at a receipt and a label from a real 203 dpi printer (#52). The Arabic zero is a small dot in this font.
+
 ## 2026-12-26 · Search on 20,000 medicines
 
 Branch `feature/search-speed-and-font`. The last part of #14.
@@ -258,7 +271,7 @@ flutter run -d windows --dart-define=SEED_DEMO=true
 ### GitHub
 
 - Closed #2–#6, #8–#13 as built. M0 and M1 are still in review, so their code is not on `main` yet.
-- #7 (theme) stays open. Still to do there: bundling an Arabic font, a setting to switch between Arabic-Indic and Western digits, and digits on receipts and labels.
+- #7 (theme) stays open. Still to do there: ~~bundling an Arabic font~~ (done on 2026-12-26), a setting to switch between Arabic-Indic and Western digits, and digits on receipts and labels.
 - Auto-fix is on for #55 and #56: CI failures, merge conflicts and review comments are picked up and fixed.
 
 ### Learned
