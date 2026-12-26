@@ -28,6 +28,7 @@ The offline edition is designed from day one so the other two can be added witho
 
 | Section | Read it for |
 | --- | --- |
+| [دليل المستخدم](guide/index.md) | The user guide for pharmacy staff, in Arabic |
 | [Product](product/decisions.md) | What has been decided and which features ship in which version |
 | [Architecture](architecture/overview.md) | Layers, the data model and the rules every table follows |
 | [Security](security/licensing.md) | Activation lock, encryption and the master key; [power-cut test](security/power-cut-test.md) |

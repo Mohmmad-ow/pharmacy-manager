@@ -12,6 +12,15 @@ repo_name = "Mohmmad-ow/pharmacy-manager"
 
 nav = [
   { "Overview" = "index.md" },
+  { "دليل المستخدم" = [
+    "guide/index.md",
+    { "البدء" = "guide/start.md" },
+    { "البيع" = "guide/selling.md" },
+    { "الأدوية والمخزون" = "guide/stock.md" },
+    { "الحسابات وإغلاق اليوم" = "guide/accounts.md" },
+    { "النسخ الاحتياطي والأمان" = "guide/backup.md" },
+    { "حل المشاكل" = "guide/problems.md" },
+  ] },
   { "Product" = [
     { "Decisions" = "product/decisions.md" },
     { "Features by version" = "product/features.md" },
@@ -39,7 +48,7 @@ nav = [
   { "Cloud edition plan" = "cloud/plan.md" },
 ]
 
-# extra_css = ["stylesheets/extra.css"]
+extra_css = ["stylesheets/guide.css"]
 # extra_javascript = ["javascripts/extra.js"]
 
 [project.theme]

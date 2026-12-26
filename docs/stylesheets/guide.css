@@ -1,0 +1,44 @@
+/* The Arabic user guide (docs/guide): right-to-left, with the app's digits. */
+.guide {
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  line-height: 1.8;
+}
+
+.guide ol {
+  list-style-type: arabic-indic;
+}
+
+/* Phone screens at about their real size. */
+.guide img.phone {
+  display: block;
+  width: 280px;
+  margin: 1.5em auto;
+}
+
+.guide img {
+  border: 1px solid rgb(0 0 0 / 12%);
+  border-radius: 8px;
+}
+
+/* The site is left-to-right, so the theme indents lists and places note icons
+   for English. */
+.md-typeset .guide :is(ol, ul) {
+  margin-left: 0;
+  margin-right: 0;
+  padding: 0;
+}
+
+.md-typeset .guide :is(ol, ul) li {
+  margin-left: 0;
+  margin-right: 1.6em;
+}
+
+.md-typeset .guide .admonition-title {
+  padding-left: 0.6rem;
+  padding-right: 2rem;
+}
+
+.md-typeset .guide .admonition-title::before {
+  left: auto;
+  right: 0.6rem;
+}
