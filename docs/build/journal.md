@@ -17,6 +17,25 @@ A running log of what was built, what was decided along the way and what was lea
 
 ---
 
+## 2026-12-26 · Arabic user guide
+
+Branch `feature/arabic-user-guide`. The guide part of #36.
+
+- **Seven pages** in `docs/guide/`, in Arabic and right-to-left: start page, setup, selling, stock, accounts and daily close, backup and security, and problems. The site publishes them with the other docs.
+- **Pictures come from the app itself.** `flutter test tool/guide_pictures.dart` (from `app/`) opens the real screens with made-up data and writes the pictures again. Run it after a screen changes.
+- **Checked:** every button and page name quoted in the guide against the app's Arabic texts, every link, and the layout on a phone and a PC.
+
+### Found while writing
+
+- The WhatsApp reminder writes "صيدلية" before the pharmacy's name, so "صيدلية النور" becomes "صيدلية صيدلية النور".
+- Expired stock still counts as stock until it is written off, so a medicine with only expired packs can be missing from the reorder list. The guide tells people to write it off promptly.
+- Opening stock can be typed only in quick add. For other medicines the guide describes receiving it from a supplier named "رصيد افتتاحي".
+
+### Still to do
+
+- Have a pharmacist read the guide.
+- Release notes, the release checklist and the `v1.0.0` tag (#36).
+
 ## 2026-12-26 · The Arabic font travels with the app
 
 Same branch. The font part of #7.
